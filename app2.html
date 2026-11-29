@@ -1,0 +1,436 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Uo Shin Sauce Recipe</title><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:wght@400;700&display=swap"><style id="app-style">
+/* Layout: sticky top bar (Back left, Edit right) over a large serif heading and a two-column grid of sauce cards. */
+:root{
+  --bg:#f2f5f4;
+  --surface:#ffffff;
+  --tint:#e8efed;
+  --fg:#14201f;
+  --muted:#5f706d;
+  --line:#d9e2e0;
+  --accent:#c4402a;
+  --accent-fg:#ffffff;
+  --danger:#b3261e;
+  --font-display:"Libre Baskerville",Georgia,"Times New Roman",serif;
+  --font-body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1818;
+    --surface:#182222;
+    --tint:#1f2c2c;
+    --fg:#eef3f1;
+    --muted:#8e9d9a;
+    --line:#2a3838;
+    --accent:#ee6a50;
+    --accent-fg:#1a0f0c;
+    --danger:#ff8a80;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1818;
+  --surface:#182222;
+  --tint:#1f2c2c;
+  --fg:#eef3f1;
+  --muted:#8e9d9a;
+  --line:#2a3838;
+  --accent:#ee6a50;
+  --accent-fg:#1a0f0c;
+  --danger:#ff8a80;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;min-width:0;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.spacer{flex:1}
+.back{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 2px;border:0;border-radius:10px;background:transparent;color:var(--fg);font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+.back:disabled{opacity:.4;cursor:default}
+.chev-l{font-size:34px;line-height:1;font-weight:400;margin-top:-4px}
+.bar-title{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.hero h1{font-family:var(--font-display);font-weight:400;font-size:clamp(44px,15vw,68px);line-height:1.1;letter-spacing:-0.01em;margin:0}
+.eyebrow{font-family:var(--font-display);color:var(--accent);text-transform:uppercase;letter-spacing:.24em;font-size:clamp(20px,7vw,30px);line-height:1.3;margin:4px 0 16px}
+h2{font-family:var(--font-display);font-size:30px;line-height:1.3;font-weight:400;margin:6px 0 0;overflow-wrap:anywhere;text-wrap:balance}
+.sub{margin:0;color:var(--muted);font-size:18px}
+.lbl{display:block;font-size:13px;font-weight:500;color:var(--muted);margin:0 0 6px}
+.field{display:block;width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:16px;line-height:1.7}
+.field:focus{outline:2px solid var(--accent);outline-offset:1px}
+.area{min-height:280px;resize:vertical;line-height:1.7}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.danger{color:var(--danger)}
+.btn.pill{min-height:42px;padding:0 22px;border-radius:999px;font-size:16px;font-weight:700}
+.btn.mini{min-height:38px;padding:0 12px;font-size:14px}
+.btn:focus-visible,.sauce:focus-visible,.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.add{margin:24px 0 0}
+.add-row{display:flex;gap:10px}
+.add-row .field{flex:1;min-width:0}
+.grid{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:8px;min-width:0}
+.card.wide{grid-column:1/-1}
+.sauce{flex:1;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:16px 18px;border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s,border-color .15s}
+.sauce:hover{border-color:var(--accent);background:var(--tint)}
+.sname{font-family:var(--font-display);font-size:22px;line-height:1.3;overflow-wrap:anywhere}
+.smeta{font-size:14px;color:var(--muted)}
+.ask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 18px;border:1px solid var(--danger);border-radius:22px;background:var(--surface)}
+.ask p{margin:0;flex:1 1 100%;overflow-wrap:anywhere}
+.empty{margin-top:28px;padding:22px 18px;border:1px dashed var(--line);border-radius:22px;color:var(--muted)}
+.note{margin:28px 0 0;font-size:13px;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}
+.recipe{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;line-height:1.7;font-size:16px}
+.recipe.blank{color:var(--muted)}
+.stack{display:grid;gap:16px}
+.status{min-height:1.6em;margin:0;font-size:13px;color:var(--muted)}
+.callout{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px;padding:12px 14px;border:1px solid var(--danger);border-radius:12px;background:var(--surface)}
+.callout p{margin:0;flex:1 1 100%}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;max-width:calc(100% - 32px);padding:10px 16px;border-radius:10px;background:var(--fg);color:var(--bg);font-size:14px;font-weight:500;line-height:1.6;text-align:center}
+@media (prefers-reduced-motion: reduce){
+  .btn,.sauce{transition:none}
+}
+</style><div id="app"></div><div id="toast" class="toast" role="status" aria-live="polite" hidden></div><script type="application/json" id="state">{"sauces":[{"id":"mwabr6ub1itp","name":"Ebi Sauce","recipe":"Water \t3000ml\nVriger\t1800ml\nSuger\t1950g\nWhile the sauce is cooking, stir the sugar with a wooden spoon until it dissolves.                                  \nဆော့စ်ချက်နေချိန်မှာ သကြားကို သစ်သားဇွန်းနဲ့ ပျော်ဝင်တဲ့အထိ မွှေပါ။\t"},{"id":"mwak2lcw498h","name":"Tuna Salad","recipe":"Central Kitchen\nTuna\t       130g\nMayonnaise   50g\n\t\nOutlet Make \nCook Boling Water \t\nShiro Maguro \tCooking 15 Minute\n\nAfter Cook\nShiro Maguro \t1 box\nHandashi \t0.34 spoon \nAjinomono\t1 spoon \nRemove the bone.\t\n\nTuna\t100g\nMayonnaise\t80g"},{"id":"mwak7mr0fgas","name":"Momiji oroshi\tSauce","recipe":"Daikon oroshi \t20 g\nMomiji oroshi \t        2 g\nMizukanPonzu \t3 g\n"},{"id":"mwak97n07otx","name":"Anago Yuzu","recipe":"Anago Yuzu Sauce for 3 nos\t\t\nWater\t  200 g\t\nUo Shoyu  50 g\t\n\nHeat until boiling.     \nAdd one Anago each and cook for 30 seconds.       \nLet it cool outside and then store it in the freezer.  \t\n\nအပူပေးဆူတဲ့အထိ\t\nAnago တစ်ခုစီထည့်ပြီး 30စက္ကင်ချက်ပါ။\t\nအပြင်မှာအေးအောင်ထားပြီထုပ်ပိုးပြီးသိမ်းလို့ရပြီး။\t\t   \t"},{"id":"mwake4aj9gbd","name":"Awabi Dashi","recipe":"Awabi Dashi (6 pcs)\t\t\t\nWater\t           600g\t\nkitchen Konbu   10g\t\nBoling sake       20g\t\nUo shin shoyu  140g\t\n\n1. Awabi shell 10 second\t\t\n2. Awabi Liver 10 seconds\t\t\n3. Awabi Meat 30 second \t\t\nThe awabi is placed in a bowl and wrapped twice.       \nအဝါဘီကို ဇလုံတစ်ခုထဲမှာထည့်ပြီး Wrapနှင့်နှစ်ကြိမ်ထုပ်ပါ။\t\t\t\n\t\t\t\nAwabi Kimo Sauce (for 6 nos)\t\t\tAwabi Dashi      60g\t\nBoling sake\t  5g\t\nUo shin shoyu  18g\t\nAll Liver\t\t  6pcs\nEgg York \t 2pcs\t\nCooking water \t\t\nPut the Awabi sauce in a bowl, place it over a pot of boiling water, and stir with a spoon.\nအာဝါဘီဆော့စ်ကို ဇလုံတစ်လုံးထဲထည့်ပြီး ဆူနေတဲ့ရေအိုးပေါ်တင်ကာ ဇွန်းနဲ့မွှေပါ။\t\t\t"},{"id":"mwaksoem7ct3","name":"Yuzu Miso","recipe":"Miso\t        175 g\nVriger\t        30 g\nUo Shoyu\t10 g\nKizami Yuzu\t25 g\nMayonnaise \t50 g\n\nRemark : Kizami Yuzu must chop very fine, all mix together\t\nမှတ်ချက် : Kizami Yuzu ကို ကောင်းစွာ လှီးဖြတ်ပြီး ရောမွှေရပါမည်။\t\t\t"},{"id":"mwakuih400n3","name":"Negitoro","recipe":"Chutoro / Ohtoro / Blue Fin  20%\nMaguro       80%\nTakwan \t    30gm\nLeek\t    10gm"},{"id":"mwakxjn9orl0","name":"Tama Negi Wasabi Sauce","recipe":"Onion \t                            10 g\nLa-Yu                                  2 g\nWasabi Dressing Sauce    20 g\n\n1. cut Onion in small pcs. then chop it like Tartar sauce onion size.        \n2. wash 3time then put in ice water 10min\n3. take out water with *clean* towel\n4.mix all the ingredients together and marinade over night.                                                                          ၁။ ကြက်သွန်နီကို အတုံးသေးသေးလေးတွေ လှီးပါ။ ပြီးရင် Tartar sauce လိုမျိုး ကြက်သွန်နီအရွယ် လှီးပါ။\n၂။ ၃ ကြိမ်ဆေးကြောပြီး ရေခဲရေထဲမှာ ၁၀ မိနစ်စိမ်ပါ။\n၃။ *သန့်ရှင်းတဲ့* မျက်နှာသုတ်ပုဝါနဲ့ ရေကို ထုတ်ယူပါ။\n၄။ ပါဝင်ပစ္စည်းအားလုံးကို ရောမွှေပြီး တစ်ညလုံး နှပ်ထားပါ။\"\t\t"},{"id":"mwal0j3pf743","name":"Soy Garlic Sauce","recipe":"Homade Sauce \t240gm\nGoma Oil          \t8gm\nLiyu\t                        1 tea spoon\nChill Powder \t        1 tea spooon\nGarlic\t                10g"},{"id":"mwal26qviyyi","name":"Wash the Ikura","recipe":"Ikura \t   500 g\nMinri\t   2 spoon  30cc\nKikomon    2 spoon  30cc\nSake \t   6 spoon  30cc"},{"id":"mwal3ah2i2fb","name":"Hiyashi Soba Sauce","recipe":"Boling sake\t              10gm\nVineger\t                      60gm\nSuger\t                      10gm\nHondashi\t              0.20 Tea Spoon \nOyster sauce\t              10g\nYamsa shoyu\t              70gm\nGoma oil\t                      25gm\nKonbut suyu\t              10gm\nGinger (Gratedgrater)  10gm\nGarlic(Grated grater)   5gm\nWhites papper\t      0.25 Tea Spoon \nMix together   ရောနှောပါ\n\nLast နောက်ဆုံး\nRamen sauce\t              165g\nLemon\t                      1pcs"},{"id":"mwal9m7q8klo","name":"Tatar Sauce","recipe":"Tatar Sauce 1 box\t\nOnion\t50g\nCarrots\t50g\nTakuan\t25g\nEgg \t1nos\nMayonnaise\t125g\n\nCut each one into small pieces\nMix everything\nတစ်ခုချင်းစီကို အပိုင်းအစလေးများအဖြစ် ဖြတ်ပါ။\t\nအရာအားလုံးကို ရောမွှေပါ။\t\n\t\n\t"},{"id":"mwalc37akqbg","name":"Tako Su Sauce","recipe":"Water\t  180   × 6 Spoon\nVinger\t  180   × 4 Spoon\nMirin\t  180   × 1 Spoon\nShoyu\t  30cc × 1 Spoon\nSuger\t  80g\nSalt\t          5g\nAfter Cook. Last\nချက်ပြုတ်ပြီးနောက်။ နောက်ဆုံး\n\nHandashi  1 Tea Spoon \n\nWhile the sauce is cooking, stir with a spoon until the sugar dissolves.\nဆော့စ်ချက်နေချိန်မှာ သကြားပျော်သွားတဲ့အထိ ဇွန်းနဲ့မွှေပါ။\t\nTurn off the heat and stir with a spoon until the Handashi dissolves. \nမီးပိတ်ပြီး ဇွန်းဖြင့် Handashi ပျော်ဝင်သည်အထိ မွှေပါ။\t"},{"id":"mwalimfekg7n","name":"Madai Sauce","recipe":"Shake \t1 spoon 30cc\nMinri\t2 spoon 30cc"},{"id":"mwalktiho672","name":"Season Fish Ice Water","recipe":"Ice\t        3 Spoon \nwater\t1000gm\nSalt  \t4 Tea Spoon "},{"id":"mwalovhmwnwn","name":"Saba Sauce","recipe":"Saba        2 nos\nVriger\t1500ml\nLemon\t2 Sliced \n\n1. Suger     30 Minute\n2. Salt \t  45 Minute\n3. Sauce   75 Minute"},{"id":"mwalsopqfoxk","name":"Goma Soba Salad Sauce","recipe":"Goma sauce \t200 g\nVriger \t        25 g\nUo Shoyu \t25 g\nMiken\t        35 g"},{"id":"mwaltqlc2i2r","name":"Boling Sake","recipe":"Sake \ncooking "},{"id":"mwalul9soa90","name":"Boling Spaing Onion","recipe":"Spaing Onion \tcut 9 cm\nBoling Wast\nSpaing Onion cooking\t"},{"id":"mwalw3nraadi","name":"Oba Leaf","recipe":"Oba leaf  \tWash\nVriger \t"},{"id":"mwalx0ra8280","name":"Kizami Yuzu Skin","recipe":"Yuzu Skin \t10 g\nSushi Ginger \t2 g"},{"id":"mwalxq0gu5jq","name":"Wafu Dresing Sauce","recipe":"Vaniger \t           100g\nSuger\t           30g\nYamasa\t           90g\nBoling Sake \t   20g\nKonbu Sauce\t   10g\nGoma Oil \t  20g\nOil\t                  10g\nBlack Pepper\t  1g\nOnion\t          30g"},{"id":"mwalz4ck2pr7","name":"Su Miso","recipe":"Viniger\t                  140g\nSugar\t                  30g\nShoyu\t                  10g\nBoling Sake\t          2g\n\nLast Mix နောက်ဆုံး ရောနှောပါ\nSaikyo Shiro Miso\t  250g\n"},{"id":"mwam1f513rkk","name":"Tamago Sauce","recipe":"1 Tamago \nEgg              9nos\nSugar          40gm\nHondashi    13gm\nWater          180° x 1 Spoon \nMirin            30°  x 1 Spoon \n\n5 Tamago \nEgg              45nos\nSugar          200gm\nHondashi    15gm\nWater          180° x 5 Spoon \nMirin            30°  x 5 Spoon \n\n10 Tamago \nEgg              90nos\nSugar          400gm\nHondashi    30gm\nWater          180° x 10 Spoon \nMirin            30°  x 10 Spoon \n"},{"id":"mwcyf4qy47wr","name":"Ponzu Sauce","recipe":"Mllikan Aji Ponzu        200gm\nVinger                          40gm\nWater                           80gm\nKatsuo Bushi               5gm     "}]}</script><script id="app-script">
+(function(){
+'use strict';
+var TITLE='Uo Shin Sauce Recipe';
+var FONT='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Baskerville:wght@400;700&display=swap';
+var HEAD_BITS='<title>'+TITLE+'</title><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="'+FONT+'">';
+var RESET=':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+
+var data={sauces:[]};
+try{
+  var parsed=JSON.parse(document.getElementById('state').textContent);
+  if(parsed&&Array.isArray(parsed.sauces)){data=parsed;}
+}catch(e){}
+
+var app=document.getElementById('app');
+var toastEl=document.getElementById('toast');
+var isOwner=false;
+var ready=false;
+var artifact=null;
+var busy=false;
+var confirmId=null;
+var dirty=false;
+var editing=false;
+var homeEdit=false;
+try{homeEdit=sessionStorage.getItem('uoshin-home-edit')==='1';}catch(e){}
+var toastTimer=null;
+
+function h(tag,props,kids){
+  var e=document.createElement(tag);
+  if(props){
+    Object.keys(props).forEach(function(k){
+      var v=props[k];
+      if(k==='class'){e.className=v;}
+      else if(k==='text'){e.textContent=v;}
+      else if(k.slice(0,2)==='on'){e.addEventListener(k.slice(2),v);}
+      else if(v===true){e.setAttribute(k,'');}
+      else if(v!==false&&v!=null){e.setAttribute(k,v);}
+    });
+  }
+  (kids||[]).forEach(function(c){
+    if(c==null){return;}
+    e.appendChild(typeof c==='string'?document.createTextNode(c):c);
+  });
+  return e;
+}
+
+function toast(msg,sticky){
+  toastEl.textContent=msg;
+  toastEl.hidden=false;
+  if(toastTimer){clearTimeout(toastTimer);}
+  if(!sticky){toastTimer=setTimeout(function(){toastEl.hidden=true;},2600);}
+}
+
+function newId(){
+  return Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+}
+function find(id){
+  for(var i=0;i<data.sauces.length;i++){if(data.sauces[i].id===id){return data.sauces[i];}}
+  return null;
+}
+function routeId(){
+  var m=/^#sauce-([a-z0-9]+)$/.exec(location.hash);
+  return m?m[1]:null;
+}
+
+function buildDoc(){
+  var css=document.getElementById('app-style').textContent;
+  var js=document.getElementById('app-script').textContent;
+  var json=JSON.stringify(data).replace(/</g,'\\u003c');
+  var end='<'+'/script>';
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+RESET+'</style></head><body>'
+    +HEAD_BITS
+    +'<style id="app-style">'+css+'</style>'
+    +'<div id="app"></div><div id="toast" class="toast" role="status" aria-live="polite" hidden></div>'
+    +'<script type="application/json" id="state">'+json+end
+    +'<script id="app-script">'+js+end
+    +'</body></html>';
+}
+
+function save(){
+  if(!artifact){toast('You do not have edit access');return;}
+  if(busy){return;}
+  busy=true;
+  toast('Saving…',true);
+  artifact.publish(buildDoc()).then(function(){
+    toast('Saved');
+    setTimeout(function(){busy=false;},6000);
+  },function(e){
+    busy=false;
+    var c=e&&e.code;
+    if(c==='not_granted'||c==='not_writer'){toast('You do not have edit access');}
+    else if(c==='conflict'){toast('Another change was saved first. Reloading the page.');}
+    else{toast('Could not save. Please try again.');}
+  });
+}
+
+function copyFrom(el,text){
+  function fallback(){
+    var ok=false;
+    try{
+      var tmp=document.createElement('textarea');
+      tmp.value=text;
+      tmp.setAttribute('readonly','');
+      tmp.style.cssText='position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(tmp);
+      tmp.select();
+      ok=!!(document.execCommand&&document.execCommand('copy'));
+      document.body.removeChild(tmp);
+    }catch(e){}
+    if(ok){toast('Copied');return;}
+    try{
+      if(el.select){el.focus();el.select();}
+      else{
+        var r=document.createRange();
+        r.selectNodeContents(el);
+        var g=window.getSelection();
+        g.removeAllRanges();
+        g.addRange(r);
+      }
+      ok=!!(document.execCommand&&document.execCommand('copy'));
+    }catch(e){}
+    toast(ok?'Copied':'Copy failed. The text is selected, copy it manually.');
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast('Copied');},fallback);
+  }else{fallback();}
+}
+
+function addSauce(value){
+  var name=(value||'').trim().slice(0,60);
+  if(!name){toast('Enter a sauce name');return;}
+  var s={id:newId(),name:name,recipe:''};
+  data.sauces.push(s);
+  location.hash='sauce-'+s.id;
+  save();
+}
+
+function removeSauce(id){
+  data.sauces=data.sauces.filter(function(s){return s.id!==id;});
+  confirmId=null;
+  if(location.hash){location.hash='';}
+  save();
+}
+
+function renderHome(){
+  var editOn=isOwner&&homeEdit;
+  var backBtn=h('button',{class:'back',type:'button',disabled:true,'aria-label':'Back'},[
+    h('span',{'aria-hidden':'true',class:'chev-l',text:'‹'}),
+    h('span',{text:'Back'})
+  ]);
+  var right=null;
+  if(isOwner){
+    right=h('button',{class:'btn pill',type:'button',text:editOn?'Done':'Edit',onclick:function(){
+      homeEdit=!homeEdit;
+      confirmId=null;
+      try{sessionStorage.setItem('uoshin-home-edit',homeEdit?'1':'0');}catch(e){}
+      render();
+    }});
+  }
+  app.appendChild(h('div',{class:'bar'},[h('div',{class:'bar-in'},[backBtn,h('span',{class:'spacer'}),right])]));
+
+  var wrap=h('div',{class:'wrap'});
+  wrap.appendChild(h('header',{class:'hero'},[
+    h('h1',{text:'Uo Shin'}),
+    h('div',{class:'eyebrow',text:'Sauce Recipe'}),
+    h('p',{class:'sub',text:'Tap a sauce to view'})
+  ]));
+
+  if(editOn){
+    var input=h('input',{id:'new-name',class:'field',type:'text',placeholder:'Enter a sauce name',maxlength:'60',autocomplete:'off',enterkeyhint:'done'});
+    wrap.appendChild(h('form',{class:'add',onsubmit:function(ev){ev.preventDefault();addSauce(input.value);}},[
+      h('label',{class:'lbl','for':'new-name',text:'Add a new sauce'}),
+      h('div',{class:'add-row'},[input,h('button',{class:'btn primary',type:'submit',text:'Add'})])
+    ]));
+  }
+
+  if(!data.sauces.length){
+    var msg='No sauces yet.';
+    if(isOwner){msg=editOn?'No sauces yet. Type a name above to add your first sauce.':'No sauces yet. Tap Edit to add your first sauce.';}
+    wrap.appendChild(h('div',{class:'empty',text:msg}));
+  }else{
+    var grid=h('ul',{class:'grid'});
+    data.sauces.forEach(function(s){grid.appendChild(sauceRow(s,editOn));});
+    wrap.appendChild(grid);
+  }
+
+  if(ready&&!isOwner){
+    wrap.appendChild(h('p',{class:'note',text:'This page is view and copy only.'}));
+  }
+  app.appendChild(wrap);
+}
+
+function sauceRow(s,editOn){
+  var li=h('li',{class:'card'});
+  if(editOn&&confirmId===s.id){
+    li.classList.add('wide');
+    li.appendChild(h('div',{class:'ask'},[
+      h('p',{text:'Delete “'+s.name+'”?'}),
+      h('button',{class:'btn danger',type:'button',onclick:function(){removeSauce(s.id);},text:'Delete'}),
+      h('button',{class:'btn',type:'button',onclick:function(){confirmId=null;render();},text:'Cancel'})
+    ]));
+    return li;
+  }
+  var has=!!(s.recipe&&s.recipe.trim());
+  li.appendChild(h('button',{class:'sauce',type:'button',onclick:function(){location.hash='sauce-'+s.id;}},[
+    h('span',{class:'sname',text:s.name}),
+    h('span',{class:'smeta',text:has?'Recipe saved':'No recipe yet'})
+  ]));
+  if(editOn){
+    li.appendChild(h('button',{class:'btn danger mini',type:'button','aria-label':'Delete '+s.name,onclick:function(){confirmId=s.id;render();},text:'Delete'}));
+  }
+  return li;
+}
+
+function leave(){
+  dirty=false;
+  location.hash='';
+}
+
+function renderDetail(s){
+  var wrap=h('div',{class:'wrap'});
+  var leaveBox=null;
+  var back=h('button',{class:'back',type:'button',onclick:function(){
+    if(dirty&&leaveBox){leaveBox.hidden=false;}else{leave();}
+  }},[h('span',{'aria-hidden':'true',class:'chev-l',text:'‹'}),h('span',{text:'Back'})]);
+  app.appendChild(h('div',{class:'bar'},[h('div',{class:'bar-in'},[back,h('span',{class:'bar-title',text:s.name})])]));
+
+  function sauceText(name,recipe){return [name,recipe].join(String.fromCharCode(10,10));}
+  var hasRecipe=!!(s.recipe&&s.recipe.trim());
+  var editMode=isOwner&&(editing||!hasRecipe);
+
+  var delAsk=h('div',{class:'callout',hidden:true},[
+    h('p',{text:'Delete this sauce?'}),
+    h('button',{class:'btn danger',type:'button',text:'Delete',onclick:function(){removeSauce(s.id);}}),
+    h('button',{class:'btn',type:'button',text:'Cancel',onclick:function(){delAsk.hidden=true;}})
+  ]);
+  var delBtn=h('button',{class:'btn danger',type:'button',text:'Delete',onclick:function(){delAsk.hidden=false;}});
+
+  if(!editMode){
+    wrap.appendChild(h('h2',{text:s.name}));
+    var view=h('div',{class:'recipe'+(hasRecipe?'':' blank'),text:hasRecipe?s.recipe:'No recipe written yet.'});
+    var copyBtn=h('button',{class:isOwner?'btn':'btn primary',type:'button',text:'Copy',onclick:function(){copyFrom(view,sauceText(s.name,s.recipe));}});
+    if(!hasRecipe){copyBtn.disabled=true;}
+    var tools=[];
+    if(isOwner){tools.push(h('button',{class:'btn primary',type:'button',text:'Edit',onclick:function(){editing=true;render();}}));}
+    tools.push(copyBtn);
+    if(isOwner){tools.push(delBtn);}
+    wrap.appendChild(h('div',{class:'toolbar'},tools));
+    if(isOwner){wrap.appendChild(delAsk);}
+    wrap.appendChild(view);
+    app.appendChild(wrap);
+    return;
+  }
+
+  var nameIn=h('input',{id:'sauce-name',class:'field',type:'text',maxlength:'60',autocomplete:'off',value:s.name});
+  var ta=h('textarea',{id:'sauce-recipe',class:'field area',placeholder:'Write the recipe here. For example: ingredients, amounts, steps'});
+  ta.value=s.recipe||'';
+  var status=h('p',{class:'status'});
+  function mark(){
+    dirty=true;
+    status.textContent='You have unsaved changes.';
+  }
+  function size(){
+    ta.style.height='auto';
+    ta.style.height=Math.max(ta.scrollHeight+2,280)+'px';
+  }
+  nameIn.addEventListener('input',mark);
+  ta.addEventListener('input',function(){mark();size();});
+
+  function apply(){
+    var n=nameIn.value.trim().slice(0,60);
+    if(!n){toast('Enter a sauce name');nameIn.focus();return false;}
+    s.name=n;
+    s.recipe=ta.value;
+    dirty=false;
+    return true;
+  }
+
+  var saveBtn=h('button',{class:'btn primary',type:'button',text:'Save',onclick:function(){
+    if(apply()){editing=false;save();render();}
+  }});
+  var copyBtn2=h('button',{class:'btn',type:'button',text:'Copy',onclick:function(){
+    if(!ta.value.trim()){toast('No recipe to copy yet');return;}
+    copyFrom(ta,sauceText(nameIn.value.trim()||s.name,ta.value));
+  }});
+
+  leaveBox=h('div',{class:'callout',hidden:true},[
+    h('p',{text:'You have unsaved changes.'}),
+    h('button',{class:'btn primary',type:'button',text:'Save and go back',onclick:function(){
+      if(apply()){editing=false;location.hash='';save();}
+    }}),
+    h('button',{class:'btn',type:'button',text:'Go back without saving',onclick:leave})
+  ]);
+
+  wrap.appendChild(leaveBox);
+  wrap.appendChild(h('div',{class:'stack'},[
+    h('div',null,[h('label',{class:'lbl','for':'sauce-name',text:'Sauce name'}),nameIn]),
+    h('div',null,[h('label',{class:'lbl','for':'sauce-recipe',text:'Recipe'}),ta])
+  ]));
+  wrap.appendChild(h('div',{class:'toolbar'},[saveBtn,copyBtn2,delBtn]));
+  wrap.appendChild(status);
+  wrap.appendChild(delAsk);
+  app.appendChild(wrap);
+  size();
+}
+
+function render(){
+  app.textContent='';
+  var id=routeId();
+  var s=id?find(id):null;
+  if(s){renderDetail(s);}else{renderHome();}
+}
+
+window.addEventListener('hashchange',function(){
+  dirty=false;
+  editing=false;
+  confirmId=null;
+  render();
+  window.scrollTo(0,0);
+});
+
+render();
+
+(function init(){
+  var c=window.claude;
+  if(!c||!c.use){ready=true;render();return;}
+  c.use('user').then(function(u){
+    var owner=!!(u&&u.isOwner&&u.isOwner());
+    if(!owner){return null;}
+    return c.use('artifact');
+  }).then(function(a){
+    artifact=a||null;
+    isOwner=!!artifact;
+  },function(){
+    artifact=null;
+    isOwner=false;
+  }).then(function(){
+    ready=true;
+    render();
+  });
+})();
+})();
+</script></body></html>
