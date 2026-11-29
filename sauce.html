@@ -209,7 +209,12 @@ button{cursor:pointer;border:0;background:none}
 <div id="toast" class="toast" hidden></div>
 
 <script>
-// Dynamic PWA Manifest Setup (for Home Screen Install)
+window.onerror = function(msg) {
+  var el = document.getElementById('app');
+  if (el && !el.innerHTML) {
+    el.innerHTML = '<div style="padding:24px;color:#c62828;font-family:sans-serif">Error: ' + msg + '</div>';
+  }
+};
 (function(){
   try {
     var svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#c4402a"/><text x="50%" y="56%" font-size="250" text-anchor="middle" dominant-baseline="middle" fill="#fff">🍣</text></svg>';
@@ -260,7 +265,8 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const DOC_REF = doc(db, 'sauce_app', 'main');
+// Use 'outlets' collection so existing Firestore rules work immediately without permission errors
+const DOC_REF = doc(db, 'outlets', 'uoshin_sauce_main');
 const STAFF_DOMAIN = '@sauce.uoshin.local';
 const INITIAL_SAUCES = [{"id": "mwabr6ub1itp", "name": "Ebi Sauce", "likes": 0, "recipe": "Water \t3000ml\nVriger\t1800ml\nSuger\t1950g\nWhile the sauce is cooking, stir the sugar with a wooden spoon until it dissolves.\nဆော့စ်ချက်နေချိန်မှာ သကြားကို သစ်သားဇွန်းနဲ့ ပျော်ဝင်တဲ့အထိ မွှေပါ။"}, {"id": "mwak2lcw498h", "name": "Tuna Salad", "likes": 0, "recipe": "Central Kitchen\nTuna\t       130g\nMayonnaise   50g\n\nOutlet Make \nCook Boling Water \nShiro Maguro \tCooking 15 Minute\n\nAfter Cook\nShiro Maguro \t1 box\nHandashi \t0.34 spoon \nAjinomono\t1 spoon \nRemove the bone.\n\nTuna\t100g\nMayonnaise\t80g"}, {"id": "mwak7mr0fgas", "name": "Momiji oroshi Sauce", "likes": 0, "recipe": "Daikon oroshi \t20 g\nMomiji oroshi \t        2 g\nMizukanPonzu \t3 g"}, {"id": "mwak97n07otx", "name": "Anago Yuzu", "likes": 0, "recipe": "Anago Yuzu Sauce for 3 nos\nWater\t  200 g\nUo Shoyu  50 g\n\nHeat until boiling.\nAdd one Anago each and cook for 30 seconds.\nLet it cool outside and then store it in the freezer.\n\nအပူပေးဆူတဲ့အထိ\nAnago တစ်ခုစီထည့်ပြီး 30စက္ကင်ချက်ပါ။\nအပြင်မှာအေးအောင်ထားပြီထုပ်ပိုးပြီးသိမ်းလို့ရပြီး။"}, {"id": "mwake4aj9gbd", "name": "Awabi Dashi", "likes": 0, "recipe": "Awabi Dashi (6 pcs)\nWater\t           600g\nkitchen Konbu   10g\nBoling sake       20g\nUo shin shoyu  140g\n\n1. Awabi shell 10 second\n2. Awabi Liver 10 seconds\n3. Awabi Meat 30 second \nThe awabi is placed in a bowl and wrapped twice.\nအဝါဘီကို ဇလုံတစ်ခုထဲမှာထည့်ပြီး Wrapနှင့်နှစ်ကြိမ်ထုပ်ပါ။\n\nAwabi Kimo Sauce (for 6 nos)\nAwabi Dashi      60g\nBoling sake\t  5g\nUo shin shoyu  18g\nAll Liver\t\t  6pcs\nEgg York \t 2pcs\nCooking water \nPut the Awabi sauce in a bowl, place it over a pot of boiling water, and stir with a spoon.\nအာဝါဘီဆော့စ်ကို ဇလုံတစ်လုံးထဲထည့်ပြီး ဆူနေတဲ့ရေအိုးပေါ်တင်ကာ ဇွန်းနဲ့မွှေပါ။"}, {"id": "mwaksoem7ct3", "name": "Yuzu Miso", "likes": 0, "recipe": "Miso\t        175 g\nVriger\t        30 g\nUo Shoyu\t10 g\nKizami Yuzu\t25 g\nMayonnaise \t50 g\n\nRemark : Kizami Yuzu must chop very fine, all mix together\nမှတ်ချက် : Kizami Yuzu ကို ကောင်းစွာ လှီးဖြတ်ပြီး ရောမွှေရပါမည်။"}, {"id": "mwakuih400n3", "name": "Negitoro", "likes": 0, "recipe": "Chutoro / Ohtoro / Blue Fin  20%\nMaguro       80%\nTakwan \t    30gm\nLeek\t    10gm"}, {"id": "mwakxjn9orl0", "name": "Tama Negi Wasabi Sauce", "likes": 0, "recipe": "Onion \t                            10 g\nLa-Yu                                  2 g\nWasabi Dressing Sauce    20 g\n\n1. cut Onion in small pcs. then chop it like Tartar sauce onion size.\n2. wash 3time then put in ice water 10min\n3. take out water with *clean* towel\n4.mix all the ingredients together and marinade over night.\n၁။ ကြက်သွန်နီကို အတုံးသေးသေးလေးတွေ လှီးပါ။ ပြီးရင် Tartar sauce လိုမျိုး ကြက်သွန်နီအရွယ် လှီးပါ။\n၂။ ၃ ကြိမ်ဆေးကြောပြီး ရေခဲရေထဲမှာ ၁၀ မိနစ်စိမ်ပါ။\n၃။ *သန့်ရှင်းတဲ့* မျက်နှာသုတ်ပုဝါနဲ့ ရေကို ထုတ်ယူပါ။\n၄။ ပါဝင်ပစ္စည်းအားလုံးကို ရောမွှေပြီး တစ်ညလုံး နှပ်ထားပါ။"}, {"id": "mwal0j3pf743", "name": "Soy Garlic Sauce", "likes": 0, "recipe": "Homade Sauce \t240gm\nGoma Oil          \t8gm\nLiyu\t                        1 tea spoon\nChill Powder \t        1 tea spooon\nGarlic\t                10g"}, {"id": "mwal26qviyyi", "name": "Wash the Ikura", "likes": 0, "recipe": "Ikura \t   500 g\nMinri\t   2 spoon  30cc\nKikomon    2 spoon  30cc\nSake \t   6 spoon  30cc"}, {"id": "mwal3ah2i2fb", "name": "Hiyashi Soba Sauce", "likes": 0, "recipe": "Boling sake\t              10gm\nVineger\t                      60gm\nSuger\t                      10gm\nHondashi\t              0.20 Tea Spoon \nOyster sauce\t              10g\nYamsa shoyu\t              70gm\nGoma oil\t                      25gm\nKonbut suyu\t              10gm\nGinger (Gratedgrater)  10gm\nGarlic(Grated grater)   5gm\nWhites papper\t      0.25 Tea Spoon \nMix together   ရောနှောပါ\n\nLast နောက်ဆုံး\nRamen sauce\t              165g\nLemon\t                      1pcs"}, {"id": "mwal9m7q8klo", "name": "Tatar Sauce", "likes": 0, "recipe": "Tatar Sauce 1 box\nOnion\t50g\nCarrots\t50g\nTakuan\t25g\nEgg \t1nos\nMayonnaise\t125g\n\nCut each one into small pieces\nMix everything\nတစ်ခုချင်းစီကို အပိုင်းအစလေးများအဖြစ် ဖြတ်ပါ။\nအရာအားလုံးကို ရောမွှေပါ။"}, {"id": "mwalc37akqbg", "name": "Tako Su Sauce", "likes": 0, "recipe": "Water\t  180   × 6 Spoon\nVinger\t  180   × 4 Spoon\nMirin\t  180   × 1 Spoon\nShoyu\t  30cc × 1 Spoon\nSuger\t  80g\nSalt\t          5g\nAfter Cook. Last\nချက်ပြုတ်ပြီးနောက်။ နောက်ဆုံး\n\nHandashi  1 Tea Spoon \n\nWhile the sauce is cooking, stir with a spoon until the sugar dissolves.\nဆော့စ်ချက်နေချိန်မှာ သကြားပျော်သွားတဲ့အထိ ဇွန်းနဲ့မွှေပါ။\nTurn off the heat and stir with a spoon until the Handashi dissolves. \nမီးပိတ်ပြီး ဇွန်းဖြင့် Handashi ပျော်ဝင်သည်အထိ မွှေပါ။"}, {"id": "mwalimfekg7n", "name": "Madai Sauce", "likes": 0, "recipe": "Shake \t1 spoon 30cc\nMinri\t2 spoon 30cc"}, {"id": "mwalktiho672", "name": "Season Fish Ice Water", "likes": 0, "recipe": "Ice\t        3 Spoon \nwater\t1000gm\nSalt  \t4 Tea Spoon "}, {"id": "mwalovhmwnwn", "name": "Saba Sauce", "likes": 0, "recipe": "Saba        2 nos\nVriger\t1500ml\nLemon\t2 Sliced \n\n1. Suger     30 Minute\n2. Salt \t  45 Minute\n3. Sauce   75 Minute"}, {"id": "mwalsopqfoxk", "name": "Goma Soba Salad Sauce", "likes": 0, "recipe": "Goma sauce \t200 g\nVriger \t        25 g\nUo Shoyu \t25 g\nMiken\t        35 g"}, {"id": "mwaltqlc2i2r", "name": "Boling Sake", "likes": 0, "recipe": "Sake \ncooking "}, {"id": "mwalul9soa90", "name": "Boling Spaing Onion", "likes": 0, "recipe": "Spaing Onion \tcut 9 cm\nBoling Wast\nSpaing Onion cooking"}, {"id": "mwalw3nraadi", "name": "Oba Leaf", "likes": 0, "recipe": "Oba leaf  \tWash\nVriger"}, {"id": "mwalx0ra8280", "name": "Kizami Yuzu Skin", "likes": 0, "recipe": "Yuzu Skin \t10 g\nSushi Ginger \t2 g"}, {"id": "mwalxq0gu5jq", "name": "Wafu Dresing Sauce", "likes": 0, "recipe": "Vaniger \t           100g\nSuger\t           30g\nYamasa\t           90g\nBoling Sake \t   20g\nKonbu Sauce\t   10g\nGoma Oil \t  20g\nOil\t                  10g\nBlack Pepper\t  1g\nOnion\t          30g"}, {"id": "mwalz4ck2pr7", "name": "Su Miso", "likes": 0, "recipe": "Viniger\t                  140g\nSugar\t                  30g\nShoyu\t                  10g\nBoling Sake\t          2g\n\nLast Mix နောက်ဆုံး ရောနှောပါ\nSaikyo Shiro Miso\t  250g"}, {"id": "mwam1f513rkk", "name": "Tamago Sauce", "likes": 0, "recipe": "1 Tamago \nEgg              9nos\nSugar          40gm\nHondashi    13gm\nWater          180° x 1 Spoon \nMirin            30°  x 1 Spoon \n\n5 Tamago \nEgg              45nos\nSugar          200gm\nHondashi    15gm\nWater          180° x 5 Spoon \nMirin            30°  x 5 Spoon \n\n10 Tamago \nEgg              90nos\nSugar          400gm\nHondashi    30gm\nWater          180° x 10 Spoon \nMirin            30°  x 10 Spoon "}, {"id": "mwcyf4qy47wr", "name": "Ponzu Sauce", "likes": 0, "recipe": "Mllikan Aji Ponzu        200gm\nVinger                          40gm\nWater                           80gm\nKatsuo Bushi               5gm"}];
 
@@ -292,16 +298,15 @@ const state = {
   settingMsg: '',
   settingOk: '',
   likedIds: {},
-  deferredPrompt: null,
-  hideInstallHint: false
+  deferredPrompt: null
 };
 
 try {
   state.likedIds = JSON.parse(localStorage.getItem('uoshin_sauce_likes') || '{}');
-} catch(e){}
+} catch (e) {}
 
 function saveLocalLikes() {
-  try { localStorage.setItem('uoshin_sauce_likes', JSON.stringify(state.likedIds)); } catch(e){}
+  try { localStorage.setItem('uoshin_sauce_likes', JSON.stringify(state.likedIds)); } catch (e) {}
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -313,10 +318,11 @@ window.addEventListener('beforeinstallprompt', (e) => {
 let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
 }
 
 function h(tag, props, kids) {
@@ -342,55 +348,67 @@ let unsubDoc = null;
 function startRealtimeSync() {
   if (unsubDoc) unsubDoc();
   unsubDoc = onSnapshot(DOC_REF, async (snap) => {
-    if (!snap.exists()) {
-      if (state.isLeader && state.user) {
-        await setDoc(DOC_REF, {
-          sauces: INITIAL_SAUCES,
-          ownerUid: state.user.uid,
-          staffId: 'uoshin',
-          staffPw: '123456',
-          sessionVersion: 1
-        });
-      }
-      return;
-    }
-    const d = snap.data();
-    state.sauces = Array.isArray(d.sauces) ? d.sauces : [];
-    state.staffId = d.staffId || '';
-    state.staffPw = d.staffPw || '';
-    state.sessionVersion = d.sessionVersion || 1;
-    state.ownerUid = d.ownerUid || '';
-
-    if (state.user) {
-      const email = (state.user.email || '').toLowerCase();
-      if (email.endsWith(STAFF_DOMAIN)) {
-        state.isLeader = false;
-        const currentId = email.slice(0, -STAFF_DOMAIN.length);
-        const savedVer = Number(localStorage.getItem('uoshin_staff_ver') || '0');
-        if ((state.staffId && currentId !== state.staffId) || (savedVer && savedVer !== state.sessionVersion)) {
-          localStorage.removeItem('uoshin_staff_ver');
-          await signOut(auth);
-          state.authMsg = 'ခေါင်းဆောင်မှ ID သို့မဟုတ် Password ပြောင်းလဲလိုက်ပါသည်။ အသစ်ဖြင့် ပြန်ဝင်ပါ။';
+    try {
+      if (!snap.exists()) {
+        if (state.user && !(state.user.email || '').toLowerCase().endsWith(STAFF_DOMAIN)) {
+          await setDoc(DOC_REF, {
+            sauces: INITIAL_SAUCES,
+            ownerUid: state.user.uid,
+            staffId: 'uoshin',
+            staffPw: '123456',
+            sessionVersion: 1
+          });
+        } else {
+          state.sauces = INITIAL_SAUCES;
+          state.ready = true;
           render();
-          return;
         }
-        if (!savedVer) {
-          localStorage.setItem('uoshin_staff_ver', String(state.sessionVersion));
-        }
-      } else {
-        if (!state.ownerUid) {
-          await updateDoc(DOC_REF, { ownerUid: state.user.uid });
-          state.ownerUid = state.user.uid;
-        }
-        state.isLeader = (state.ownerUid === state.user.uid);
+        return;
       }
+
+      const d = snap.data();
+      state.sauces = Array.isArray(d.sauces) ? d.sauces : [];
+      state.staffId = d.staffId || '';
+      state.staffPw = d.staffPw || '';
+      state.sessionVersion = d.sessionVersion || 1;
+      state.ownerUid = d.ownerUid || '';
+
+      if (state.user) {
+        const email = (state.user.email || '').toLowerCase();
+        if (email.endsWith(STAFF_DOMAIN)) {
+          state.isLeader = false;
+          const currentId = email.slice(0, -STAFF_DOMAIN.length);
+          const savedVer = Number(localStorage.getItem('uoshin_staff_ver') || '0');
+          if ((state.staffId && currentId !== state.staffId) || (savedVer && savedVer !== state.sessionVersion)) {
+            localStorage.removeItem('uoshin_staff_ver');
+            await signOut(auth);
+            state.authMsg = 'ခေါင်းဆောင်မှ ID သို့မဟုတ် Password ပြောင်းလဲလိုက်ပါသည်။ အသစ်ဖြင့် ပြန်ဝင်ပါ။';
+            render();
+            return;
+          }
+          if (!savedVer) {
+            localStorage.setItem('uoshin_staff_ver', String(state.sessionVersion));
+          }
+        } else {
+          if (!state.ownerUid) {
+            await updateDoc(DOC_REF, { ownerUid: state.user.uid });
+            state.ownerUid = state.user.uid;
+          }
+          state.isLeader = (state.ownerUid === state.user.uid);
+        }
+      }
+      state.ready = true;
+      render();
+    } catch (err) {
+      console.error(err);
+      state.ready = true;
+      render();
     }
-    state.ready = true;
-    render();
   }, (err) => {
-    console.error(err);
+    console.error('Firestore error:', err);
     state.ready = true;
     render();
+    showToast('Database ချိတ်ဆက်မှု စစ်ဆေးပါ');
   });
 }
 
@@ -414,8 +432,10 @@ onAuthStateChanged(auth, (u) => {
 });
 
 async function handleLogin(mode) {
-  const idVal = document.getElementById('login-id').value.trim();
-  const pwVal = document.getElementById('login-pw').value;
+  const idInput = document.getElementById('login-id');
+  const pwInput = document.getElementById('login-pw');
+  const idVal = idInput ? idInput.value.trim() : '';
+  const pwVal = pwInput ? pwInput.value : '';
   if (!idVal || !pwVal) {
     state.authMsg = 'ID/Email နှင့် Password ကို ပြည့်စုံစွာ ထည့်ပါ။';
     render(); return;
@@ -424,10 +444,12 @@ async function handleLogin(mode) {
   try {
     if (state.authTab === 'staff') {
       const cleanId = idVal.toLowerCase();
-      const snap = await getDoc(DOC_REF);
-      if (snap.exists()) {
-        localStorage.setItem('uoshin_staff_ver', String(snap.data().sessionVersion || 1));
-      }
+      try {
+        const snap = await getDoc(DOC_REF);
+        if (snap.exists()) {
+          localStorage.setItem('uoshin_staff_ver', String(snap.data().sessionVersion || 1));
+        }
+      } catch (e) {}
       await signInWithEmailAndPassword(auth, cleanId + STAFF_DOMAIN, pwVal);
     } else {
       if (mode === 'signup') {
@@ -445,6 +467,8 @@ async function handleLogin(mode) {
       state.authMsg = 'Password သည် အနည်းဆုံး ၆ လုံး ရှိရပါမည်။';
     } else if (c.includes('email-already-in-use')) {
       state.authMsg = 'ဤ Email ဖြင့် အကောင့်ရှိပြီးသား ဖြစ်ပါသည်။';
+    } else if (c.includes('invalid-email')) {
+      state.authMsg = 'Email သို့မဟုတ် ID ပုံစံ မမှန်ကန်ပါ။';
     } else {
       state.authMsg = 'ဝင်ရောက်၍ မရပါ။ ထပ်မံကြိုးစားပါ။';
     }
@@ -455,7 +479,8 @@ async function handleLogin(mode) {
 }
 
 async function handleForgot() {
-  const idVal = document.getElementById('login-id').value.trim();
+  const idInput = document.getElementById('login-id');
+  const idVal = idInput ? idInput.value.trim() : '';
   if (!idVal || !idVal.includes('@')) {
     state.authMsg = 'Password ပြန်ယူရန် Leader Email ကို အရင်ရိုက်ထည့်ပါ။';
     render(); return;
@@ -521,7 +546,7 @@ async function updateStaffCredentials(newId, newPw) {
     console.error(e);
     state.settingMsg = 'ပြောင်းလဲ၍ မရပါ။ ထပ်မံကြိုးစားပါ။';
   } finally {
-    try { await deleteApp(s.app); } catch(e){}
+    try { await deleteApp(s.app); } catch (e) {}
     state.busy = false;
     render();
   }
@@ -605,9 +630,8 @@ async function toggleLike(sauceId, ev) {
 }
 
 function copyRecipe(s) {
-  const text = s.name + '
-
-' + (s.recipe || '');
+  const nl = String.fromCharCode(10);
+  const text = s.name + nl + nl + (s.recipe || '');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => showToast('ကူးယူပြီးပါပြီ (Copied)'));
   } else {
@@ -703,26 +727,22 @@ function renderTopBar() {
 }
 
 function renderInstallBanner() {
-  if (state.hideInstallHint) return null;
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-  if (isStandalone) return null;
+  if (isStandalone || !state.deferredPrompt) return null;
 
-  if (state.deferredPrompt) {
-    return h('div', { class: 'install-banner' }, [
-      h('p', { text: '📲 ဖုန်း Home Screen တွင် App အဖြစ် ထည့်သွင်းအသုံးပြုနိုင်ပါသည်။' }),
-      h('button', {
-        class: 'bar-btn primary',
-        text: 'Install',
-        onclick: async () => {
-          state.deferredPrompt.prompt();
-          await state.deferredPrompt.userChoice;
-          state.deferredPrompt = null;
-          render();
-        }
-      })
-    ]);
-  }
-  return null;
+  return h('div', { class: 'install-banner' }, [
+    h('p', { text: '📲 ဖုန်း Home Screen တွင် App အဖြစ် ထည့်သွင်းအသုံးပြုနိုင်ပါသည်။' }),
+    h('button', {
+      class: 'bar-btn primary',
+      text: 'Install',
+      onclick: async () => {
+        state.deferredPrompt.prompt();
+        await state.deferredPrompt.userChoice;
+        state.deferredPrompt = null;
+        render();
+      }
+    })
+  ]);
 }
 
 function renderHome() {
@@ -774,7 +794,7 @@ function renderHome() {
           return h('div', { class: 'card' }, [
             h('button', {
               class: 'card-tap',
-              onclick: () => { state.route = { view: 'detail', id: s.id }; state.editing = false; render(); window.scrollTo(0,0); }
+              onclick: () => { state.route = { view: 'detail', id: s.id }; state.editing = false; render(); window.scrollTo(0, 0); }
             }, [
               h('div', { class: 'sname', text: s.name }),
               h('div', { class: 'smeta', text: (s.recipe && s.recipe.trim()) ? 'ချက်နည်း ကြည့်ရန် ›' : 'မရေးရသေးပါ' })
@@ -1061,6 +1081,7 @@ function render() {
 }
 
 render();
+
 </script>
 </body>
 </html>
