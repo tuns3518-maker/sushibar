@@ -34,10 +34,15 @@ a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
 
 .langs{display:flex;gap:6px;flex-wrap:wrap}
-.srow{display:flex;align-items:center;gap:18px;width:100%;min-height:72px;padding:14px 22px;margin:0 0 14px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-size:20px;font-weight:700;text-align:left;cursor:pointer}
+.hero{position:relative}
+.wrap{position:relative}
+.crumbs{padding-right:56px}
+.gear{position:absolute;top:10px;right:12px;z-index:5;margin:0;font-size:22px;line-height:1;padding:8px 10px}
+.hero .top{padding-right:56px}
+.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 18px;margin:0 0 12px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-size:16px;font-weight:500;text-align:left;cursor:pointer}
 .srow .sico{display:inline-flex;color:var(--muted);flex:none}
 .srow .slabel{flex:1;min-width:0}
-.srow .schev{color:var(--warn);font-size:22px;flex:none}
+.srow .schev{color:var(--warn);font-size:16px;flex:none}
 .srow.danger,.srow.danger .sico{color:var(--bad)}
 .spanel{margin:-4px 0 16px}
 .linkbtn{background:none;border:0;box-shadow:none;text-decoration:underline;color:var(--muted);min-height:44px;padding:8px 14px;font-size:18px;cursor:pointer}
@@ -1792,7 +1797,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   var FLAGS = {my:'🇲🇲', en:'🇬🇧', ne:'🇳🇵', zh:'🇨🇳'};
   function settingsButton(){
     return el('button', {type:'button', 'aria-label':t('settings'), title:t('settings'), 'aria-expanded': ctx.showSettings ? 'true' : 'false',
-      style:'font-size:22px;line-height:1;padding:8px 12px;margin-top:10px', text:'⚙️',
+      class:'gear', text:'⚙️',
       onclick:function(){ ctx.showSettings = !ctx.showSettings; render(); }});
   }
   function toggleBtn(label, flag, key){
@@ -1926,13 +1931,15 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   }
   function srow(icon, label, onclick, danger){
     var ic = el('span', {class:'sico', 'aria-hidden':'true'});
-    ic.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + SICONS[icon] + '</svg>';
+    ic.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + SICONS[icon] + '</svg>';
     return el('button', {type:'button', class:'srow' + (danger ? ' danger' : ''), onclick:onclick}, ic, el('span', {class:'slabel', text:label}), el('span', {class:'schev', 'aria-hidden':'true', text:'\u276F'}));
   }
   function settingsPage(kids){
-    kids.push(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); ctx.showSettings = false; render(); }})));
+    kids.push(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showLang'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }})));
     kids.push(el('h1', {text:t('settings')}));
+    var openFlag = ['showAdd','showStaff','showTransfer','showPw','showLang'].filter(function(f){ return ctx[f]; })[0] || '';
     function flagRow(icon, label, flag, panelFn){
+      if (openFlag && openFlag !== flag) return;
       kids.push(srow(icon, label, function(){ ctx[flag] = !ctx[flag]; render(); }));
       if (ctx[flag]){ var p = panelFn(); var w = el('div', {class:'spanel'}); w.appendChild(p); kids.push(w); }
     }
@@ -1944,6 +1951,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       }
       flagRow('key', t('chpw'), 'showPw', changePwBlock);
     }
+    if (openFlag) return;
     var dark = effDark();
     kids.push(srow(dark ? 'sun' : 'moon', dark ? t('lightmode') : t('darkmode'), function(){
       var m = effDark() ? 'light' : 'dark';
@@ -1970,7 +1978,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       el('div', {class:'top'}, badge()),
       el('h1', {text:t('title')}));
     if (ctx.user) hero.appendChild(el('p', {class:'hint', text:t('youare') + ': ' + (ctx.staff ? R.outlets[0] || '' : ctx.user.email)}));
-    hero.appendChild(settingsButton());
     kids.push(hero);
     kids.push(settingsPanel());
     if (ctx.isOwner && !R.outlets.length) kids.push(el('p', {class:'hint', text:t('nooutlets')}));
@@ -2026,7 +2033,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     } else if (!sectionNames[r.sec]){
       if (!ctx.staff) kids.push(el('nav', {class:'crumbs'}, el('a', {href:'#outlets', text:'\u2190 ' + t('outletback')})));
       var hero = el('div', {class:'hero'}, el('h1', {text:CUR.name}));
-      if (ctx.staff) hero.appendChild(settingsButton());
       kids.push(hero);
       if (ctx.staff) kids.push(settingsPanel());
       kids.push(homeTiles());
@@ -2143,6 +2149,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     }
     kids.push(el('div', {class:'status' + (ctx.err ? ' err' : ''), role:'status', text:ctx.status}));
     kids.forEach(function(k){ wrap.appendChild(k); });
+    if (ctx.user) wrap.appendChild(settingsButton());
     app.replaceChildren(wrap);
   }
 
