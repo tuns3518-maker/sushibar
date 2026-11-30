@@ -34,6 +34,16 @@ a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
 
 .langs{display:flex;gap:6px;flex-wrap:wrap}
+.srow{display:flex;align-items:center;gap:18px;width:100%;min-height:72px;padding:14px 22px;margin:0 0 14px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-size:20px;font-weight:700;text-align:left;cursor:pointer}
+.srow .sico{display:inline-flex;color:var(--muted);flex:none}
+.srow .slabel{flex:1;min-width:0}
+.srow .schev{color:var(--warn);font-size:22px;flex:none}
+.srow.danger,.srow.danger .sico{color:var(--bad)}
+.spanel{margin:-4px 0 16px}
+.linkbtn{background:none;border:0;box-shadow:none;text-decoration:underline;color:var(--muted);min-height:44px;padding:8px 14px;font-size:18px;cursor:pointer}
+.linkbtn.on{color:var(--accent);font-weight:700;text-decoration:none}
+.logfoot{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:10px}
+.logfoot .lrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .langs button{min-height:36px;padding:6px 12px;font-size:13px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -235,6 +245,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   var app = document.getElementById('app');
   var DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   function supsNow(){ return Object.keys(S.schedule); }
+  try { var _th = localStorage.getItem('pngTheme'); if (_th === 'light' || _th === 'dark') document.documentElement.setAttribute('data-theme', _th); } catch(e){}
   var ctx = { user:null, staff:false, authMode:'staff', authMsg:'', busy:false, plat:false, isOwner:false, email:'', shareMode:'', ready:false, accLevel:'view', shareOutlet:'', shareEmail:'', shareSel:{}, shareMsg:'', artifact:null, comments:null, editing:false, status:'', err:false };
 
 
@@ -487,7 +498,11 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     unitsnone:{en:'No units yet. Add a quantity and unit to a line first.',my:'ယူနစ် မရှိသေးပါ။ စာကြောင်းမှာ ပမာဏနဲ့ ယူနစ် အရင်ထည့်ပါ။'},
     settings:{en:'Settings',my:'ဆက်တင်'},
     langbtn:{en:'Language',my:'ဘာသာစကား'},
-    chpw:{en:'Change Password',my:'စကားဝှက်ပြောင်းရန်'},
+    lightmode:{en:'Light mode',my:'အလင်းမုဒ်'}, darkmode:{en:'Dark mode',my:'အမှောင်မုဒ်'},
+    leadertransfer:{en:'Leader transfer',my:'ခေါင်းဆောင်ပြောင်းရန်'},
+    leadersignin:{en:'Leader sign in',my:'ခေါင်းဆောင် ဝင်ရန်'}, staffsignin:{en:'Staff sign in',my:'ဝန်ထမ်း ဝင်ရန်'},
+    setback:{en:'Back',my:'နောက်သို့'},
+    chpw:{en:'Master password',my:'Master password'},
     pwcur:{en:'Current password',my:'လက်ရှိ စကားဝှက်'},
     pwnew:{en:'New password (min 6)',my:'စကားဝှက်အသစ် (အနည်းဆုံး ၆)'},
     pwchanged:{en:'Your password was changed.',my:'သင့်စကားဝှက် ပြောင်းပြီးပါပြီ။'},
@@ -521,8 +536,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         render();
       }}));
     });
-    if (ctx.user) return el('div', {});
-    return box;
+    return el('div', {});
   }
 
   function el(tag, props){
@@ -1706,11 +1720,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function loginPage(kids){
     kids.push(el('h1', {text:t('title')}));
     var box = el('div', {class:'sheet panel'});
-    var tabs = el('div', {class:'langs', style:'padding:10px 14px'});
-    [['staff','tabstaff'],['leader','tableader']].forEach(function(x){
-      tabs.appendChild(el('button', {type:'button', class: ctx.authMode === x[0] ? 'primary' : '', text:t(x[1]), onclick:function(){ ctx.authMode = x[0]; ctx.authMsg = ''; render(); }}));
-    });
-    box.appendChild(tabs);
+    box.appendChild(el('h2', {style:'margin:0;padding:14px 14px 0', text: ctx.authMode === 'staff' ? t('tabstaff') : t('tableader')}));
     box.appendChild(el('p', {class:'hint', text: ctx.authMode === 'staff' ? t('stafftip') : t('leadertip')}));
     var idInp = el('input', {class:'qty', type: ctx.authMode === 'staff' ? 'text' : 'email', autocomplete: ctx.authMode === 'staff' ? 'username' : 'email', id:'au-id', autocapitalize:'none', autocorrect:'off', spellcheck:'false', style:'width:100%;text-align:left'});
     var pwInp = el('input', {class:'qty', type:'password', autocomplete:'current-password', id:'au-pw', style:'width:100%;text-align:left'});
@@ -1740,10 +1750,18 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     }
     box.appendChild(row); box.appendChild(msg);
     kids.push(box);
+    var foot = el('div', {class:'logfoot'});
+    foot.appendChild(el('button', {type:'button', class:'linkbtn', text: ctx.authMode === 'staff' ? t('leadersignin') : t('staffsignin'), onclick:function(){ ctx.authMode = ctx.authMode === 'staff' ? 'leader' : 'staff'; ctx.authMsg = ''; render(); }}));
+    var lr = el('div', {class:'lrow', role:'group', 'aria-label':'Language'});
+    LANGS.forEach(function(l){
+      lr.appendChild(el('button', {type:'button', class:'linkbtn' + (l[0] === ctx.lang ? ' on' : ''), lang:l[2], text:l[1], onclick:function(){ ctx.lang = l[0]; try { localStorage.setItem('pngLang', l[0]); } catch(e){} render(); }}));
+    });
+    foot.appendChild(lr);
+    kids.push(foot);
   }
-  function staffAccessPanel(){
+  function staffAccessPanel(mode){
     var box = el('div', {class:'sheet panel'});
-    box.appendChild(el('div', {class:'sheet-bar'}, el('strong', {text:t('staffacc')})));
+    box.appendChild(el('div', {class:'sheet-bar'}, el('strong', {text: mode === 'transfer' ? t('leadertransfer') : t('staffacc')})));
     R.outlets.forEach(function(o, i){
       var id = R.ids[o];
       var info = el('p', {class:'hint', text:o + ' — ' + t('outid') + ': ' + id});
@@ -1767,7 +1785,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
           ctx.status = t('transferdone'); ctx.err = false; render();
         }, function(e){ info.textContent = fbErr(e); });
       }});
-      box.appendChild(el('div', {style:'padding:6px 14px'}, info, el('div', {class:'btns', style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:4px'}, pwBtn, np, cb), el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'}, tm, tb)));
+      box.appendChild(el('div', {style:'padding:6px 14px'}, info, mode === 'transfer' ? el('div', {}) : el('div', {class:'btns', style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:4px'}, pwBtn, np, cb), mode === 'staff' ? el('div', {}) : el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'}, tm, tb)));
     });
     return box;
   }
@@ -1873,7 +1891,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     return wrap;
   }
   function settingsPanel(){
-    if (!ctx.showSettings) return el('div', {});
+    return el('div', {});
     var box = el('div', {class:'sheet panel', style:'padding:10px 14px'});
     function row(node){ box.appendChild(el('div', {style:'margin:10px 0'}, node)); }
     if (ctx.isOwner){
@@ -1891,10 +1909,65 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     row(el('button', {type:'button', text:t('signout'), onclick:function(){ doSignOut(); }}));
     return box;
   }
+  var SICONS = {
+    staff:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/>',
+    transfer:'<path d="M4 8h12l-3-3M20 16H8l3 3"/>',
+    key:'<circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c0-3.6 2.4-6 5.5-6"/><circle cx="17" cy="16" r="2.2"/><path d="M18.7 17.7L21 20"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    out:'<path d="M9 4H5v16h4M14 8l4 4-4 4M18 12H9"/>',
+    plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'
+  };
+  function effDark(){
+    var a = document.documentElement.getAttribute('data-theme');
+    if (a) return a === 'dark';
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function srow(icon, label, onclick, danger){
+    var ic = el('span', {class:'sico', 'aria-hidden':'true'});
+    ic.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + SICONS[icon] + '</svg>';
+    return el('button', {type:'button', class:'srow' + (danger ? ' danger' : ''), onclick:onclick}, ic, el('span', {class:'slabel', text:label}), el('span', {class:'schev', 'aria-hidden':'true', text:'\u276F'}));
+  }
+  function settingsPage(kids){
+    kids.push(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); ctx.showSettings = false; render(); }})));
+    kids.push(el('h1', {text:t('settings')}));
+    function flagRow(icon, label, flag, panelFn){
+      kids.push(srow(icon, label, function(){ ctx[flag] = !ctx[flag]; render(); }));
+      if (ctx[flag]){ var p = panelFn(); var w = el('div', {class:'spanel'}); w.appendChild(p); kids.push(w); }
+    }
+    if (ctx.isOwner){
+      flagRow('plus', t('outletadd'), 'showAdd', addOutletBlock);
+      if (R.outlets.length){
+        flagRow('staff', t('staffacc'), 'showStaff', function(){ return staffAccessPanel('staff'); });
+        flagRow('transfer', t('leadertransfer'), 'showTransfer', function(){ return staffAccessPanel('transfer'); });
+      }
+      flagRow('key', t('chpw'), 'showPw', changePwBlock);
+    }
+    var dark = effDark();
+    kids.push(srow(dark ? 'sun' : 'moon', dark ? t('lightmode') : t('darkmode'), function(){
+      var m = effDark() ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', m);
+      try { localStorage.setItem('pngTheme', m); } catch(e){}
+      render();
+    }));
+    flagRow('globe', t('langbtn'), 'showLang', function(){
+      var list = el('div', {class:'langs', role:'group', 'aria-label':'Language'});
+      LANGS.forEach(function(l){
+        list.appendChild(el('button', {type:'button', class: l[0] === ctx.lang ? 'primary' : '', lang:l[2], text:(FLAGS[l[0]] || '') + ' ' + l[1], onclick:function(){
+          ctx.lang = l[0];
+          try { localStorage.setItem('pngLang', l[0]); } catch(e){}
+          ctx.showLang = false; render();
+        }}));
+      });
+      return list;
+    });
+    kids.push(srow('out', t('signout'), function(){ doSignOut(); }, true));
+  }
   function outletPage(kids){
-    if (ctx.isOwner && !R.outlets.length){ ctx.showSettings = true; ctx.showAdd = true; }
+    if (ctx.isOwner && !R.outlets.length && !ctx.autoSet){ ctx.autoSet = true; ctx.showSettings = true; ctx.showAdd = true; }
     var hero = el('div', {class:'hero'},
-      el('div', {class:'top'}, el('span', {class:'eyebrow', text:'UO SHIN · Sushi Bar'}), badge()),
+      el('div', {class:'top'}, badge()),
       el('h1', {text:t('title')}));
     if (ctx.user) hero.appendChild(el('p', {class:'hint', text:t('youare') + ': ' + (ctx.staff ? R.outlets[0] || '' : ctx.user.email)}));
     hero.appendChild(settingsButton());
@@ -1941,6 +2014,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (!ctx.user){ applyBg(false); loginPage(kids); wrap.replaceChildren.apply(wrap, kids); app.replaceChildren(wrap); return; }
     if (ctx.staff && !CUR.name && R.outlets.length) setOutlet(R.outlets[0]);
     if (CUR.name && R.outlets.indexOf(CUR.name) < 0) setOutlet(null);
+    if (ctx.isOwner && !R.outlets.length && !ctx.autoSet){ ctx.autoSet = true; ctx.showSettings = true; ctx.showAdd = true; }
+    if (ctx.showSettings){ applyBg(false); settingsPage(kids); wrap.replaceChildren.apply(wrap, kids); app.replaceChildren(wrap); return; }
     if (!CUR.name && r.sec === 'labels') { /* labels allowed without outlet */ }
     else if (!CUR.name) { r = {sec:'', key:''}; }
     applyBg(!sectionNamesHome(r));
