@@ -36,15 +36,22 @@ a{color:inherit;text-decoration:none}
 .langs{display:flex;gap:6px;flex-wrap:wrap}
 .hero{position:relative}
 .wrap{position:relative}
-.crumbs{padding-right:56px}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:6px;padding:4px 0;background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent)}
+.topbar .crumbs{padding:2px 12px;flex:none}
+.tbact{margin-left:auto;display:flex;gap:6px;align-items:center}
+.tbact button,.tbact .btnlink,.topbar .gear{min-height:36px;padding:4px 8px;font-size:12.5px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.topbar{flex-wrap:wrap}
+.topbar .crumbs a{padding:2px 0;white-space:nowrap}
+.topbar .gear{position:static;margin:0 0 0 auto;font-size:18px;line-height:1}
+.tbact + .gear{margin-left:0}
 .gear{position:absolute;top:10px;right:12px;z-index:5;margin:0;font-size:22px;line-height:1;padding:8px 10px}
 .hero .top{padding-right:56px}
-.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:10px 18px;margin:0 0 12px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-size:16px;font-weight:500;text-align:left;cursor:pointer}
+.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:8px 16px;margin:0 0 8px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-size:16px;font-weight:500;text-align:left;cursor:pointer}
 .srow .sico{display:inline-flex;color:var(--muted);flex:none}
 .srow .slabel{flex:1;min-width:0}
 .srow .schev{color:var(--warn);font-size:16px;flex:none}
 .srow.danger,.srow.danger .sico{color:var(--bad)}
-.spanel{margin:-4px 0 16px}
+.spanel{margin:0 0 10px}
 .linkbtn{background:none;border:0;box-shadow:none;text-decoration:underline;color:var(--muted);min-height:44px;padding:8px 14px;font-size:18px;cursor:pointer}
 .linkbtn.on{color:var(--accent);font-weight:700;text-decoration:none}
 .logfoot{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:10px}
@@ -74,7 +81,7 @@ h2{font-size:clamp(22px,5.5vw,28px);line-height:1.2;margin:0;font-weight:700;tex
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 
 .crumbs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
-.crumbs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;align-self:flex-start;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.crumbs{align-self:flex-start;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .crumbs a{color:var(--accent);font-weight:700;padding:6px 0}
 .crumbs a:hover{text-decoration:underline}
 
@@ -507,7 +514,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     leadertransfer:{en:'Leader transfer',my:'ခေါင်းဆောင်ပြောင်းရန်'},
     leadersignin:{en:'Leader sign in',my:'ခေါင်းဆောင် ဝင်ရန်'}, staffsignin:{en:'Staff sign in',my:'ဝန်ထမ်း ဝင်ရန်'},
     setback:{en:'Back',my:'နောက်သို့'},
-    chpw:{en:'Master password',my:'Master password'},
+    chpw:{en:'My password',my:'My password'},
     pwcur:{en:'Current password',my:'လက်ရှိ စကားဝှက်'},
     pwnew:{en:'New password (min 6)',my:'စကားဝှက်အသစ် (အနည်းဆုံး ၆)'},
     pwchanged:{en:'Your password was changed.',my:'သင့်စကားဝှက် ပြောင်းပြီးပါပြီ။'},
@@ -593,12 +600,18 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   }
   function crumbs(items){
     var prev = items[items.length - 2];
-    return el('nav', {class:'crumbs', 'aria-label':'Back'},
-      el('a', {href:prev.href, text:'\u2190 ' + t('back')}));
+    return topbarOf(el('nav', {class:'crumbs', 'aria-label':'Back'},
+      el('a', {href:prev.href, text:'\u2190 ' + t('back')})));
   }
-  function badge(){
-    return el('span', {class:'badge' + (ctx.canEdit ? ' edit' : ''), text: ctx.canEdit ? t('canedit') : t('viewonly')});
+  function topbarOf(nav){ var b = el('div', {class:'topbar'}, nav); ctx.topbar = b; return b; }
+  function tbAct(){
+    var b = ctx.topbar; if (!b) return false;
+    var a = b.querySelector('.tbact');
+    if (!a){ a = el('div', {class:'tbact'}); b.appendChild(a); }
+    [].slice.call(arguments).forEach(function(n){ a.appendChild(n); });
+    return true;
   }
+  function badge(){ return el('span', {}); }
 
   /* ---------- saving ---------- */
   function persistAll(){
@@ -653,6 +666,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
 
   /* ---------- request edit ---------- */
   function requestBox(anchor){
+    return el('div', {});
     var wrap = el('div', {class:'req'});
     var msg = el('p', {class:'hint', hidden:'', text:''});
     var b = el('button', {type:'button', text:t('request'), onclick:function(){
@@ -678,7 +692,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     var shown = viewText || getText;
     var text = getText();
     var box = el('div', {class:'sheet'});
-    var bar = el('div', {class:'sheet-bar'});
+    var bar = el('div', {class:'sheet-bar nostick'});
     var pre;
     if (ctx.editing && ctx.canEdit){
       var ta = el('textarea', {class:'txt', id:'editor', spellcheck:'false', 'aria-label':t('edit') + ' ' + title});
@@ -691,7 +705,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       }});
       var cancel = el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.editing = false; ctx.status = ''; render(); }});
       bar.appendChild(el('span', {class:'note', text:t('editing')}));
-      bar.appendChild(el('div', {class:'btns'}, cancel, saveBtn));
+      if (!tbAct(cancel, saveBtn)) bar.appendChild(el('div', {class:'btns'}, cancel, saveBtn));
       box.appendChild(bar);
       box.appendChild(ta);
     } else {
@@ -702,8 +716,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       var btns = el('div', {class:'btns'});
       if (!onlyEdit){ btns.appendChild(copy); btns.appendChild(shareTextBtn(shownNC, (path === 'order' || path === 'itemsorder') ? 'sharetext' : 'sendbal')); }
       if (ctx.canEdit) btns.appendChild(el('button', {type:'button', text:t('edit'), onclick:function(){ ctx.editing = true; ctx.status = ''; render(); }}));
-      bar.appendChild(el('span', {class:'note', text: ctx.canEdit ? t('savedall') : t('readonly')}));
-      bar.appendChild(btns);
+      bar.appendChild(el('span', {class:'note', text: ctx.canEdit ? t('savedall') : ''}));
+      if (!(path !== 'order' && btns.childNodes.length && tbAct.apply(null, [].slice.call(btns.childNodes)))) bar.appendChild(btns);
       box.appendChild(bar); box.appendChild(pre);
     }
     var out = [box];
@@ -860,7 +874,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         el('span', {class:'n', text:cpre(it.prefix) + it.name}),
         el('span', {class:'f'}, inp, el('span', {class:'u', text:u}))));
     });
-    panel.appendChild(el('p', {class:'hint', text:t('devnote')}));
     return panel;
   }
   function orderPanel(){
@@ -877,9 +890,9 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     DAYS.forEach(function(dd, i){
       pick.appendChild(el('button', {type:'button', class: i === ctx.orderDay ? 'primary' : '', 'aria-pressed': i === ctx.orderDay ? 'true' : 'false', text:dayLabel(dd) + (dayOff('minmax', dd) ? ' ✕' : ''), onclick:function(){ ctx.orderDay = i; render(); }}));
     });
-    var hp = el('div', {class:'sheet panel'}); headRows(hp, false, refreshOrderTexts); out.push(hp);
-    out.push(el('p', {class:'hint', text:t('orderday') + ' · ' + t('formula')}));
-    out.push(pick);
+    var hp = el('div', {class:'sheet panel'}); headRows(hp, false, refreshOrderTexts);
+    var fhint = el('p', {class:'hint', text:t('orderday') + ' · ' + t('formula')});
+    out.push(pick); var tb = null;
     var lkNow = (S.link || {})[D] || [];
     var lkBox = el('div', {class:'sheet panel', style:'padding:8px 12px'}, el('div', {class:'hint', text:dayLabel(D) + ' · ' + (dayOff('minmax', D) ? t('stNoOrder') : t('stOrder'))}), dayEditBtn(), (ctx.isOwner && dayEditOn()) ? dayToggle('minmax', D) : null);
     lkBox.appendChild(el('div', {class:'hint', style:'margin-top:8px', text:t('linkhint', dayLabel(D)) + ' ' + (lkNow.length ? lkNow.map(dayLabel).join(', ') : t('linkall'))}));
@@ -899,7 +912,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       lkBox.appendChild(lr);
       lkBox.appendChild(el('div', {class:'hint', text:t('linknote')}));
     }
-    out.push(lkBox);
     var list = el('div', {class:'sheet panel'});
     if (!rows.length){
       list.appendChild(el('p', {class:'hint', text:t('noorderday')}));
@@ -918,15 +930,18 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       var miss = rows.filter(function(x){ return x.b == null; }).length;
       if (miss) list.appendChild(el('p', {class:'hint', text:t('notcounted', miss)}));
     }
-    out.push(list);
     if (rows.length){
       var pre = el('pre', {class:'txt', id:'order-text', text:dispT(orderText(D))});
       var cb = el('button', {type:'button', class:'primary', text:t('copyorder'), onclick:function(){ copyFrom(noCodes(orderText(D)), pre, cb); }});
-      var tb = el('div', {class:'sheet'});
-      tb.appendChild(el('div', {class:'sheet-bar'}, el('span', {class:'note', text:t('autoorder') + ' · ' + dayLabel(D)}), el('div', {class:'btns'}, cb, shareTextBtn(function(){ return noCodes(orderText(D)); }))));
+      tb = el('div', {class:'sheet'});
+      var sbn = shareTextBtn(function(){ return noCodes(orderText(D)); });
+      var obar = el('div', {class:'sheet-bar nostick'}, el('span', {class:'note', text:t('autoorder') + ' · ' + dayLabel(D)}));
+      if (!tbAct(cb, sbn)) obar.appendChild(el('div', {class:'btns'}, cb, sbn));
+      tb.appendChild(obar);
       tb.appendChild(pre);
-      out.push(tb);
     }
+    out.push(hp); if (tb) out.push(tb);
+    out.push(fhint, lkBox, list);
     out.push(el('h3', {class:'h3', text:t('blank')}));
     return out;
   }
@@ -984,10 +999,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function lowestPage(){
     var UCH = {};
     var recs = sbScan(S.standby), box = el('div', {class:'sheet panel'}), fields = [];
-    var head = el('div', {class:'sheet-bar'}, el('strong', {text:t('lowest')}));
+    var head = el('div', {class:'sheet-bar nostick'}, el('strong', {text:t('lowest')}));
     var inEdit = ctx.canEdit && ctx.editing;
     if (ctx.canEdit && !inEdit){
-      head.appendChild(el('button', {type:'button', text:t('edit'), onclick:function(){ ctx.editing = true; ctx.status = ''; render(); }}));
+      var _eb = el('button', {type:'button', text:t('edit'), onclick:function(){ ctx.editing = true; ctx.status = ''; render(); }}); if (!tbAct(_eb)) head.appendChild(_eb);
     }
     if (inEdit){
       var sb = el('button', {type:'button', class:'primary', text:t('save'), onclick:function(){
@@ -998,7 +1013,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         sb.disabled = true;
         save(function(){ S.standbyMin = next; S.standby = nextT; }, function(){ S.standbyMin = prev; S.standby = prevT; });
       }});
-      head.appendChild(sb);
+      if (!tbAct(sb)) head.appendChild(sb);
     }
     box.appendChild(head);
     box.appendChild(el('p', {class:'hint', text:t('lowesthint') + (ctx.canEdit ? '' : ' ' + t('lowestro'))}));
@@ -1056,7 +1071,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       });
       panel.appendChild(row);
     });
-    panel.appendChild(el('p', {class:'hint', text:t('devnote')}));
     return panel;
   }
 
@@ -1111,10 +1125,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function itLowestPage(){
     var UCH = {};
     var box = el('div', {class:'sheet panel'}), fields = [];
-    var head = el('div', {class:'sheet-bar'}, el('strong', {text:t('lowest')}));
+    var head = el('div', {class:'sheet-bar nostick'}, el('strong', {text:t('lowest')}));
     var inEdit = ctx.canEdit && ctx.editing;
     if (ctx.canEdit && !inEdit){
-      head.appendChild(el('button', {type:'button', text:t('edit'), onclick:function(){ ctx.editing = true; ctx.status = ''; render(); }}));
+      var _eb = el('button', {type:'button', text:t('edit'), onclick:function(){ ctx.editing = true; ctx.status = ''; render(); }}); if (!tbAct(_eb)) head.appendChild(_eb);
     }
     if (inEdit){
       var sb = el('button', {type:'button', class:'primary', text:t('save'), onclick:function(){
@@ -1124,7 +1138,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         sb.disabled = true;
         save(function(){ S.itemsMin = next; S.items = nextT; }, function(){ S.itemsMin = prev; S.items = prevT; });
       }});
-      head.appendChild(sb);
+      if (!tbAct(sb)) head.appendChild(sb);
     }
     box.appendChild(head);
     box.appendChild(el('p', {class:'hint', text:t('lowesthint') + (ctx.canEdit ? '' : ' ' + t('lowestro'))}));
@@ -1172,7 +1186,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       });
       panel.appendChild(row);
     });
-    panel.appendChild(el('p', {class:'hint', text:t('devnote')}));
     return panel;
   }
   function itOrderPanel(onChange){
@@ -1303,7 +1316,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       });
       panel.appendChild(el('label', {class:'frow' + (it.units.length > 1 ? ' multi' : ''), 'for':firstId}, el('span', {class:'n', text:it.name}), f));
     });
-    panel.appendChild(el('p', {class:'hint', text:t('devnote')}));
     return panel;
   }
 
@@ -1935,7 +1947,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     return el('button', {type:'button', class:'srow' + (danger ? ' danger' : ''), onclick:onclick}, ic, el('span', {class:'slabel', text:label}), el('span', {class:'schev', 'aria-hidden':'true', text:'\u276F'}));
   }
   function settingsPage(kids){
-    kids.push(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showLang'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }})));
+    kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showLang'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }}))));
     kids.push(el('h1', {text:t('settings')}));
     var openFlag = ['showAdd','showStaff','showTransfer','showPw','showLang'].filter(function(f){ return ctx[f]; })[0] || '';
     function flagRow(icon, label, flag, panelFn){
@@ -2014,6 +2026,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
 
   function sectionNamesHome(r){ return ['ordering','minmax','balance','order','schedule','standby','salmon','items','labels'].indexOf(r.sec) >= 0; }
   function render(){
+    ctx.topbar = null;
     var wrap = el('div', {class:'wrap', lang:langCode()});
     var r = route();
     var kids = [langBar()];
@@ -2031,7 +2044,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (!CUR.name && !sectionNames[r.sec]){
       outletPage(kids);
     } else if (!sectionNames[r.sec]){
-      if (!ctx.staff) kids.push(el('nav', {class:'crumbs'}, el('a', {href:'#outlets', text:'\u2190 ' + t('outletback')})));
+      if (!ctx.staff) kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#outlets', text:'\u2190 ' + t('outletback')}))));
       var hero = el('div', {class:'hero'}, el('h1', {text:CUR.name}));
       kids.push(hero);
       if (ctx.staff) kids.push(settingsPanel());
@@ -2061,6 +2074,11 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       } else {
         kids.push(crumbs([{label:'Home', href:'#'}, {label:secName('ordering'), href:'#ordering'}, {label:sectionNames[r.sec], href:'#' + r.sec}, {label:d}]));
         kids.push(el('h2', {text:sectionNames[r.sec] + ' · ' + dayLabel(d)}));
+        if (r.sec === 'balance'){
+          Object.keys(S.link || {}).forEach(function(od){
+            if ((S.link[od] || []).indexOf(d) >= 0) kids.push(el('p', {class:'hint', text:'Min Max ' + dayLabel(od) + ' \u2212 ' + dayLabel(d) + ' balance = ' + dayLabel(od) + ' order'}));
+          });
+        }
         if (r.sec === 'balance' && !(ctx.editing && ctx.canEdit)){
           var bp = balancePanel(d, function(){ var pr = document.getElementById('sheet-text'); if (pr) pr.textContent = dispT(balanceFilled(data[d])); });
           if (bp) kids.push(bp);
@@ -2149,7 +2167,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     }
     kids.push(el('div', {class:'status' + (ctx.err ? ' err' : ''), role:'status', text:ctx.status}));
     kids.forEach(function(k){ wrap.appendChild(k); });
-    if (ctx.user) wrap.appendChild(settingsButton());
+    if (ctx.user){ var _g = settingsButton(); if (ctx.topbar) ctx.topbar.appendChild(_g); else wrap.appendChild(_g); }
     app.replaceChildren(wrap);
   }
 
