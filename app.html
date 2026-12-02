@@ -1963,7 +1963,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       }
       flagRow('key', t('chpw'), 'showPw', changePwBlock);
     }
-    if (openFlag) return;
+    if (!openFlag){
     var dark = effDark();
     kids.push(srow(dark ? 'sun' : 'moon', dark ? t('lightmode') : t('darkmode'), function(){
       var m = effDark() ? 'light' : 'dark';
@@ -1971,6 +1971,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       try { localStorage.setItem('pngTheme', m); } catch(e){}
       render();
     }));
+    }
     flagRow('globe', t('langbtn'), 'showLang', function(){
       var list = el('div', {class:'langs', role:'group', 'aria-label':'Language'});
       LANGS.forEach(function(l){
@@ -1982,7 +1983,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       });
       return list;
     });
-    kids.push(srow('out', t('signout'), function(){ doSignOut(); }, true));
+    if (!openFlag) kids.push(srow('out', t('signout'), function(){ doSignOut(); }, true));
   }
   function outletPage(kids){
     if (ctx.isOwner && !R.outlets.length && !ctx.autoSet){ ctx.autoSet = true; ctx.showSettings = true; ctx.showAdd = true; }
