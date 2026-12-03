@@ -525,6 +525,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     checking:{en:'Checking',my:'Checking'},
     signinfirst:{en:'Please sign in first.',my:'အရင်ဆုံး ဝင်ရောက်ပါ။'},
     itemtab:{en:'Item',my:'Item'},
+    outletcur:{en:'You are in this outlet. Tap Switch outlet only when you want to open another outlet.',my:'ဒီ outlet ထဲမှာ ဝင်ထားပါတယ်။ တခြား outlet ဝင်ချင်မှသာ Outlet ပြောင်းမယ် ကိုနှိပ်ပါ။'},
+    additem:{en:'Add item',my:'ပစ္စည်းထည့်မယ်'},
+    switchoutlet:{en:'Switch outlet',my:'Outlet ပြောင်းမယ်'},
+    how_itemlist:{en:'Add your suppliers and items here.\nUnder a supplier, tap Add item and type the Item and Unit.\nTap Edit to rename a supplier, item or unit. Tap an item to show its Delete button.\nQuantities are set in Min Max.',my:'Supplier နဲ့ ပစ္စည်းတွေကို ဒီမှာ ထည့်ပါ။\nSupplier အောက်က Add item ကိုနှိပ်ပြီး Item နဲ့ Unit ကို ရိုက်ပါ။\nEdit နှိပ်ပြီး Supplier၊ ပစ္စည်း၊ unit နာမည်ပြင်ပါ။ ပစ္စည်းကိုနှိပ်ရင် Delete ခလုပ် ပေါ်ပါမယ်။\nပမာဏကို Min Max မှာ သတ်မှတ်ပါ။'},
     itemph:{en:'Item',my:'Item'},
     unitph:{en:'Unit',my:'Unit'},
     supaddtitle:{en:'Add supplier',my:'Supplier အသစ်ထည့်ရန်'},
@@ -956,7 +960,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       var b = bal[r.item.key];
       rows.push({sup:r.sup, name:cpre(r.item.prefix) + r.item.name, q:q, b:(b == null ? null : b), o:(b == null ? null : Math.max(0, q.n - b))});
     });
-    var out = [el('h3', {class:'h3', text:t('autoorder')}), el('p', {class:'hint', text:t('orderexample')})];
+    var out = [el('h3', {class:'h3', text:t('autoorder')}), ];
     var pick = el('div', {class:'langs', role:'group', 'aria-label':t('orderday')});
     DAYS.forEach(function(dd, i){
       pick.appendChild(el('button', {type:'button', class: i === ctx.orderDay ? 'primary' : '', 'aria-pressed': i === ctx.orderDay ? 'true' : 'false', text:dayLabel(dd) + (dayOff('minmax', dd) ? ' ✕' : ''), onclick:function(){ ctx.orderDay = i; render(); }}));
@@ -1604,21 +1608,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   }
 
   function howBox(key){
-    var box = el('div', {class:'sheet panel'},
-      el('div', {class:'grp', text:t('howtitle')}),
-      el('p', {class:'hint', style:'white-space:pre-line', text:t('how_' + key)}));
-    if (T['guide_' + key]){
-      ctx.guide = ctx.guide || {};
-      var open = !!ctx.guide[key];
-      box.appendChild(el('button', {type:'button', class:'linkbtn', style:'padding:4px 0;min-height:36px', 'aria-expanded': open ? 'true' : 'false', text:'? ' + t('stepbystep') + (open ? ' \u25B2' : ' \u25BC'), onclick:function(){ ctx.guide[key] = !open; render(); }}));
-      if (open){
-        var labs = [t('g_enter'), t('g_link'), t('g_calc')];
-        t('guide_' + key).split('\n').forEach(function(line, i){
-          box.appendChild(el('div', {class:'grp', text:(i + 1) + '. ' + labs[i]}));
-          box.appendChild(el('p', {class:'hint', text:line}));
-        });
-      }
-    }
+    ctx.guide = ctx.guide || {};
+    var open = !!ctx.guide[key];
+    var box = el('div', {class:'sheet panel'}, el('button', {type:'button', class:'linkbtn', style:'padding:8px 14px;min-height:40px;font-weight:600', 'aria-expanded': open ? 'true' : 'false', text:t('howtitle') + (open ? ' \u25B2' : ' \u25BC'), onclick:function(){ ctx.guide[key] = !open; render(); }}));
+    if (open) box.appendChild(el('p', {class:'hint', style:'white-space:pre-line', text:t('how_' + key)}));
     return box;
   }
   function startCard(){
@@ -2273,14 +2266,14 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       }).join('\n');
     }};
   }
-  var SUPINP = {}, ITSUPS = [];
+  var SUPINP = {}, ITSUPS = [], DELS = [];
   function itemPage(kids){
     var d = R.data[CUR.name], edit = !!ctx.itemEdit;
     if (!ctx.staff) kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#outlets', text:'← ' + t('outletback')}))));
     kids.push(el('div', {class:'hero'}, el('h1', {text:CUR.name})));
     kids.push(el('h2', {text:t('itemtab')}));
     kids.push(el('p', {class:'hint', text:t('itemhint')}));
-    var rows = itemRows(); ITINP = {}; SUPINP = {};
+    var rows = itemRows(); ITINP = {}; SUPINP = {}; DELS = [];
     var bar = el('div', {class:'bgbar', style:'margin:8px 0'});
     if (!edit) bar.appendChild(el('button', {type:'button', text:t('edit'), onclick:function(){ ctx.itemEdit = true; ctx.itemNote = ''; render(); }}));
     else {
@@ -2307,23 +2300,31 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         var ui = el('input', {class:'qty', type:'text', autocomplete:'off', placeholder:t('unitph'), 'aria-label':t('itemunit'), style:'width:84px;text-align:left'});
         ni.value = r.name; ui.value = r.unit;
         var x = {n:ni, u:ui, del:false};
-        var del = el('button', {type:'button', text:t('itemdel')});
+        var del = el('button', {type:'button', text:t('itemdel'), style:'display:none'});
         var row = el('div', {style:'display:flex;gap:6px;align-items:center;margin:6px 14px'}, ni, ui, del);
         del.onclick = function(){ x.del = !x.del; del.textContent = x.del ? t('itemundo') : t('itemdel'); ni.disabled = x.del; ui.disabled = x.del; row.style.opacity = x.del ? '.5' : ''; };
+        DELS.push({x:x, del:del});
+        var showDel = function(){ DELS.forEach(function(o){ o.del.style.display = (o.x.del || o.del === del) ? '' : 'none'; }); };
+        row.addEventListener('focusin', showDel); row.addEventListener('click', showDel);
         ITINP[r.key] = x; box.appendChild(row);
       });
       if (!edit){
+        if (ctx.addFor !== sk){
+          box.appendChild(el('div', {style:'margin:8px 14px 12px'}, el('button', {type:'button', text:'+ ' + t('additem'), onclick:function(){ ctx.addFor = sk; render(); }})));
+        } else {
         var am1 = el('p', {class:'hint', style:'margin:2px 14px'});
         var ai = el('input', {class:'qty', type:'text', autocomplete:'off', placeholder:t('itemph'), 'aria-label':t('itemname'), style:'flex:1;min-width:120px;text-align:left'});
         var au = el('input', {class:'qty', type:'text', autocomplete:'off', placeholder:t('unitph'), 'aria-label':t('itemunit'), style:'width:84px;text-align:left'});
         ai.addEventListener('paste', function(ev){
           var tx = ''; try { tx = (ev.clipboardData || window.clipboardData).getData('text'); } catch(e){}
-          if (/\n/.test(String(tx).replace(/\s+$/, ''))){ ev.preventDefault(); itemsAdd(sk ? sn : '', tx, am1); }
+          if (/\n/.test(String(tx).replace(/\s+$/, ''))){ ev.preventDefault(); ctx.addFor = null; itemsAdd(sk ? sn : '', tx, am1); }
         });
-        var go1 = function(){ am1.textContent = ''; var nm = ai.value.trim(); if (!nm){ am1.textContent = t('itemnoname'); return; } itemsAddList([{sup:sk ? sn : '', name:nm.replace(/\s+/g, ' '), unit:au.value.trim()}], am1); };
+        var go1 = function(){ am1.textContent = ''; var nm = ai.value.trim(); if (!nm){ am1.textContent = t('itemnoname'); return; } ctx.addFor = null; itemsAddList([{sup:sk ? sn : '', name:nm.replace(/\s+/g, ' '), unit:au.value.trim()}], am1); };
         ai.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); go1(); } });
-        box.appendChild(el('div', {style:'display:flex;gap:6px;align-items:center;margin:8px 14px'}, ai, au, el('button', {type:'button', class:'primary', text:t('itemadd'), onclick:go1})));
+        box.appendChild(el('div', {style:'display:flex;gap:6px;align-items:center;margin:8px 14px'}, ai, au, el('button', {type:'button', class:'primary', text:t('itemadd'), onclick:go1}), el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.addFor = null; render(); }})));
         box.appendChild(am1);
+        setTimeout(function(){ try { ai.focus(); } catch(e){} }, 0);
+        }
       }
       kids.push(box);
     });
@@ -2374,12 +2375,14 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
     if (key === 'settings'){ ctx.showSettings = true; render(); try { window.scrollTo(0, 0); } catch(e){} return; }
-    ctx.showSettings = false; ctx.itemEdit = false; go('#' + key);
+    ctx.showSettings = false; ctx.itemEdit = false; ctx.addFor = null;
+    if (key === 'outlets' && CUR.name){ go('#outletinfo'); return; }
+    go('#' + key);
   }
   function activeTab(r){
     if (ctx.showSettings) return 'settings';
     if (r.sec === 'itemlist') return 'itemlist';
-    if (ctx.isOwner && !CUR.name) return 'outlets';
+    if (ctx.isOwner && (!CUR.name || r.sec === 'outletinfo')) return 'outlets';
     if (['checking','standby','items','salmon'].indexOf(r.sec) >= 0) return 'checking';
     if (['ordering','minmax','balance','order','schedule'].indexOf(r.sec) >= 0) return 'ordering';
     return '';
@@ -2489,7 +2492,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function dayFromKey(k){ return DAYS.filter(function(d){ return slug(d) === k; })[0]; }
   function supFromKey(k){ return supsNow().filter(function(s){ return slug(s) === k; })[0]; }
 
-  function sectionNamesHome(r){ return ['ordering','itemlist','checking','minmax','balance','order','schedule','standby','salmon','items','labels'].indexOf(r.sec) >= 0; }
+  function sectionNamesHome(r){ return ['ordering','outletinfo','itemlist','checking','minmax','balance','order','schedule','standby','salmon','items','labels'].indexOf(r.sec) >= 0; }
   function render(){
     ctx.topbar = null;
     var wrap = el('div', {class:'wrap', lang:langCode()});
@@ -2505,7 +2508,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (!CUR.name && r.sec === 'labels') { /* labels allowed without outlet */ }
     else if (!CUR.name) { r = {sec:'', key:''}; }
     applyBg(!sectionNamesHome(r));
-    var sectionNames = {itemlist:t('itemtab'), checking:t('checking'), ordering:t('ordering'), minmax:t('minmax'), balance:t('balance'), order:t('order'), schedule:secName('schedule'), standby:secName('standby'), salmon:secName('salmon'), items:secName('items'), labels:t('lpage')};
+    var sectionNames = {outletinfo:t('outlettab'), itemlist:t('itemtab'), checking:t('checking'), ordering:t('ordering'), minmax:t('minmax'), balance:t('balance'), order:t('order'), schedule:secName('schedule'), standby:secName('standby'), salmon:secName('salmon'), items:secName('items'), labels:t('lpage')};
 
     if (r.sec === 'itemlist' && !(ctx.isOwner && CUR.name)) r = {sec:'ordering', key:''};
     if (CUR.name && !sectionNames[r.sec]) r = {sec:'ordering', key:''};
@@ -2518,6 +2521,11 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       if (ctx.staff) kids.push(settingsPanel());
       kids.push(homeTiles());
       if (ctx.isOwner) kids.push(manageButtons());
+      if (ctx.isOwner && !ctx.staff) kids.push(el('div', {style:'margin:14px 0'}, el('button', {type:'button', text:t('switchoutlet'), onclick:function(){ go('#outlets'); }})));
+    } else if (r.sec === 'outletinfo'){
+      kids.push(el('div', {class:'hero'}, el('h1', {text:CUR.name})));
+      kids.push(el('p', {class:'hint', text:t('outletcur')}));
+      kids.push(el('div', {style:'margin:14px 0'}, el('button', {type:'button', class:'primary', text:t('switchoutlet'), onclick:function(){ go('#outlets'); }})));
     } else if (r.sec === 'itemlist'){
       itemPage(kids);
     } else if (r.sec === 'ordering' || r.sec === 'checking'){
@@ -2637,7 +2645,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         sheetView('sch' + s, s, function(){ return S.schedule[s]; }, function(v){ S.schedule[s] = v; }).forEach(function(n){ kids.push(n); });
       }
     }
-    if (CUR.name && ctx.isOwner && !ctx.staff && r.sec === '' ){
+    if (false){
       var sc = startCard();
       if (sc){ for (var si = 0; si < kids.length; si++){ if (/hero/.test(kids[si].className || '')){ kids.splice(si + 1, 0, sc); break; } } }
     }
