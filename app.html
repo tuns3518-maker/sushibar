@@ -525,6 +525,17 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     checking:{en:'Checking',my:'Checking'},
     signinfirst:{en:'Please sign in first.',my:'အရင်ဆုံး ဝင်ရောက်ပါ။'},
     itemtab:{en:'Item',my:'Item'},
+    bkchrome:{en:'Open in Chrome',my:'Chrome မှာဖွင့်မယ်'},
+    bktoobig:{en:'Too large to open in Chrome. Use Copy.',my:'Chrome မှာဖွင့်ဖို့ ကြီးလွန်းပါတယ်။ Copy ကိုသုံးပါ။'},
+    bklanding:{en:'Your backup is ready. Tap Download to save the file.',my:'Backup ရပါပြီ။ ဖိုင်သိမ်းဖို့ Download ကိုနှိပ်ပါ။'},
+    bkdownload:{en:'Download',my:'Download'},
+    bkhint:{en:'Tap Copy, then paste it into Notes or send it to yourself. You can also tap Send or File. Keep it safe.',my:'Copy ကိုနှိပ်ပြီး Notes ထဲ paste လုပ်ထားပါ ဒါမှမဟုတ် ကိုယ့်ဆီ ပို့ထားပါ။ Send သို့ File ကိုလည်း နှိပ်နိုင်ပါတယ်။ လုံခြုံအောင် သိမ်းထားပါ။'},
+    bkrhint:{en:'Paste the backup text here, then tap Restore from backup. Or choose a file.',my:'Backup စာသားကို ဒီမှာ paste လုပ်ပြီး Backup ကနေ ပြန်ယူ ကိုနှိပ်ပါ။ ဒါမှမဟုတ် ဖိုင်ရွေးပါ။'},
+    bkpaste:{en:'Paste backup text here',my:'Backup စာသားကို ဒီမှာ paste လုပ်ပါ'},
+    bkfile:{en:'File',my:'File'},
+    bkchoose:{en:'Choose file',my:'ဖိုင်ရွေးမယ်'},
+    bknoshare:{en:'Not available here. Use Copy.',my:'ဒီမှာ မရပါ။ Copy ကိုသုံးပါ။'},
+    close:{en:'Close',my:'ပိတ်မယ်'},
     how_settings:{en:'Staff login: create or change the outlet ID and password staff use.\nLeader transfer: give the outlet to another leader.\nBackup: download a file of this outlet to your phone. Send a copy to yourself.\nRestore from backup: load that file again. It replaces all data of this outlet, but you can Undo right after.\nTake a Backup before big changes.',my:'Staff login: ဝန်ထမ်းတွေ သုံးမယ့် outlet ID နဲ့ password ကို ဖန်တီး/ပြောင်းပါ။\nLeader transfer: outlet ကို တခြား leader ဆီ လွှဲပါ။\nBackup: ဒီ outlet ရဲ့ ဖိုင်ကို ဖုန်းထဲ ဒေါင်းလုဒ်လုပ်ပါ။ ကိုယ့်ဆီ ကော်ပီပို့ထားပါ။\nRestore from backup: အဲဒီဖိုင်ကို ပြန်တင်ပါ။ ဒီ outlet ရဲ့ data အားလုံးကို အစားထိုးပါမယ်၊ ပြီးရင် Undo လုပ်လို့ရပါတယ်။\nအကြီးအကျယ် မပြင်ခင် Backup ယူထားပါ။'},
     outletcur:{en:'You are in this outlet. Tap Switch outlet only when you want to open another outlet.',my:'ဒီ outlet ထဲမှာ ဝင်ထားပါတယ်။ တခြား outlet ဝင်ချင်မှသာ Outlet ပြောင်းမယ် ကိုနှိပ်ပါ။'},
     supnotempty:{en:'Delete its items first.',my:'ဒီ Supplier ရဲ့ ပစ္စည်းတွေကို အရင်ဖျက်ပါ။'},
@@ -2444,41 +2455,74 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     }
     itKindsUI(kids, edit, sel);
   }
+  function bkDialog(title, nodes){
+    var old = document.getElementById('bk-dlg'); if (old) old.remove();
+    var ov = el('div', {id:'bk-dlg', style:'position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px'});
+    var card = el('div', {class:'sheet panel', style:'max-width:520px;width:100%;max-height:88vh;overflow:auto;background:var(--surface)'});
+    card.appendChild(el('div', {class:'grp', text:title}));
+    nodes.forEach(function(n){ card.appendChild(n); });
+    var close = el('button', {type:'button', text:t('close'), onclick:function(){ ov.remove(); }});
+    card.appendChild(el('div', {style:'padding:8px 14px 14px'}, close));
+    ov.appendChild(card); document.body.appendChild(ov);
+    return ov;
+  }
   function doBackup(){
     var d = R.data[CUR.name], now = new Date();
-    var json = JSON.stringify({app:'order-system', name:CUR.name, saved:now.toISOString(), data:d}, null, 1);
+    var json = JSON.stringify({app:'order-system', name:CUR.name, saved:now.toISOString(), data:d});
     var fname = (String(CUR.name).replace(/[\\\/:*?"<>|]+/g, ' ').trim() || 'Outlet') + ' Backup ' + now.toISOString().slice(0, 10) + '.json';
-    function dl(){
-      var blob = new Blob([json], {type:'application/json'});
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = fname;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-    }
-    dl();
+    var ta = el('textarea', {class:'txt', readonly:'readonly', spellcheck:'false', style:'min-height:120px;font-size:12px'});
+    ta.value = json;
+    var msg = el('p', {class:'hint', style:'margin:4px 14px', text:''});
+    var row = el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px'},
+      el('button', {type:'button', class:'primary', text:t('copy'), onclick:function(){ var ok = false; try { ta.focus(); ta.select(); ta.setSelectionRange(0, json.length); ok = document.execCommand('copy'); } catch(e){} if (!ok && navigator.clipboard){ navigator.clipboard.writeText(json).then(function(){ msg.textContent = t('copied'); }, function(){}); } else msg.textContent = ok ? t('copied') : ''; }}),
+      el('button', {type:'button', text:t('sharetext'), onclick:function(){ if (navigator.share){ navigator.share({title:fname, text:json}).catch(function(){}); } else msg.textContent = t('bknoshare'); }}),
+      el('button', {type:'button', text:t('bkchrome'), onclick:function(){
+        var base = /^https?:/.test(location.href) ? location.origin + location.pathname : 'https://tuns3518-maker.github.io/sushibar/app.html';
+        var b64 = ''; try { b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch(e){}
+        if (!b64 || b64.length > 400000){ msg.textContent = t('bktoobig'); return; }
+        var url = base + '?bk=' + b64;
+        var u = url.replace(/^https?:\/\//, '');
+        window.location.href = 'intent://' + u + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+      }}),
+      el('button', {type:'button', text:t('bkfile'), onclick:function(){
+        try {
+          var blob = new Blob([json], {type:'application/json'}), a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+        } catch(e){ msg.textContent = t('bknoshare'); }
+      }}));
+    bkDialog(fname, [el('p', {class:'hint', style:'margin:4px 14px', text:t('bkhint')}), ta, row, msg]);
+  }
+  function restoreFromText(text, msg, ov){
+    var obj = null; try { obj = JSON.parse(String(text).trim()); } catch(e){}
+    if (!obj || obj.app !== 'order-system' || !obj.data || typeof obj.data !== 'object' || !obj.data.minmax){ msg.textContent = t('restorebad'); return; }
+    if (!window.confirm(t('restoreconfirm'))) return;
+    var d = R.data[CUR.name], prev = JSON.parse(JSON.stringify(d)), nd = obj.data;
+    if (ov) ov.remove();
+    save(function(){
+      Object.keys(d).forEach(function(k){ delete d[k]; });
+      Object.keys(nd).forEach(function(k){ d[k] = nd[k]; });
+      normOutlet(CUR.name);
+    }, function(){
+      Object.keys(d).forEach(function(k){ delete d[k]; });
+      Object.keys(prev).forEach(function(k){ d[k] = prev[k]; });
+    });
   }
   function doRestore(){
-    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
-    inp.onchange = function(){
-      var f = inp.files && inp.files[0]; if (!f) return;
-      var rd = new FileReader();
-      rd.onload = function(){
-        var obj = null; try { obj = JSON.parse(String(rd.result)); } catch(e){}
-        if (!obj || obj.app !== 'order-system' || !obj.data || typeof obj.data !== 'object' || !obj.data.minmax){ ctx.status = t('restorebad'); ctx.err = true; render(); return; }
-        if (!window.confirm(t('restoreconfirm'))) return;
-        var d = R.data[CUR.name], prev = JSON.parse(JSON.stringify(d)), nd = obj.data;
-        save(function(){
-          Object.keys(d).forEach(function(k){ delete d[k]; });
-          Object.keys(nd).forEach(function(k){ d[k] = nd[k]; });
-          normOutlet(CUR.name);
-        }, function(){
-          Object.keys(d).forEach(function(k){ delete d[k]; });
-          Object.keys(prev).forEach(function(k){ d[k] = prev[k]; });
-        });
-      };
-      rd.readAsText(f);
-    };
-    inp.click();
+    var ta = el('textarea', {class:'txt', spellcheck:'false', placeholder:t('bkpaste'), style:'min-height:120px;font-size:12px'});
+    var msg = el('p', {class:'hint', style:'margin:4px 14px', text:''});
+    var ov = null;
+    var row = el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px'},
+      el('button', {type:'button', class:'primary', text:t('restore'), onclick:function(){ restoreFromText(ta.value, msg, ov); }}),
+      el('button', {type:'button', text:t('bkchoose'), onclick:function(){
+        var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json,text/plain';
+        inp.onchange = function(){
+          var f = inp.files && inp.files[0]; if (!f) return;
+          var rd = new FileReader(); rd.onload = function(){ ta.value = String(rd.result); restoreFromText(ta.value, msg, ov); }; rd.readAsText(f);
+        };
+        inp.click();
+      }}));
+    ov = bkDialog(t('restore'), [el('p', {class:'hint', style:'margin:4px 14px', text:t('bkrhint')}), ta, row, msg]);
   }
 
   function itKindsUI(kids, edit, only){
@@ -2515,6 +2559,24 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       }
       kids.push(box);
     });
+  }
+
+  function bkLanding(){
+    var m = /[?&]bk=([^&#]+)/.exec(location.search || ''); if (!m) return;
+    var obj = null;
+    try { obj = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch(e){}
+    var msg = el('p', {class:'hint', style:'margin:4px 14px', text:''});
+    if (!obj || obj.app !== 'order-system'){ bkDialog(t('backup'), [el('p', {class:'hint', style:'margin:4px 14px', text:t('restorebad')})]); return; }
+    var json = JSON.stringify(obj);
+    var fname = (String(obj.name || 'Outlet').replace(/[\\\/:*?"<>|]+/g, ' ').trim() || 'Outlet') + ' Backup ' + String(obj.saved || '').slice(0, 10) + '.json';
+    function dl(){
+      var blob = new Blob([json], {type:'application/json'}), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    }
+    bkDialog(fname, [el('p', {class:'hint', style:'margin:4px 14px', text:t('bklanding')}),
+      el('div', {style:'padding:8px 14px'}, el('button', {type:'button', class:'primary', text:t('bkdownload'), onclick:dl})), msg]);
+    setTimeout(dl, 400);
   }
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
@@ -2825,6 +2887,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   });
   window.addEventListener('hashchange', function(){ ctx.hash = location.hash; if (deepLink(location.hash)) ctx.hash = ''; ctx.editing = false; ctx.status = ''; ctx.err = false; render(); window.scrollTo(0, 0); });
   render();
+  bkLanding();
 
   /* Firebase auth */
   var STAFF_DOM = '@staff.sushibar.local';
