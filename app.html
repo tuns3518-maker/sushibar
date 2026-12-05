@@ -84,7 +84,7 @@ h2{font-size:clamp(22px,5.5vw,28px);line-height:1.2;margin:0;font-weight:700;tex
   transition:border-color .15s, background .15s;
 }
 .tile:hover{border-color:var(--accent);background:var(--tint)}
-.vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin:0 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none}
 .tile.c-blue{background:rgba(59,130,246,.16);border-color:rgba(59,130,246,.55)}
 .tile.c-green{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.55)}
 .tile.c-orange{background:rgba(249,115,22,.16);border-color:rgba(249,115,22,.55)}
@@ -2987,8 +2987,9 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
           n++;
           var s2 = vstat(v), done = s2.total && s2.n === s2.total;
           vl.appendChild(el('a', {class:'vrow', href:'#voucher-' + v.id},
-            el('span', {style:'min-width:0'}, el('b', {text:vsupName(v), style:'display:block;font-size:17px'}), el('span', {class:'hint', style:'margin:0', text:vdate(v.date) + (v.day ? ' · ' + v.day : '')})),
-            el('span', {style:'font-weight:700;flex:none;color:' + (done ? 'var(--ok)' : 'var(--warn)'), text:((done || v.confirmed) ? '\u2714 ' : '') + s2.n + '/' + s2.total + (v.confirmed ? ' \u00B7 ' + t('vconfirmedshort') : '')})));
+            el('b', {text:vsupName(v), style:'flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px'}),
+            el('span', {class:'hint', style:'margin:0;flex:none;white-space:nowrap;font-size:13px', text:vdate(v.date)}),
+            el('span', {style:'font-weight:700;flex:none;white-space:nowrap;color:' + (done ? 'var(--ok)' : 'var(--warn)'), text:((done || v.confirmed) ? '\u2714 ' : '') + s2.n + '/' + s2.total})));
         });
         if (!n && ctx.vList.length) vl.appendChild(el('p', {class:'hint', text:t('vnomatch')}));
       }
@@ -3009,8 +3010,9 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (!ctx.vList){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
     if (!v){ kids.push(el('p', {class:'hint', text:t('vmissing')})); kids.push(el('button', {type:'button', text:t('vouchers'), onclick:function(){ go('#vouchers'); }})); return; }
     var editing = ctx.vEdit === v.id, rows = vrows(v), st = el('p', {class:'hint', style:'margin:4px 0', text:''});
-    kids.push(el('h2', {text:vsupName(v), style:'margin-bottom:2px'}));
-    kids.push(el('p', {class:'hint', style:'margin:0 0 8px', text:vdate(v.date) + (v.day ? ' \u00B7 ' + v.day : '')}));
+    kids.push(el('div', {style:'display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 8px'},
+      el('h2', {text:vsupName(v), style:'margin:0;font-size:20px'}),
+      el('span', {class:'hint', style:'margin:0', text:vdate(v.date) + (v.day ? ' \u00B7 ' + v.day : '')})));
     var sum = el('p', {style:'font-weight:700;margin:4px 0 10px', text:''});
     function upd(){ var s = vstat(v); sum.textContent = itFmt(t('vsum'), s.n, s.total, ''); }
     upd(); kids.push(sum);
