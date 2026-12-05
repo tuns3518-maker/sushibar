@@ -156,6 +156,15 @@ h2{font-family:var(--font-display);font-size:30px;line-height:1.3;font-weight:40
 .sech{font-family:var(--font-display);font-weight:400;font-size:22px;margin:28px 0 0}
 .chgform{padding:6px 0 14px;border-top:1px solid var(--line)}
 
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chips + .grid{margin-top:12px}
+.catpick{display:flex;flex-wrap:wrap;gap:8px}
+.catitem{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:15px}
+.catitem input{width:18px;height:18px;accent-color:var(--accent)}
+
 </style></head><body>
 <div id="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -228,7 +237,7 @@ var fb=null,auth=null,db=null,auth2=null;
 var user=null,leaderUid=null,role=null,myEmail='';
 var booting=true,bootErr='';
 var loginMode='staff';
-var sauces=[],staffList=[];
+var sauces=[],staffList=[],cats=[],catFilter='all',catEdit=null,catDel=null;
 var subs=[];
 var renderPending=false;
 var working=false,loginMsg='',lastId='',lastEmail='';
@@ -282,6 +291,7 @@ function signOut(){
 function colRef(name){return db.collection(name);}
 function leaderDoc(){return db.collection('leaders').doc(leaderUid);}
 function sref(){return leaderDoc().collection('sauces');}
+function cref(){return leaderDoc().collection('categories');}
 function stref(){return leaderDoc().collection('staff');}
 
 async function createLeaderDocs(u){
@@ -292,7 +302,7 @@ async function createLeaderDocs(u){
 }
 async function onUser(u){
   stopSubs();
-  user=u;role=null;leaderUid=null;sauces=[];staffList=[];myEmail='';
+  user=u;role=null;leaderUid=null;sauces=[];staffList=[];cats=[];catFilter='all';catEdit=null;catDel=null;myEmail='';
   pending=null;chgId=null;editing=false;dirty=false;
   if(!u){booting=false;render();return;}
   booting=true;render();
@@ -325,6 +335,11 @@ function startSubs(){
   },function(e){
     if(e&&e.code==='permission-denied'){forceOut('Your access was removed.');}
   }));
+  subs.push(cref().orderBy('order').onSnapshot(function(snap){
+    cats=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o;});
+    if(catFilter!=='all'&&!cats.some(function(c){return c.id===catFilter;})){catFilter='all';}
+    softRender();
+  },function(){}));
   if(role==='staff'){
     subs.push(db.collection('users').doc(user.uid).onSnapshot(function(s){
       if(!s.exists){forceOut('Your access was removed.');}
@@ -364,14 +379,14 @@ async function leaderSignup(email,pw){
 /* sauces */
 function nextOrder(){var m=0;sauces.forEach(function(s){if((s.order||0)>m){m=s.order;}});return m+1;}
 async function addSauce(id,name){
-  var s={id:id,name:name,recipe:'',order:nextOrder(),updated:null};
+  var s={id:id,name:name,recipe:'',order:nextOrder(),updated:null,cats:[]};
   sauces.push(s);
-  try{await sref().doc(id).set({name:name,recipe:'',order:s.order,updated:null});}
+  try{await sref().doc(id).set({name:name,recipe:'',order:s.order,updated:null,cats:[]});}
   catch(e){sauces=sauces.filter(function(x){return x.id!==id;});toast(msgFor(e));render();}
 }
 async function saveSauce(s){
   try{
-    await sref().doc(s.id).set({name:s.name,recipe:s.recipe||'',order:s.order||0,updated:s.updated||null});
+    await sref().doc(s.id).set({name:s.name,recipe:s.recipe||'',order:s.order||0,updated:s.updated||null,cats:s.cats||[]});
     toast('Saved');
   }catch(e){toast(msgFor(e));}
 }
@@ -390,6 +405,30 @@ async function moveSauce(idx,d){
   render();
   if(!changed){return;}
   try{await b.commit();}catch(e){toast(msgFor(e));}
+}
+
+/* categories */
+async function addCat(name){
+  var id=newId(),o=1;
+  cats.forEach(function(c){if((c.order||0)>=o){o=c.order+1;}});
+  await cref().doc(id).set({name:name,order:o});
+}
+async function renameCat(id,name){await cref().doc(id).update({name:name});}
+async function moveCat(idx,d){
+  var j=idx+d;if(j<0||j>=cats.length){return;}
+  var t=cats[idx];cats[idx]=cats[j];cats[j]=t;
+  var b=db.batch();
+  cats.forEach(function(c,i){if(c.order!==i+1){c.order=i+1;b.update(cref().doc(c.id),{order:c.order});}});
+  render();
+  try{await b.commit();}catch(e){toast(msgFor(e));}
+}
+async function deleteCat(id){
+  var b=db.batch();
+  b.delete(cref().doc(id));
+  sauces.forEach(function(s){
+    if((s.cats||[]).indexOf(id)>=0){b.update(sref().doc(s.id),{cats:s.cats.filter(function(x){return x!==id;})});}
+  });
+  await b.commit();
 }
 
 /* staff accounts. A staff member is a Firebase user with a made-up email. The ID is public in staffIndex so the login screen can find the right email. */
@@ -510,7 +549,7 @@ async function importSauces(list){
     var b=db.batch();
     list.slice(i,i+400).forEach(function(x,k){
       var id=newId()+k;
-      b.set(sref().doc(id),{name:String(x.name||'Sauce').slice(0,60),recipe:x.recipe||'',order:base+i+k,updated:x.updated||null});
+      b.set(sref().doc(id),{name:String(x.name||'Sauce').slice(0,60),recipe:x.recipe||'',order:base+i+k,updated:x.updated||null,cats:[]});
     });
     await b.commit();
     i+=400;
@@ -558,6 +597,11 @@ function setLang(l){
   render();
 }
 var TR={
+"Categories":{my:"အမျိုးအစားများ",zh:"分类"},
+"All":{my:"အားလုံး",zh:"全部"},
+"Rename":{my:"အမည်ပြောင်းရန်",zh:"重命名"},
+"New category":{my:"အမျိုးအစားအသစ်",zh:"新分类"},
+"No categories yet.":{my:"အမျိုးအစား မရှိသေးပါ။",zh:"暂无分类。"},
 "Change email":{my:"အီးမေးလ် ပြောင်းရန်",zh:"更改邮箱"},
 "New email":{my:"အီးမေးလ်အသစ်",zh:"新邮箱"},
 "A confirmation link was sent to the new email. Open it to finish the change. Until then, keep using your current email.":{my:"အီးမေးလ်အသစ်သို့ အတည်ပြုလင့်ခ် ပို့ပြီး။ ဖွင့်ပြီး နှိပ်မှ ပြောင်းမည်။ ထိုအချိန်အထိ လက်ရှိအီးမေးလ်ကို ဆက်သုံးပါ။",zh:"确认链接已发送到新邮箱。打开链接后才会完成更改，在此之前请继续使用当前邮箱。"},
@@ -925,6 +969,20 @@ function renderHome(){
   }else{
     var grid=h('ul',{class:'grid'});
     sauces.forEach(function(s,i){grid.appendChild(sauceCard(s,editOn,i));});
+    var chips=null;
+    if(!editOn&&cats.length){
+      chips=h('div',{class:'chips',role:'tablist'});
+      var mk=function(id,label){
+        var b=h('button',{class:'chip'+(catFilter===id?' on':''),type:'button','data-cat':id,text:label,onclick:function(){
+          catFilter=id;
+          Array.prototype.forEach.call(chips.children,function(x){x.classList.toggle('on',x.getAttribute('data-cat')===id);});
+          if(typeof filt==='function'){filt();}
+        }});
+        return b;
+      };
+      chips.appendChild(mk('all','All'));
+      cats.forEach(function(c){chips.appendChild(mk(c.id,c.name));});
+    }
     var noMatch=h('div',{class:'empty',text:'No sauces match.',hidden:true});
     if(!editOn){
       var sq=h('input',{id:'search',class:'field',type:'search',placeholder:'Search notes','aria-label':'Search notes',autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:'search'});
@@ -933,12 +991,14 @@ function renderHome(){
         var q=query.trim().toLowerCase(),any=false;
         Array.prototype.forEach.call(grid.children,function(li){
           var hit=!q||(li.getAttribute('data-name')||'').indexOf(q)>=0;
+          if(hit&&catFilter!=='all'){hit=(li.getAttribute('data-cats')||'').indexOf(' '+catFilter+' ')>=0;}
           li.hidden=!hit;if(hit){any=true;}
         });
         noMatch.hidden=any;
       };
       sq.addEventListener('input',function(){query=sq.value;filt();});
       wrap.appendChild(h('div',{class:'searchbox'},[sq]));
+      if(chips){wrap.appendChild(chips);}
       wrap.appendChild(grid);wrap.appendChild(noMatch);
       filt();
     }else{
@@ -950,7 +1010,7 @@ function renderHome(){
 }
 
 function sauceCard(s,editOn,idx){
-  var li=h('li',{class:'card','data-name':String(s.name).toLowerCase()});
+  var li=h('li',{class:'card','data-name':String(s.name).toLowerCase(),'data-cats':' '+(s.cats||[]).join(' ')+' '});
   if(editOn&&confirmId===s.id){
     li.classList.add('wide');
     li.appendChild(h('div',{class:'ask'},[
@@ -1068,10 +1128,29 @@ function renderDetail(s){
   function size(){ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight+2,280)+'px';}
   nameIn.addEventListener('input',mark);
   ta.addEventListener('input',function(){mark();size();});
+  var catBoxes=[];
+  var catRow=null;
+  if(cats.length){
+    catRow=h('div',null,[h('div',{class:'lbl',text:'Categories'})]);
+    var cl=h('div',{class:'catpick'});
+    cats.forEach(function(c){
+      var cb=h('input',{type:'checkbox',class:'catcb','data-cat':c.id});
+      cb.checked=(s.cats||[]).indexOf(c.id)>=0;
+      cb.addEventListener('change',mark);
+      catBoxes.push(cb);
+      cl.appendChild(h('label',{class:'catitem'},[cb,h('span',{text:c.name})]));
+    });
+    catRow.appendChild(cl);
+  }
   function apply(){
     var n=nameIn.value.trim().slice(0,60);
     if(!n){toast('Enter a name');nameIn.focus();return false;}
     if(s.name!==n||(s.recipe||'')!==ta.value){s.updated=Date.now();}
+    if(catRow){
+      var nc=catBoxes.filter(function(b){return b.checked;}).map(function(b){return b.getAttribute('data-cat');});
+      if(nc.join(',')!==(s.cats||[]).join(',')){s.updated=Date.now();}
+      s.cats=nc;
+    }
     s.name=n;s.recipe=ta.value;dirty=false;
     return true;
   }
@@ -1092,6 +1171,7 @@ function renderDetail(s){
   wrap.appendChild(leaveBox);
   wrap.appendChild(h('div',{class:'stack'},[
     h('div',null,[h('label',{class:'lbl','for':'sauce-name',text:'Name'}),nameIn]),
+    catRow,
     h('div',null,[h('label',{class:'lbl','for':'sauce-recipe',text:'Notes'}),ta])
   ]));
   wrap.appendChild(h('div',{class:'toolbar'},[saveBtn,copyBtn2,delBtn]));
@@ -1108,6 +1188,7 @@ var IC={
 'globe':'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
 'logout':'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
 'sun':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+'tag':'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
 'moon':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
 };
 function iconEl(name){
@@ -1222,6 +1303,54 @@ function myPwPanel(){
     h('div',{class:'toolbar'},[h('button',{id:'my-go',class:'btn primary',type:'submit',text:'Change my password'})])
   ]);
 }
+function catsPanel(){
+  var wrap=h('div',null);
+  var list=h('div',{class:'panel'});
+  list.appendChild(h('p',{text:'Group your notes by category. A note can be in more than one. Deleting a category does not delete any notes.'}));
+  if(!cats.length){list.appendChild(h('p',{text:'No categories yet.'}));}
+  cats.forEach(function(c,i){
+    var up=h('button',{class:'btn mini mv',type:'button','aria-label':'Move up',text:'▲',onclick:function(){moveCat(i,-1);}});
+    var dn=h('button',{class:'btn mini mv',type:'button','aria-label':'Move down',text:'▼',onclick:function(){moveCat(i,1);}});
+    if(i===0){up.disabled=true;}
+    if(i===cats.length-1){dn.disabled=true;}
+    list.appendChild(h('div',{class:'srow'},[
+      h('span',{class:'who',text:c.name}),up,dn,
+      h('button',{class:'btn mini chg',type:'button',text:'Rename',onclick:function(){catEdit=(catEdit===c.id)?null:c.id;catDel=null;render();}}),
+      h('button',{class:'btn danger mini',type:'button',text:'Delete',onclick:function(){catDel=(catDel===c.id)?null:c.id;catEdit=null;render();}})
+    ]));
+    if(catEdit===c.id){
+      var ni=field('cat-rename','Name','text',{ac:'off',val:c.name});
+      list.appendChild(h('form',{class:'fields chgform',onsubmit:function(ev){
+        ev.preventDefault();
+        var n=ni.input.value.trim().slice(0,40);
+        if(!n){toast('Enter a name');return;}
+        catEdit=null;
+        renameCat(c.id,n).then(function(){toast('Saved');},function(e){toast(msgFor(e));});
+        render();
+      }},[ni.wrap,h('div',{class:'toolbar flush'},[h('button',{id:'cat-rename-go',class:'btn primary',type:'submit',text:'Save'})])]));
+    }
+    if(catDel===c.id){
+      list.appendChild(h('div',{class:'callout'},[
+        h('p',{text:'Delete category “'+c.name+'”? Notes are kept.'}),
+        h('div',{class:'toolbar tight'},[
+          h('button',{id:'cat-del-ok',class:'btn danger',type:'button',text:'Delete',onclick:function(){catDel=null;deleteCat(c.id).then(function(){toast('Saved');},function(e){toast(msgFor(e));});render();}}),
+          h('button',{class:'btn',type:'button',text:'Cancel',onclick:function(){catDel=null;render();}})
+        ])
+      ]));
+    }
+  });
+  var ni2=field('cat-new','New category','text',{ac:'off'});
+  list.appendChild(h('form',{class:'fields',onsubmit:function(ev){
+    ev.preventDefault();
+    var n=ni2.input.value.trim().slice(0,40);
+    if(!n){toast('Enter a name');return;}
+    if(cats.some(function(c){return c.name.toLowerCase()===n.toLowerCase();})){toast('That name already exists');return;}
+    addCat(n).then(function(){toast('Saved');},function(e){toast(msgFor(e));});
+    ni2.input.value='';
+  }},[ni2.wrap,h('div',{class:'toolbar flush'},[h('button',{id:'cat-add-go',class:'btn primary',type:'submit',text:'Add'})])]));
+  wrap.appendChild(list);
+  return wrap;
+}
 function emailPanel(){
   var o=field('em-pw','Current password','password',{ac:'current-password',ek:'next'});
   var n=field('em-new','New email','email',{ac:'off'});
@@ -1297,6 +1426,7 @@ function importPanel(){
 var SUBS={
   'manage-staff':{title:'Staff Login',build:staffPanel},
   'manage-mypw':{title:'My password',build:myPwPanel},
+  'manage-cats':{title:'Categories',build:catsPanel},
   'manage-email':{title:'Change email',build:emailPanel},
   'manage-import':{title:'Import old sauces',build:importPanel},
   'manage-lang':{title:'Language',build:langPanel,any:true}
@@ -1317,6 +1447,7 @@ function renderSettings(route){
   if(role==='leader'){
     menu.appendChild(menuItem('menu-staff','Staff Login',function(){location.hash='manage-staff';},false,'user-plus'));
     menu.appendChild(menuItem('menu-mypw','My password',function(){location.hash='manage-mypw';},false,'key'));
+    menu.appendChild(menuItem('menu-cats','Categories',function(){location.hash='manage-cats';},false,'tag'));
     menu.appendChild(menuItem('menu-email','Change email',function(){location.hash='manage-email';},false,'user-key'));
     menu.appendChild(menuItem('menu-import','Import old sauces',function(){location.hash='manage-import';},false,'swap'));
   }
@@ -1338,13 +1469,13 @@ function render0(){
   if(bootErr){app.appendChild(h('div',{class:'wrap'},[h('div',{class:'empty',text:bootErr})]));return;}
   if(booting){app.appendChild(h('div',{class:'wrap'},[h('p',{class:'sub',text:'Loading…'})]));return;}
   if(!user||!role){renderLogin();return;}
-  if(/^#manage(-staff|-mypw|-email|-import|-lang)?$/.test(location.hash)){renderSettings(location.hash.slice(1));return;}
+  if(/^#manage(-staff|-mypw|-email|-cats|-import|-lang)?$/.test(location.hash)){renderSettings(location.hash.slice(1));return;}
   var id=routeId();
   var s=id?find(id):null;
   if(s){renderDetail(s);}else{renderHome();}
 }
 window.addEventListener('hashchange',function(){
-  ticks={};dirty=false;editing=false;confirmId=null;pending=null;chgId=null;
+  catEdit=null;catDel=null;ticks={};dirty=false;editing=false;confirmId=null;pending=null;chgId=null;
   render();window.scrollTo(0,0);
 });
 function init(){
