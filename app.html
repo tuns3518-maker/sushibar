@@ -1447,9 +1447,13 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       });
       box.appendChild(el('label', {class:'frow', 'for':'f-name'}, el('span', {class:'n', text:t('name')}), el('span', {class:'f'}, nIn)));
     }
-    var dIn = el('input', {class:'qty', type:'text', inputmode:'numeric', autocomplete:'off', id:'f-date', style:'width:130px'});
-    dIn.value = ctx.sbDate;
-    dIn.addEventListener('input', function(){ ctx.sbDate = dIn.value.trim(); onChange(); });
+    var dIn = el('input', {class:'qty', type:'date', id:'f-date', style:'width:160px;text-align:left'});
+    (function(){ var m = String(ctx.sbDate).match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); if (m) dIn.value = m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); })();
+    dIn.addEventListener('change', function(){
+      var m = dIn.value.match(/^(\d{4})-(\d\d)-(\d\d)$/);
+      ctx.sbDate = m ? (m[3] + '/' + m[2] + '/' + m[1]) : todayStr();
+      onChange();
+    });
     box.appendChild(el('label', {class:'frow', 'for':'f-date'}, el('span', {class:'n', text:t('date')}), el('span', {class:'f'}, dIn)));
   }
   function refreshOrderTexts(){
