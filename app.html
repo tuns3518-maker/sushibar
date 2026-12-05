@@ -93,7 +93,11 @@ h2{font-size:clamp(22px,5.5vw,28px);line-height:1.2;margin:0;font-weight:700;tex
 .tile[class*="c-"]:hover{filter:brightness(.95)}
 .tile .t{font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .tile .s{font-size:13px;color:var(--muted);margin-top:2px}
-.tile .go{font-size:20px;color:var(--accent);flex:none}
+.tile{justify-content:center;text-align:center}
+.tile>div{text-align:center}
+.linkbtn.how{font-size:13px;color:#1b5e20;font-weight:600}
+@media (prefers-color-scheme: dark){:root:not([data-theme]) .linkbtn.how{color:#6fc193}}
+:root[data-theme="dark"] .linkbtn.how{color:#6fc193}
 .tile.compact{min-height:64px;padding:12px 16px}
 .tile.compact .t{font-size:17px}
 .tile .pill{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--warn);border:1px solid var(--warn);border-radius:999px;padding:2px 8px;flex:none}
@@ -537,7 +541,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     checking:{en:'Checking',my:'Checking'},
     signinfirst:{en:'Please sign in first.',my:'အရင်ဆုံး ဝင်ရောက်ပါ။'},
     itemtab:{en:'Item',my:'Item'},
-    themelbl:{en:'Theme',my:'အရောင်/နောက်ခံ'},
+    themelbl:{en:'Background colour',my:'နောက်ခံအရောင်ပြောင်း'},
     selall:{en:'Select all',my:'အားလုံးရွေး'},
     selcount:{en:'{0} selected. Tap Save to delete them.',my:'{0} ခု ရွေးထားတယ်။ Save နှိပ်ရင် ဖျက်မယ်။'},
     repltitle:{en:'Replace all items',my:'ပစ္စည်းအားလုံး အစားထိုး'},
@@ -701,7 +705,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function tile(href, title, sub, compact, pill){
     var left = el('div', {}, el('div', {class:'t', text:title}), sub ? el('div', {class:'s', text:sub}) : null);
     return el('a', {class:'tile' + (compact ? ' compact' : ''), href:href},
-      left, pill ? el('span', {class:'pill', text:pill}) : el('span', {class:'go', 'aria-hidden':'true', text:'→'}));
+      left, pill ? el('span', {class:'pill', text:pill}) : null);
   }
   function crumbs(items){
     var prev = items[items.length - 2];
@@ -1672,7 +1676,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function howBox(key){
     ctx.guide = ctx.guide || {};
     var open = !!ctx.guide[key];
-    var box = el('div', {class:'sheet panel'}, el('button', {type:'button', class:'linkbtn', style:'padding:8px 14px;min-height:40px;font-weight:600', 'aria-expanded': open ? 'true' : 'false', text:t('howtitle') + (open ? ' \u25B2' : ' \u25BC'), onclick:function(){ ctx.guide[key] = !open; render(); }}));
+    var box = el('div', {class:'sheet panel'}, el('button', {type:'button', class:'linkbtn how', style:'padding:6px 14px;min-height:34px', 'aria-expanded': open ? 'true' : 'false', text:t('howtitle'), onclick:function(){ ctx.guide[key] = !open; render(); }}));
     if (open) box.appendChild(el('p', {class:'hint', style:'white-space:pre-line', text:t('how_' + key)}));
     return box;
   }
@@ -2424,8 +2428,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     var SELS = [['ordering', t('ordering')], ['standby', ITK[0].title()], ['items', ITK[1].title()], ['salmon', ITK[2].title()]];
     var sel = route().key;
     if (!SELS.some(function(x){ return x[0] === sel; })){
-      var tg = el('div', {class:'tiles'});
-      SELS.forEach(function(x){ tg.appendChild(tile('#itemlist-' + x[0], x[1], '')); });
+      var tg = el('div', {class:'tiles', style:'grid-template-columns:1fr 1fr'});
+      ['ordering', 'salmon', 'standby', 'items'].forEach(function(id, ix){ var x = SELS.filter(function(z){ return z[0] === id; })[0]; var a = tile('#itemlist-' + x[0], x[1], ''); if (false) a.style.gridColumn = '1 / -1'; tg.appendChild(a); });
       kids.push(tg); ctx.itemEdit = false; ctx.addFor = null;
       return;
     }
@@ -2707,6 +2711,25 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     ab.appendChild(btns); ab.appendChild(am);
     return ab;
   }
+
+  var PAL = [210, 30, 150, 300, 50, 355, 185, 100, 270];
+  function colorize(root){
+    var used = {}, map = {};
+    [].slice.call(root.querySelectorAll('a.tile, button')).forEach(function(b){
+      if (b.closest('.bnav') || b.closest('.langs') || b.hasAttribute('aria-pressed') || b.classList.contains('linkbtn')) return;
+      var key = (b.querySelector('.t, .slabel') || b).textContent.replace(/\s+/g, ' ').trim();
+      if (!key) return;
+      var i = map[key];
+      if (i == null){
+        var hs = 0; for (var q = 0; q < key.length; q++) hs = (hs * 31 + key.charCodeAt(q)) >>> 0;
+        i = hs % PAL.length; var tries = 0; while (used[i] && tries < PAL.length){ i = (i + 1) % PAL.length; tries++; }
+        used[i] = 1; map[key] = i;
+      }
+      var hue = PAL[i];
+      b.style.background = 'hsl(' + hue + ' 75% 50% / .16)'; b.style.borderColor = 'hsl(' + hue + ' 70% 45% / .6)'; b.style.color = 'var(--ink)';
+    });
+  }
+  (function(){ var _rc = app.replaceChildren.bind(app); app.replaceChildren = function(w){ try { colorize(w); } catch(e){} _rc(w); }; })();
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
     if (key === 'settings'){ ctx.showSettings = true; render(); try { window.scrollTo(0, 0); } catch(e){} return; }
@@ -2742,13 +2765,13 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function srow(icon, label, onclick, danger){
     var ic = el('span', {class:'sico', 'aria-hidden':'true'});
     ic.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + SICONS[icon] + '</svg>';
-    return el('button', {type:'button', class:'srow' + (danger ? ' danger' : ''), onclick:onclick}, ic, el('span', {class:'slabel', text:label}), el('span', {class:'schev', 'aria-hidden':'true', text:'\u276F'}));
+    return el('button', {type:'button', class:'srow' + (danger ? ' danger' : ''), onclick:onclick}, ic, el('span', {class:'slabel', text:label}));
   }
   function settingsPage(kids){
-    kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }}))));
+    kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }}))));
     kids.push(el('h1', {text:t('settings')}));
-    if (ctx.isOwner && !ctx.staff && !['showAdd','showStaff','showTransfer','showPw','showLang','showHelp'].filter(function(f){ return ctx[f]; }).length) kids.push(howBox('settings'));
-    var openFlag = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp'].filter(function(f){ return ctx[f]; })[0] || '';
+    if (ctx.isOwner && !ctx.staff && !['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme'].filter(function(f){ return ctx[f]; }).length) kids.push(howBox('settings'));
+    var openFlag = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme'].filter(function(f){ return ctx[f]; })[0] || '';
     function flagRow(icon, label, flag, panelFn){
       if (openFlag && openFlag !== flag) return;
       kids.push(srow(icon, label, function(){ ctx[flag] = !ctx[flag]; if (ctx[flag]){ try { history.pushState({sf:1}, ''); } catch(e){} } render(); }));
@@ -2762,22 +2785,23 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       flagRow('key', t('chpw'), 'showPw', changePwBlock);
     }
     if (!openFlag){
-    var curTh = document.documentElement.getAttribute('data-theme') || (effDark() ? 'dark' : 'light');
-    var THS = [['light', t('lightmode'), '#ffffff'], ['dark', t('darkmode'), '#19202a'], ['sand', 'Sand', '#f6efe3'], ['sage', 'Sage', '#e9f1ea'], ['sky', 'Sky', '#e6f1fa'], ['rose', 'Rose', '#fbebee'], ['lavender', 'Lavender', '#efeafa']];
-    var thBox = el('div', {style:'display:flex;flex-wrap:wrap;gap:10px;padding:6px 4px 14px'});
-    THS.forEach(function(x){
-      var on = curTh === x[0];
-      thBox.appendChild(el('button', {type:'button', 'aria-label':x[1], 'aria-pressed':on ? 'true' : 'false', title:x[1],
-        style:'width:52px;height:52px;border-radius:50%;padding:0;background:' + x[2] + ';border:' + (on ? '4px solid #ffd54a;box-shadow:0 0 0 2px var(--ink)' : '2px solid var(--line)'),
-        onclick:function(){
-          document.documentElement.setAttribute('data-theme', x[0]);
-          try { localStorage.setItem('pngTheme', x[0]); } catch(e){}
-          render();
-        }}));
-    });
-    kids.push(el('div', {class:'hint', style:'margin:14px 4px 0;font-weight:700', text:t('themelbl')}));
-    kids.push(thBox);
     }
+    flagRow('moon', t('themelbl'), 'showTheme', function(){
+      var curTh = document.documentElement.getAttribute('data-theme') || (effDark() ? 'dark' : 'light');
+      var THS = [['light', t('lightmode'), '#ffffff'], ['dark', t('darkmode'), '#19202a'], ['sand', 'Sand', '#f6efe3'], ['sage', 'Sage', '#e9f1ea'], ['sky', 'Sky', '#e6f1fa'], ['rose', 'Rose', '#fbebee'], ['lavender', 'Lavender', '#efeafa']];
+      var thBox = el('div', {style:'display:flex;flex-wrap:wrap;gap:10px;padding:6px 4px 14px'});
+      THS.forEach(function(x){
+        var on = curTh === x[0];
+        thBox.appendChild(el('button', {type:'button', 'aria-label':x[1], 'aria-pressed':on ? 'true' : 'false', title:x[1],
+          style:'width:52px;height:52px;border-radius:50%;padding:0;background:' + x[2] + ';border:' + (on ? '4px solid #ffd54a;box-shadow:0 0 0 2px var(--ink)' : '2px solid var(--line)'),
+          onclick:function(){
+            document.documentElement.setAttribute('data-theme', x[0]);
+            try { localStorage.setItem('pngTheme', x[0]); } catch(e){}
+            render();
+          }}));
+      });
+      return thBox;
+    });
     flagRow('globe', t('langbtn'), 'showLang', function(){
       var list = el('div', {class:'langs', role:'group', 'aria-label':'Language'});
       LANGS.forEach(function(l){
@@ -2851,7 +2875,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (ctx.staff && !CUR.name && R.outlets.length) setOutlet(R.outlets[0]);
     if (CUR.name && R.outlets.indexOf(CUR.name) < 0) setOutlet(null);
     if (ctx.isOwner && !R.outlets.length && !ctx.autoSet){ ctx.autoSet = true; ctx.showAdd = true; }
-    if (ctx.showSettings){ applyBg(false); settingsPage(kids); wrap.replaceChildren.apply(wrap, kids); if (!['showAdd','showStaff','showTransfer','showPw','showLang','showHelp'].some(function(f){ return ctx[f]; })) wrap.appendChild(bnav('settings')); app.replaceChildren(wrap); return; }
+    if (ctx.showSettings){ applyBg(false); settingsPage(kids); wrap.replaceChildren.apply(wrap, kids); if (!['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme'].some(function(f){ return ctx[f]; })) wrap.appendChild(bnav('settings')); app.replaceChildren(wrap); return; }
     if (!CUR.name && r.sec === 'labels') { /* labels allowed without outlet */ }
     else if (!CUR.name) { r = {sec:'', key:''}; }
     applyBg(!sectionNamesHome(r));
@@ -3040,7 +3064,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (CUR.inst && hh.length > 1 && hh !== '#outlets' && hh.indexOf('@') < 0) hh += '@' + CUR.inst;
     go(hh === '#' ? '' : hh);
   });
-  window.addEventListener('popstate', function(){ var fl = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp']; if (ctx.showSettings && fl.some(function(f){ return ctx[f]; })){ fl.forEach(function(f){ ctx[f] = false; }); render(); } });
+  window.addEventListener('popstate', function(){ var fl = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme']; if (ctx.showSettings && fl.some(function(f){ return ctx[f]; })){ fl.forEach(function(f){ ctx[f] = false; }); render(); } });
   window.addEventListener('hashchange', function(){ ctx.hash = location.hash; if (deepLink(location.hash)) ctx.hash = ''; ctx.editing = false; ctx.status = ''; ctx.err = false; render(); window.scrollTo(0, 0); });
   render();
   bkLanding();
