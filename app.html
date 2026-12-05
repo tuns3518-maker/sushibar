@@ -17,6 +17,11 @@
     color-scheme:dark;
   }
 }
+:root[data-theme="sand"]{--bg:#f6efe3;--surface:#fffaf0;--line:#e2d6bf;--tint:#f1e6d0;--accent:#8a5a1c;--muted:#6b5f4d}
+:root[data-theme="sage"]{--bg:#e9f1ea;--surface:#f8fcf8;--line:#c9dccb;--tint:#dcebde;--accent:#2f6b45;--muted:#55675a}
+:root[data-theme="sky"]{--bg:#e6f1fa;--surface:#fafdff;--line:#c5d9ea;--tint:#d8e8f5;--accent:#1d5a96;--muted:#55677a}
+:root[data-theme="rose"]{--bg:#fbebee;--surface:#fffafb;--line:#ecccd3;--tint:#f6dbe0;--accent:#a63a55;--muted:#725560}
+:root[data-theme="lavender"]{--bg:#efeafa;--surface:#fcfbff;--line:#d6cdee;--tint:#e4ddf5;--accent:#5b3fa0;--muted:#62597a}
 :root[data-theme="dark"]{
   --bg:#11151c; --surface:#19202a; --ink:#e7ebf1; --muted:#9aa5b6; --line:#2b3441;
   --accent:#86b6e6; --accent-ink:#0e1824; --tint:#1e2a3a; --warn:#e0925a; --ok:#6fc193; --bad:#ff8a80;
@@ -79,6 +84,13 @@ h2{font-size:clamp(22px,5.5vw,28px);line-height:1.2;margin:0;font-weight:700;tex
   transition:border-color .15s, background .15s;
 }
 .tile:hover{border-color:var(--accent);background:var(--tint)}
+.tile.c-blue{background:rgba(59,130,246,.16);border-color:rgba(59,130,246,.55)}
+.tile.c-green{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.55)}
+.tile.c-orange{background:rgba(249,115,22,.16);border-color:rgba(249,115,22,.55)}
+.tile.c-purple{background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.55)}
+.tile.c-teal{background:rgba(20,184,166,.16);border-color:rgba(20,184,166,.55)}
+.tile.c-rose{background:rgba(244,63,94,.16);border-color:rgba(244,63,94,.55)}
+.tile[class*="c-"]:hover{filter:brightness(.95)}
 .tile .t{font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .tile .s{font-size:13px;color:var(--muted);margin-top:2px}
 .tile .go{font-size:20px;color:var(--accent);flex:none}
@@ -264,7 +276,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   var app = document.getElementById('app');
   var DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   function supsNow(){ return Object.keys(S.schedule); }
-  try { var _th = localStorage.getItem('pngTheme'); if (_th === 'light' || _th === 'dark') document.documentElement.setAttribute('data-theme', _th); } catch(e){}
+  try { var _th = localStorage.getItem('pngTheme'); if (['light','dark','sand','sage','sky','rose','lavender'].indexOf(_th) >= 0) document.documentElement.setAttribute('data-theme', _th); } catch(e){}
   var ctx = { user:null, staff:false, authMode:'staff', authMsg:'', busy:false, plat:false, isOwner:false, email:'', shareMode:'', ready:false, accLevel:'view', shareOutlet:'', shareEmail:'', shareSel:{}, shareMsg:'', artifact:null, comments:null, editing:false, status:'', err:false };
 
 
@@ -317,7 +329,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     minmax:{en:'Min Max',my:'Min Max',ne:'Min Max',zh:'Min Max'},
     balance:{en:'Balance',my:'Balance',ne:'Balance',zh:'Balance'},
     order:{en:'Order',my:'မှာယူခြင်း',ne:'अर्डर',zh:'订货'},
-    schedule:{en:'Ordering Schedule',my:'မှာယူချိန်ဇယား',ne:'अर्डर तालिका',zh:'订货时间表'},
+    schedule:{en:'Schedule',my:'Schedule',ne:'अर्डर तालिका',zh:'订货时间表'},
     standby:{en:'Daily Checking',my:'နေ့စဉ် စစ်ဆေးခြင်း',ne:'दैनिक स्ट्यान्डबाई जाँच',zh:'每日备货检查'},
     week:{en:'Monday to Sunday',my:'တနင်္လာမှ တနင်္ဂနွေအထိ',ne:'सोमबारदेखि आइतबारसम्म',zh:'周一至周日'},
     blank:{en:'Blank order sheet',my:'အလွတ် မှာယူစာရွက်',ne:'खाली अर्डर पाना',zh:'空白订货单'},
@@ -502,7 +514,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     desc_ordering:{en:'Ordering: Min Max (quantity to keep), Balance (what is left) and Order (Min Max − Balance).',my:'Ordering: Min Max (ထားချင်တဲ့ပမာဏ)၊ Balance (ကျန်တာ)၊ Order (Min Max − Balance) ပါဝင်ပါတယ်။'},
     desc_standby:{en:'Daily Checking: set a lowest number for each item and enter the daily balance. Low items are marked 🔴🔴.',my:'Daily Checking: ပစ္စည်းတစ်ခုချင်းစီအတွက် အနည်းဆုံးဂဏန်းသတ်မှတ်ပြီး နေ့စဉ်လက်ကျန်ဖြည့်ပါ။ နည်းရင် 🔴🔴 ပြပါမယ်။'},
     desc_items:{en:'Weekly checking: a list of items with a lowest number and balance. Low items are listed to order.',my:'Weekly checking: ပစ္စည်းစာရင်းအတွက် အနည်းဆုံးဂဏန်းနဲ့ လက်ကျန်။ နည်းတာတွေကို မှာရမယ့်စာရင်းထဲ ထည့်ပေးပါမယ်။'},
-    desc_schedule:{en:'Ordering Schedule: a list of suppliers showing which day to order and which day it is delivered.',my:'Ordering Schedule: ပေးသွင်းသူစာရင်းအတွက် ဘယ်နေ့မှာယူပြီး ဘယ်နေ့ ရောက်မလဲ ပြပါမယ်။'},
+    desc_schedule:{en:'Schedule: a list of suppliers showing which day to order and which day it is delivered.',my:'Schedule: ပေးသွင်းသူစာရင်းအတွက် ဘယ်နေ့မှာယူပြီး ဘယ်နေ့ ရောက်မလဲ ပြပါမယ်။'},
     balonly:{en:'Balance Checking only',my:'Balance Checking only'},
     desc_salmon:{en:'Balance Checking only: a list of items where you enter the daily balance, then copy or send.',my:'Balance Checking only: ပစ္စည်းတွေရဲ့ နေ့စဉ်လက်ကျန်ကိုပဲ ဖြည့်ပြီး Copy/Send လုပ်ပါ။'},
     transfer:{en:'Transfer owner',my:'ပိုင်ရှင်ပြောင်းရန်'},
@@ -525,6 +537,19 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     checking:{en:'Checking',my:'Checking'},
     signinfirst:{en:'Please sign in first.',my:'အရင်ဆုံး ဝင်ရောက်ပါ။'},
     itemtab:{en:'Item',my:'Item'},
+    themelbl:{en:'Theme',my:'အရောင်/နောက်ခံ'},
+    selall:{en:'Select all',my:'အားလုံးရွေး'},
+    selcount:{en:'{0} selected. Tap Save to delete them.',my:'{0} ခု ရွေးထားတယ်။ Save နှိပ်ရင် ဖျက်မယ်။'},
+    repltitle:{en:'Replace all items',my:'ပစ္စည်းအားလုံး အစားထိုး'},
+    replhint:{en:'Paste the whole list with suppliers and items. All current items are replaced. Items with the same name keep their Min Max quantity.',my:'Supplier နဲ့ ပစ္စည်း စာရင်းအားလုံး paste လုပ်ပါ။ အခုရှိတဲ့ ပစ္စည်းအားလုံးကို အစားထိုးပါမယ်။ နာမည်တူ ပစ္စည်းတွေရဲ့ Min Max ပမာဏ ကျန်ပါမယ်။'},
+    replph:{en:'*SUPPLIER*\n1) Item name :\n2) Item name :',my:'*SUPPLIER*\n1) ပစ္စည်းနာမည် :\n2) ပစ္စည်းနာမည် :'},
+    replbtn:{en:'Replace all',my:'အားလုံး အစားထိုး'},
+    replnone:{en:'No items found in the text.',my:'စာသားထဲမှာ ပစ္စည်း မတွေ့ပါ။'},
+    replconfirm:{en:'Replace ALL items with this list? {0} items, {1} suppliers. {2} current item(s) not in the list will be removed. Min Max quantities of same-name items are kept. You can Undo after.',my:'ပစ္စည်းအားလုံးကို ဒီစာရင်းနဲ့ အစားထိုးမလား။ ပစ္စည်း {0} ခု၊ Supplier {1} ခု။ စာရင်းထဲမပါတဲ့ ယခုပစ္စည်း {2} ခု ပျက်သွားပါမယ်။ နာမည်တူ ပစ္စည်းတွေရဲ့ Min Max ပမာဏ ကျန်ပါမယ်။ ပြီးရင် Undo လုပ်လို့ရပါတယ်။'},
+    replaced:{en:'Replaced: {0} items, {1} suppliers. {2} kept their Min Max quantity.',my:'အစားထိုးပြီး: ပစ္စည်း {0} ခု၊ Supplier {1} ခု။ {2} ခုရဲ့ Min Max ပမာဏ ကျန်ပါတယ်။'},
+    undoreplbtn:{en:'Undo last replace',my:'နောက်ဆုံး အစားထိုးကို ပြန်ထား'},
+    undoconfirm:{en:'Go back to the items before the last Replace all?',my:'နောက်ဆုံး အစားထိုးမီ အခြေအနေကို ပြန်ထားမလား။'},
+    undone:{en:'Restored.',my:'ပြန်ထားပြီး။'},
     outletexists:{en:'That outlet name is already used.',my:'ဒီ outlet နာမည် ရှိပြီးသားပါ။'},
     syncing:{en:'Syncing... you can view now. Editing opens in a moment.',my:'Sync လုပ်နေပါတယ်... ကြည့်လို့ရပါပြီ။ ခဏနေရင် ပြင်လို့ရပါမယ်။'},
     bkchrome:{en:'Open in Chrome',my:'Chrome မှာဖွင့်မယ်'},
@@ -538,7 +563,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     bkchoose:{en:'Choose file',my:'ဖိုင်ရွေးမယ်'},
     bknoshare:{en:'Not available here. Use Copy.',my:'ဒီမှာ မရပါ။ Copy ကိုသုံးပါ။'},
     close:{en:'Close',my:'ပိတ်မယ်'},
-    how_settings:{en:'Staff login: create or change the outlet ID and password staff use.\nLeader transfer: give the outlet to another leader.\nBackup: shows your data as text. Tap Copy and keep it in Notes or Google Docs.\nRestore from backup: paste that text to load it again. It replaces all data of this outlet, but you can Undo right after.\nTake a Backup before big changes.',my:'Staff login: ဝန်ထမ်းတွေ သုံးမယ့် outlet ID နဲ့ password ကို ဖန်တီး/ပြောင်းပါ။\nLeader transfer: outlet ကို တခြား leader ဆီ လွှဲပါ။\nBackup: data ကို စာသားအဖြစ် ပြပါတယ်။ Copy ကိုနှိပ်ပြီး Notes ဒါမှမဟုတ် Google Docs ထဲ သိမ်းထားပါ။\nRestore from backup: အဲဒီစာသားကို paste လုပ်ပြီး ပြန်ယူပါ။ ဒီ outlet ရဲ့ data အားလုံးကို အစားထိုးပါမယ်၊ ပြီးရင် Undo လုပ်လို့ရပါတယ်။\nအကြီးအကျယ် မပြင်ခင် Backup ယူထားပါ။'},
+    how_settings:{en:'Staff login: create or change the outlet ID and password staff use.\nLeader transfer: give the outlet to another leader.\nBackup: shows your data as text. Tap Copy and keep it in Notes or Google Docs.\nRestore from backup: paste that text to load it again. It replaces all data of this outlet.\nTake a Backup before big changes.',my:'Staff login: ဝန်ထမ်းတွေ သုံးမယ့် outlet ID နဲ့ password ကို ဖန်တီး/ပြောင်းပါ။\nLeader transfer: outlet ကို တခြား leader ဆီ လွှဲပါ။\nBackup: data ကို စာသားအဖြစ် ပြပါတယ်။ Copy ကိုနှိပ်ပြီး Notes ဒါမှမဟုတ် Google Docs ထဲ သိမ်းထားပါ။\nRestore from backup: အဲဒီစာသားကို paste လုပ်ပြီး ပြန်ယူပါ။ ဒီ outlet ရဲ့ data အားလုံးကို အစားထိုးပါမယ်။\nအကြီးအကျယ် မပြင်ခင် Backup ယူထားပါ။'},
     outletcur:{en:'You are in this outlet. Tap Switch outlet only when you want to open another outlet.',my:'ဒီ outlet ထဲမှာ ဝင်ထားပါတယ်။ တခြား outlet ဝင်ချင်မှသာ Outlet ပြောင်းမယ် ကိုနှိပ်ပါ။'},
     supnotempty:{en:'Delete its items first.',my:'ဒီ Supplier ရဲ့ ပစ္စည်းတွေကို အရင်ဖျက်ပါ။'},
     unitneeded:{en:'Unit is needed here.',my:'ဒီမှာ Unit လိုအပ်ပါတယ်။'},
@@ -571,7 +596,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     itemnote:{en:'Saved. Min Max lines: {0}, Balance lines: {1}, Order lines: {2}.',my:'သိမ်းပြီး။ Min Max {0} ကြောင်း၊ Balance {1} ကြောင်း၊ Order {2} ကြောင်း ပြင်ထားပါတယ်။'},
     backup:{en:'Backup (Copy)',my:'Backup (Copy)'},
     restore:{en:'Restore from backup',my:'Backup ကနေ ပြန်ယူ'},
-    restoreconfirm:{en:'Replace ALL data of this outlet with the backup file? (You can Undo right after.)',my:'ဒီ outlet ရဲ့ data အားလုံးကို backup ဖိုင်နဲ့ အစားထိုးမလား။ (ပြီးရင် Undo လုပ်လို့ရပါတယ်။)'},
+    restoreconfirm:{en:'Replace ALL data of this outlet with the backup file?',my:'ဒီ outlet ရဲ့ data အားလုံးကို backup ဖိုင်နဲ့ အစားထိုးမလား။'},
     restorebad:{en:'This is not a valid backup file.',my:'Backup ဖိုင် မမှန်ပါ။'},
     helpq:{en:'Help',my:'အကူအညီ'},
     contacttitle:{en:'Contact',my:'ဆက်သွယ်ရန်'},
@@ -2077,7 +2102,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'
   };
   var CONTACT_EMAIL = 'tuns15051@gmail.com';
-  var FAQ = [{"l": true, "q": {"en": "How do I add an item or a supplier?", "my": "ပစ္စည်း ဒါမှမဟုတ် Supplier အသစ် ဘယ်လိုထည့်ရမလဲ။"}, "a": {"en": "Open the Item tab. Under a supplier, type the Item and Unit and tap Add. To add a new supplier, use Add supplier at the bottom. You can also paste a supplier name followed by item names. The item then appears once in Min Max and Order on every day.", "my": "Item tab ကိုဖွင့်ပါ။ Supplier အောက်မှာ Item နဲ့ Unit ကို ရိုက်ပြီး Add နှိပ်ပါ။ Supplier အသစ်ကို အောက်ဆုံးက Add supplier နဲ့ ထည့်ပါ။ Supplier နာမည်နောက်မှာ ပစ္စည်းနာမည်တွေ paste လုပ်လည်း ရပါတယ်။ ပစ္စည်းက ရက်တိုင်းရဲ့ Min Max နဲ့ Order မှာ တစ်ခုစီ ပေါ်ပါမယ်။"}}, {"l": true, "q": {"en": "How do I rename or delete an item or a supplier?", "my": "ပစ္စည်း ဒါမှမဟုတ် Supplier နာမည်ကို ဘယ်လိုပြင်/ဖျက်ရမလဲ။"}, "a": {"en": "Open the Item tab and tap Edit. Change the Supplier, Item or Unit, or tap Delete, then Save. Renaming changes the name in Min Max, Order and Balance. Delete removes it from Min Max and Order. Take a Backup first (Settings).", "my": "Item tab ကိုဖွင့်ပြီး Edit နှိပ်ပါ။ Supplier၊ Item၊ Unit ကို ပြင်ပါ ဒါမှမဟုတ် Delete နှိပ်ပြီး Save နှိပ်ပါ။ နာမည်ပြင်ရင် Min Max, Order, Balance မှာပါ ပြောင်းပါတယ်။ Delete က Min Max နဲ့ Order ကနေ ဖျက်ပါတယ်။ အရင်ဆုံး Backup (Settings ထဲ) ယူထားပါ။"}}, {"l": true, "q": {"en": "How do I change the quantity in Min Max?", "my": "Min Max ထဲက ပမာဏကို ဘယ်လိုပြင်ရမလဲ။"}, "a": {"en": "Open Ordering → Min Max, choose a day and tap Edit. Type only the quantity for each item, then Save. Item names and units can be changed only in the Item tab.", "my": "Ordering → Min Max ကိုဖွင့်ပြီး ရက်ရွေးကာ Edit နှိပ်ပါ။ ပစ္စည်းတစ်ခုစီရဲ့ ပမာဏကိုပဲ ရိုက်ပြီး Save နှိပ်ပါ။ ပစ္စည်းနာမည်နဲ့ unit ကို Item tab မှာသာ ပြင်လို့ရပါတယ်။"}}, {"l": true, "q": {"en": "Why is a new item not in Balance?", "my": "ပစ္စည်းအသစ်က Balance မှာ ဘာကြောင့်မပေါ်လဲ။"}, "a": {"en": "Balance is a separate list and is not changed by the Item tab. Add the same item name there yourself, because items are matched by name.", "my": "Balance က သီးသန့်စာရင်းမို့ Item tab က မပြောင်းပေးပါဘူး။ ပစ္စည်းတွေကို နာမည်နဲ့ တွဲတာမို့ နာမည်တူ ကိုယ်တိုင်ထည့်ပါ။"}}, {"l": true, "q": {"en": "What are the Outlet and Item tabs?", "my": "Outlet tab နဲ့ Item tab က ဘာလဲ။"}, "a": {"en": "Outlet shows your list of outlets. Item is where you add and edit suppliers, items and units for the outlet you opened. Only Leaders see them.", "my": "Outlet က သင့် outlet စာရင်းကို ပြပါတယ်။ Item က ဖွင့်ထားတဲ့ outlet အတွက် Supplier၊ ပစ္စည်း၊ unit တွေ ထည့်/ပြင်တဲ့နေရာပါ။ Leader ပဲ မြင်ပါတယ်။"}}, {"l": true, "q": {"en": "How do I make a Backup and Restore it?", "my": "Backup ကို ဘယ်လိုယူပြီး ပြန်ယူရမလဲ။"}, "a": {"en": "Settings → Backup shows your data as text. Tap Copy, then paste it into Notes or Google Docs, or send it to yourself. Settings → Restore from backup: paste that text and tap Restore from backup. It replaces all data of this outlet only. Anything changed after the backup is lost, but you can Undo right after. Take a Backup before big changes in the Item tab.", "my": "Settings → Backup က data ကို စာသားအဖြစ် ပြပါတယ်။ Copy ကိုနှိပ်ပြီး Notes ဒါမှမဟုတ် Google Docs ထဲ paste လုပ်ထားပါ၊ ဒါမှမဟုတ် ကိုယ့်ဆီ ပို့ထားပါ။ ပြန်ယူချင်ရင် Settings → Backup ကနေ ပြန်ယူ မှာ အဲဒီစာသားကို paste လုပ်ပြီး နှိပ်ပါ။ ဒီ outlet တစ်ခုတည်းရဲ့ data အားလုံးကို အစားထိုးပါမယ်။ backup ယူပြီးနောက် ပြင်ထားတာတွေ ပျောက်ပါမယ်၊ ဒါပေမဲ့ ပြီးရင် Undo လုပ်လို့ရပါတယ်။ Item tab မှာ အကြီးအကျယ် မပြင်ခင် Backup ယူထားပါ။"}}, {"l": false, "q": {"en": "How do I write pkt, box or pcs?", "my": "Pkt, Box, Pcs ကို ဘယ်လိုရေးရမလဲ။"}, "a": {"en": "Type the unit yourself in the Unit box of the Item tab, for example pkt, box or pcs.", "my": "Item tab ရဲ့ Unit ကွက်မှာ unit ကို ကိုယ်တိုင်ရိုက်ပါ။ ဥပမာ pkt, box, pcs။"}}, {"l": false, "q": {"en": "What is the difference between Min Max and Balance?", "my": "Min Max နဲ့ Balance ဘာကွာလဲ။"}, "a": {"en": "Min Max is how much you want to keep in stock. Balance is how much is left now.", "my": "Min Max က လက်ထဲမှာ ထားချင်တဲ့ ပမာဏပါ။ Balance က အခု ကျန်နေတဲ့ ပမာဏပါ။"}}, {"l": false, "q": {"en": "How is the Order calculated?", "my": "Order ကို ဘယ်လိုတွက်လဲ။"}, "a": {"en": "Order = Min Max − Balance. For example 5 − 2 = 3. If Balance is more than Min Max, Order is 0.", "my": "Order = Min Max − Balance။ ဥပမာ 5 − 2 = 3။ Balance က Min Max ထက်များရင် Order က 0 ပါ။"}}, {"l": true, "q": {"en": "Which Balance day is used for which order day?", "my": "ဘယ်ရက် Balance ကို ဘယ်ရက် Order နဲ့ ချိတ်ရမလဲ။"}, "a": {"en": "Open Order, tap Edit, then choose the Balance day(s) to subtract for each order day. If you choose none, every day is used.", "my": "Order စာမျက်နှာကိုဖွင့်ပြီး Edit နှိပ်ပါ။ order ရက်တစ်ရက်စီအတွက် နှုတ်မယ့် Balance ရက်ကို ရွေးပါ။ ဘာမှမရွေးရင် ရက်အားလုံးကို သုံးပါတယ်။"}}, {"l": true, "q": {"en": "What does “Not need order” or “Not need checking” mean?", "my": "“Not need order” ဒါမှမဟုတ် “Not need checking” ဆိုတာ ဘာလဲ။"}, "a": {"en": "That day is switched off. Open Order, tap Edit and use the Order / No Order or Need Check / No Need Check buttons to switch a day on or off.", "my": "အဲဒီရက်ကို ပိတ်ထားတာပါ။ Order စာမျက်နှာမှာ Edit နှိပ်ပြီး Order / No Order ဒါမှမဟုတ် Need Check / No Need Check ခလုပ်နဲ့ ရက်ကို ဖွင့်/ပိတ်လို့ရပါတယ်။"}}, {"l": false, "q": {"en": "Why is an item missing from the Order?", "my": "ပစ္စည်းတစ်ခု Order ထဲမှာ ဘာကြောင့်မပေါ်လဲ။"}, "a": {"en": "Check three things: the item name is the same in Min Max and Balance, the Balance is lower than Min Max, and that day is not switched off.", "my": "ဒီသုံးခုကို စစ်ပါ။ Min Max နဲ့ Balance မှာ နာမည်တူလား၊ Balance က Min Max ထက်နည်းလား၊ အဲဒီရက်ကို ပိတ်မထားဘူးလား။"}}, {"l": false, "q": {"en": "Why is a line marked 🔴?", "my": "စာကြောင်းတစ်ခုမှာ 🔴 ဘာကြောင့်ပေါ်လဲ။"}, "a": {"en": "In Daily Checking and Weekly checking, the balance you typed is at or below the item's Lowest Degree.", "my": "Daily Checking နဲ့ Weekly checking မှာ ရိုက်ထည့်တဲ့ Balance က ပစ္စည်းရဲ့ Lowest Degree ထက်နည်း ဒါမှမဟုတ် ညီနေလို့ပါ။"}}, {"l": true, "q": {"en": "How do I set the Lowest Degree?", "my": "Lowest Degree ကို ဘယ်လိုသတ်မှတ်ရမလဲ။"}, "a": {"en": "Open Daily Checking or Weekly checking, go to Lowest Degree, tap Edit, type the number and unit for each item, then Save.", "my": "Daily Checking ဒါမှမဟုတ် Weekly checking ကိုဖွင့်ပြီး Lowest Degree ထဲဝင်ပါ။ Edit နှိပ်ပြီး ပစ္စည်းတစ်ခုစီရဲ့ ဂဏန်းနဲ့ unit ကို ရိုက်ကာ Save နှိပ်ပါ။"}}, {"l": false, "q": {"en": "How do I send the order to the supplier?", "my": "Order ကို supplier ဆီ ဘယ်လိုပို့ရမလဲ။"}, "a": {"en": "Open Order, pick the order day, then tap Copy order or Send order in the top bar.", "my": "Order စာမျက်နှာကိုဖွင့်ပြီး order ရက်ကို ရွေးပါ။ ထိပ်ဘားက Copy order ဒါမှမဟုတ် Send order ကို နှိပ်ပါ။"}}, {"l": true, "q": {"en": "How do I give Staff an ID and password?", "my": "Staff ကို ID နဲ့ Password ဘယ်လိုပေးရမလဲ။"}, "a": {"en": "Open Settings → Staff login, then set the staff password. Staff sign in with the outlet ID and that password.", "my": "Settings → Staff login ကိုဖွင့်ပြီး ဝန်ထမ်း password ကို သတ်မှတ်ပါ။ ဝန်ထမ်းက outlet ID နဲ့ အဲဒီ password နဲ့ ဝင်ပါတယ်။"}}, {"l": false, "q": {"en": "What can Staff do?", "my": "Staff က ဘာတွေလုပ်နိုင်လဲ။"}, "a": {"en": "Staff can view the lists, copy and send them, and type balances. Only Leaders can edit the lists.", "my": "Staff က စာရင်းတွေကြည့်၊ Copy၊ Send လုပ်ပြီး Balance ရိုက်နိုင်ပါတယ်။ စာရင်းကို ပြင်ခွင့်က Leader ပဲ ရှိပါတယ်။"}}, {"l": false, "q": {"en": "Why is my balance saved only on this phone?", "my": "ကျွန်တော့် Balance ကို ဘာကြောင့် ဒီဖုန်းထဲမှာပဲ သိမ်းလဲ။"}, "a": {"en": "Balances typed by Staff are kept on that device only. If you clear the app data they are lost, so use Copy or Send to share them.", "my": "Staff ရိုက်တဲ့ Balance ကို အဲဒီဖုန်းထဲမှာပဲ သိမ်းပါတယ်။ app ရဲ့ data ဖျက်ရင် ပျောက်သွားမှာမို့ Copy ဒါမှမဟုတ် Send နဲ့ မျှဝေပါ။"}}, {"l": true, "q": {"en": "I am a Leader and forgot my password. How do I get my account back?", "my": "Leader အနေနဲ့ Password မေ့သွားရင် အကောင့်ကို ဘယ်လိုပြန်ရမလဲ။"}, "a": {"en": "Sign out, then on the sign-in page choose Leader sign in. Type your email and tap Forgot password. Open the email we send (check Spam too), set a new password, then sign in. Your outlets and data stay the same.", "my": "ထွက်ပြီး ဝင်ရောက်တဲ့စာမျက်နှာမှာ Leader sign in ကိုရွေးပါ။ Email ကိုရိုက်ပြီး Forgot password ကိုနှိပ်ပါ။ ပို့ပေးတဲ့ Email ကိုဖွင့်ပါ (Spam ထဲလည်း ကြည့်ပါ)။ Password အသစ်ပေးပြီး ပြန်ဝင်ပါ။ Outlet နဲ့ data တွေ မပြောင်းပါဘူး။"}}, {"l": false, "q": {"en": "I am Staff and forgot my password. What should I do?", "my": "Staff အနေနဲ့ Password မေ့သွားရင် ဘာလုပ်ရမလဲ။"}, "a": {"en": "Ask your Leader to set a new password in Settings → Staff login.", "my": "Leader ကို Settings → Staff login မှာ password အသစ်ပေးခိုင်းပါ။"}}, {"l": true, "q": {"en": "How do I change my password?", "my": "ကျွန်တော့် Password ကို ဘယ်လိုပြောင်းရမလဲ။"}, "a": {"en": "Open Settings → My password, type the new password and tap Save.", "my": "Settings → My password ကိုဖွင့်ပြီး password အသစ်ကို ရိုက်ကာ Save နှိပ်ပါ။"}}, {"l": true, "q": {"en": "How do I add another outlet?", "my": "Outlet နောက်တစ်ခု ဘယ်လိုထည့်ရမလဲ။"}, "a": {"en": "Open the Outlet tab and tap Add outlet. Type the outlet name, ID and password, then Save. A new outlet starts with example items (Item 1, Item 2). Rename or delete them in the Item tab.", "my": "Outlet tab ကိုဖွင့်ပြီး Add outlet ကိုနှိပ်ပါ။ outlet နာမည်၊ ID၊ password ကို ရိုက်ကာ Save နှိပ်ပါ။ Outlet အသစ်တိုင်းမှာ ဥပမာအဖြစ် Item 1, Item 2 ပါပါတယ်။ ၎င်းတို့ကို Item tab မှာ နာမည်ပြင်/ဖျက်နိုင်ပါတယ်။"}}, {"l": true, "q": {"en": "How do I transfer an outlet to another Leader?", "my": "Outlet ကို တခြား Leader ဆီ ဘယ်လိုလွှဲရမလဲ။"}, "a": {"en": "Open Settings → Leader transfer, type the other Leader's email and confirm. The other Leader must already have an account.", "my": "Settings → Leader transfer ကိုဖွင့်ပြီး တခြား Leader ရဲ့ Email ကို ရိုက်ကာ အတည်ပြုပါ။ ထို Leader မှာ အကောင့်ရှိပြီးသား ဖြစ်ရပါမယ်။"}}, {"l": false, "q": {"en": "How do I change the language?", "my": "ဘာသာစကား ဘယ်လိုပြောင်းရမလဲ။"}, "a": {"en": "Open Settings → Language and choose one.", "my": "Settings → Language ကိုဖွင့်ပြီး ရွေးပါ။"}}, {"l": false, "q": {"en": "How do I switch between Light mode and Dark mode?", "my": "Light mode နဲ့ Dark mode ကို ဘယ်လိုပြောင်းရမလဲ။"}, "a": {"en": "Open Settings and tap Light mode or Dark mode. The app remembers your choice on this phone.", "my": "Settings ကိုဖွင့်ပြီး Light mode ဒါမှမဟုတ် Dark mode ကို နှိပ်ပါ။ ဒီဖုန်းမှာ ရွေးထားတာကို မှတ်ထားပါတယ်။"}}];
+  var FAQ = [{"l": true, "q": {"en": "How do I add an item or a supplier?", "my": "ပစ္စည်း ဒါမှမဟုတ် Supplier အသစ် ဘယ်လိုထည့်ရမလဲ။"}, "a": {"en": "Open the Item tab. Under a supplier, type the Item and Unit and tap Add. To add a new supplier, use Add supplier at the bottom. You can also paste a supplier name followed by item names. The item then appears once in Min Max and Order on every day.", "my": "Item tab ကိုဖွင့်ပါ။ Supplier အောက်မှာ Item နဲ့ Unit ကို ရိုက်ပြီး Add နှိပ်ပါ။ Supplier အသစ်ကို အောက်ဆုံးက Add supplier နဲ့ ထည့်ပါ။ Supplier နာမည်နောက်မှာ ပစ္စည်းနာမည်တွေ paste လုပ်လည်း ရပါတယ်။ ပစ္စည်းက ရက်တိုင်းရဲ့ Min Max နဲ့ Order မှာ တစ်ခုစီ ပေါ်ပါမယ်။"}}, {"l": true, "q": {"en": "How do I rename or delete an item or a supplier?", "my": "ပစ္စည်း ဒါမှမဟုတ် Supplier နာမည်ကို ဘယ်လိုပြင်/ဖျက်ရမလဲ။"}, "a": {"en": "Open the Item tab and tap Edit. Change the Supplier, Item or Unit, or tap Delete, then Save. Renaming changes the name in Min Max, Order and Balance. Delete removes it from Min Max and Order. Take a Backup first (Settings).", "my": "Item tab ကိုဖွင့်ပြီး Edit နှိပ်ပါ။ Supplier၊ Item၊ Unit ကို ပြင်ပါ ဒါမှမဟုတ် Delete နှိပ်ပြီး Save နှိပ်ပါ။ နာမည်ပြင်ရင် Min Max, Order, Balance မှာပါ ပြောင်းပါတယ်။ Delete က Min Max နဲ့ Order ကနေ ဖျက်ပါတယ်။ အရင်ဆုံး Backup (Settings ထဲ) ယူထားပါ။"}}, {"l": true, "q": {"en": "How do I change the quantity in Min Max?", "my": "Min Max ထဲက ပမာဏကို ဘယ်လိုပြင်ရမလဲ။"}, "a": {"en": "Open Ordering → Min Max, choose a day and tap Edit. Type only the quantity for each item, then Save. Item names and units can be changed only in the Item tab.", "my": "Ordering → Min Max ကိုဖွင့်ပြီး ရက်ရွေးကာ Edit နှိပ်ပါ။ ပစ္စည်းတစ်ခုစီရဲ့ ပမာဏကိုပဲ ရိုက်ပြီး Save နှိပ်ပါ။ ပစ္စည်းနာမည်နဲ့ unit ကို Item tab မှာသာ ပြင်လို့ရပါတယ်။"}}, {"l": true, "q": {"en": "Why is a new item not in Balance?", "my": "ပစ္စည်းအသစ်က Balance မှာ ဘာကြောင့်မပေါ်လဲ။"}, "a": {"en": "Balance is a separate list and is not changed by the Item tab. Add the same item name there yourself, because items are matched by name.", "my": "Balance က သီးသန့်စာရင်းမို့ Item tab က မပြောင်းပေးပါဘူး။ ပစ္စည်းတွေကို နာမည်နဲ့ တွဲတာမို့ နာမည်တူ ကိုယ်တိုင်ထည့်ပါ။"}}, {"l": true, "q": {"en": "What are the Outlet and Item tabs?", "my": "Outlet tab နဲ့ Item tab က ဘာလဲ။"}, "a": {"en": "Outlet shows your list of outlets. Item is where you add and edit suppliers, items and units for the outlet you opened. Only Leaders see them.", "my": "Outlet က သင့် outlet စာရင်းကို ပြပါတယ်။ Item က ဖွင့်ထားတဲ့ outlet အတွက် Supplier၊ ပစ္စည်း၊ unit တွေ ထည့်/ပြင်တဲ့နေရာပါ။ Leader ပဲ မြင်ပါတယ်။"}}, {"l": true, "q": {"en": "How do I make a Backup and Restore it?", "my": "Backup ကို ဘယ်လိုယူပြီး ပြန်ယူရမလဲ။"}, "a": {"en": "Settings → Backup shows your data as text. Tap Copy, then paste it into Notes or Google Docs, or send it to yourself. Settings → Restore from backup: paste that text and tap Restore from backup. It replaces all data of this outlet only. Anything changed after the backup is lost. Take a Backup before big changes in the Item tab.", "my": "Settings → Backup က data ကို စာသားအဖြစ် ပြပါတယ်။ Copy ကိုနှိပ်ပြီး Notes ဒါမှမဟုတ် Google Docs ထဲ paste လုပ်ထားပါ၊ ဒါမှမဟုတ် ကိုယ့်ဆီ ပို့ထားပါ။ ပြန်ယူချင်ရင် Settings → Backup ကနေ ပြန်ယူ မှာ အဲဒီစာသားကို paste လုပ်ပြီး နှိပ်ပါ။ ဒီ outlet တစ်ခုတည်းရဲ့ data အားလုံးကို အစားထိုးပါမယ်။ backup ယူပြီးနောက် ပြင်ထားတာတွေ ပျောက်ပါမယ်။ Item tab မှာ အကြီးအကျယ် မပြင်ခင် Backup ယူထားပါ။"}}, {"l": false, "q": {"en": "How do I write pkt, box or pcs?", "my": "Pkt, Box, Pcs ကို ဘယ်လိုရေးရမလဲ။"}, "a": {"en": "Type the unit yourself in the Unit box of the Item tab, for example pkt, box or pcs.", "my": "Item tab ရဲ့ Unit ကွက်မှာ unit ကို ကိုယ်တိုင်ရိုက်ပါ။ ဥပမာ pkt, box, pcs။"}}, {"l": false, "q": {"en": "What is the difference between Min Max and Balance?", "my": "Min Max နဲ့ Balance ဘာကွာလဲ။"}, "a": {"en": "Min Max is how much you want to keep in stock. Balance is how much is left now.", "my": "Min Max က လက်ထဲမှာ ထားချင်တဲ့ ပမာဏပါ။ Balance က အခု ကျန်နေတဲ့ ပမာဏပါ။"}}, {"l": false, "q": {"en": "How is the Order calculated?", "my": "Order ကို ဘယ်လိုတွက်လဲ။"}, "a": {"en": "Order = Min Max − Balance. For example 5 − 2 = 3. If Balance is more than Min Max, Order is 0.", "my": "Order = Min Max − Balance။ ဥပမာ 5 − 2 = 3။ Balance က Min Max ထက်များရင် Order က 0 ပါ။"}}, {"l": true, "q": {"en": "Which Balance day is used for which order day?", "my": "ဘယ်ရက် Balance ကို ဘယ်ရက် Order နဲ့ ချိတ်ရမလဲ။"}, "a": {"en": "Open Order, tap Edit, then choose the Balance day(s) to subtract for each order day. If you choose none, every day is used.", "my": "Order စာမျက်နှာကိုဖွင့်ပြီး Edit နှိပ်ပါ။ order ရက်တစ်ရက်စီအတွက် နှုတ်မယ့် Balance ရက်ကို ရွေးပါ။ ဘာမှမရွေးရင် ရက်အားလုံးကို သုံးပါတယ်။"}}, {"l": true, "q": {"en": "What does “Not need order” or “Not need checking” mean?", "my": "“Not need order” ဒါမှမဟုတ် “Not need checking” ဆိုတာ ဘာလဲ။"}, "a": {"en": "That day is switched off. Open Order, tap Edit and use the Order / No Order or Need Check / No Need Check buttons to switch a day on or off.", "my": "အဲဒီရက်ကို ပိတ်ထားတာပါ။ Order စာမျက်နှာမှာ Edit နှိပ်ပြီး Order / No Order ဒါမှမဟုတ် Need Check / No Need Check ခလုပ်နဲ့ ရက်ကို ဖွင့်/ပိတ်လို့ရပါတယ်။"}}, {"l": false, "q": {"en": "Why is an item missing from the Order?", "my": "ပစ္စည်းတစ်ခု Order ထဲမှာ ဘာကြောင့်မပေါ်လဲ။"}, "a": {"en": "Check three things: the item name is the same in Min Max and Balance, the Balance is lower than Min Max, and that day is not switched off.", "my": "ဒီသုံးခုကို စစ်ပါ။ Min Max နဲ့ Balance မှာ နာမည်တူလား၊ Balance က Min Max ထက်နည်းလား၊ အဲဒီရက်ကို ပိတ်မထားဘူးလား။"}}, {"l": false, "q": {"en": "Why is a line marked 🔴?", "my": "စာကြောင်းတစ်ခုမှာ 🔴 ဘာကြောင့်ပေါ်လဲ။"}, "a": {"en": "In Daily Checking and Weekly checking, the balance you typed is at or below the item's Lowest Degree.", "my": "Daily Checking နဲ့ Weekly checking မှာ ရိုက်ထည့်တဲ့ Balance က ပစ္စည်းရဲ့ Lowest Degree ထက်နည်း ဒါမှမဟုတ် ညီနေလို့ပါ။"}}, {"l": true, "q": {"en": "How do I set the Lowest Degree?", "my": "Lowest Degree ကို ဘယ်လိုသတ်မှတ်ရမလဲ။"}, "a": {"en": "Open Daily Checking or Weekly checking, go to Lowest Degree, tap Edit, type the number and unit for each item, then Save.", "my": "Daily Checking ဒါမှမဟုတ် Weekly checking ကိုဖွင့်ပြီး Lowest Degree ထဲဝင်ပါ။ Edit နှိပ်ပြီး ပစ္စည်းတစ်ခုစီရဲ့ ဂဏန်းနဲ့ unit ကို ရိုက်ကာ Save နှိပ်ပါ။"}}, {"l": false, "q": {"en": "How do I send the order to the supplier?", "my": "Order ကို supplier ဆီ ဘယ်လိုပို့ရမလဲ။"}, "a": {"en": "Open Order, pick the order day, then tap Copy order or Send order in the top bar.", "my": "Order စာမျက်နှာကိုဖွင့်ပြီး order ရက်ကို ရွေးပါ။ ထိပ်ဘားက Copy order ဒါမှမဟုတ် Send order ကို နှိပ်ပါ။"}}, {"l": true, "q": {"en": "How do I give Staff an ID and password?", "my": "Staff ကို ID နဲ့ Password ဘယ်လိုပေးရမလဲ။"}, "a": {"en": "Open Settings → Staff login, then set the staff password. Staff sign in with the outlet ID and that password.", "my": "Settings → Staff login ကိုဖွင့်ပြီး ဝန်ထမ်း password ကို သတ်မှတ်ပါ။ ဝန်ထမ်းက outlet ID နဲ့ အဲဒီ password နဲ့ ဝင်ပါတယ်။"}}, {"l": false, "q": {"en": "What can Staff do?", "my": "Staff က ဘာတွေလုပ်နိုင်လဲ။"}, "a": {"en": "Staff can view the lists, copy and send them, and type balances. Only Leaders can edit the lists.", "my": "Staff က စာရင်းတွေကြည့်၊ Copy၊ Send လုပ်ပြီး Balance ရိုက်နိုင်ပါတယ်။ စာရင်းကို ပြင်ခွင့်က Leader ပဲ ရှိပါတယ်။"}}, {"l": false, "q": {"en": "Why is my balance saved only on this phone?", "my": "ကျွန်တော့် Balance ကို ဘာကြောင့် ဒီဖုန်းထဲမှာပဲ သိမ်းလဲ။"}, "a": {"en": "Balances typed by Staff are kept on that device only. If you clear the app data they are lost, so use Copy or Send to share them.", "my": "Staff ရိုက်တဲ့ Balance ကို အဲဒီဖုန်းထဲမှာပဲ သိမ်းပါတယ်။ app ရဲ့ data ဖျက်ရင် ပျောက်သွားမှာမို့ Copy ဒါမှမဟုတ် Send နဲ့ မျှဝေပါ။"}}, {"l": true, "q": {"en": "I am a Leader and forgot my password. How do I get my account back?", "my": "Leader အနေနဲ့ Password မေ့သွားရင် အကောင့်ကို ဘယ်လိုပြန်ရမလဲ။"}, "a": {"en": "Sign out, then on the sign-in page choose Leader sign in. Type your email and tap Forgot password. Open the email we send (check Spam too), set a new password, then sign in. Your outlets and data stay the same.", "my": "ထွက်ပြီး ဝင်ရောက်တဲ့စာမျက်နှာမှာ Leader sign in ကိုရွေးပါ။ Email ကိုရိုက်ပြီး Forgot password ကိုနှိပ်ပါ။ ပို့ပေးတဲ့ Email ကိုဖွင့်ပါ (Spam ထဲလည်း ကြည့်ပါ)။ Password အသစ်ပေးပြီး ပြန်ဝင်ပါ။ Outlet နဲ့ data တွေ မပြောင်းပါဘူး။"}}, {"l": false, "q": {"en": "I am Staff and forgot my password. What should I do?", "my": "Staff အနေနဲ့ Password မေ့သွားရင် ဘာလုပ်ရမလဲ။"}, "a": {"en": "Ask your Leader to set a new password in Settings → Staff login.", "my": "Leader ကို Settings → Staff login မှာ password အသစ်ပေးခိုင်းပါ။"}}, {"l": true, "q": {"en": "How do I change my password?", "my": "ကျွန်တော့် Password ကို ဘယ်လိုပြောင်းရမလဲ။"}, "a": {"en": "Open Settings → My password, type the new password and tap Save.", "my": "Settings → My password ကိုဖွင့်ပြီး password အသစ်ကို ရိုက်ကာ Save နှိပ်ပါ။"}}, {"l": true, "q": {"en": "How do I add another outlet?", "my": "Outlet နောက်တစ်ခု ဘယ်လိုထည့်ရမလဲ။"}, "a": {"en": "Open the Outlet tab and tap Add outlet. Type the outlet name, ID and password, then Save. A new outlet starts with example items (Item 1, Item 2). Rename or delete them in the Item tab.", "my": "Outlet tab ကိုဖွင့်ပြီး Add outlet ကိုနှိပ်ပါ။ outlet နာမည်၊ ID၊ password ကို ရိုက်ကာ Save နှိပ်ပါ။ Outlet အသစ်တိုင်းမှာ ဥပမာအဖြစ် Item 1, Item 2 ပါပါတယ်။ ၎င်းတို့ကို Item tab မှာ နာမည်ပြင်/ဖျက်နိုင်ပါတယ်။"}}, {"l": true, "q": {"en": "How do I transfer an outlet to another Leader?", "my": "Outlet ကို တခြား Leader ဆီ ဘယ်လိုလွှဲရမလဲ။"}, "a": {"en": "Open Settings → Leader transfer, type the other Leader's email and confirm. The other Leader must already have an account.", "my": "Settings → Leader transfer ကိုဖွင့်ပြီး တခြား Leader ရဲ့ Email ကို ရိုက်ကာ အတည်ပြုပါ။ ထို Leader မှာ အကောင့်ရှိပြီးသား ဖြစ်ရပါမယ်။"}}, {"l": false, "q": {"en": "How do I change the language?", "my": "ဘာသာစကား ဘယ်လိုပြောင်းရမလဲ။"}, "a": {"en": "Open Settings → Language and choose one.", "my": "Settings → Language ကိုဖွင့်ပြီး ရွေးပါ။"}}, {"l": false, "q": {"en": "How do I switch between Light mode and Dark mode?", "my": "Light mode နဲ့ Dark mode ကို ဘယ်လိုပြောင်းရမလဲ။"}, "a": {"en": "Open Settings and tap Light mode or Dark mode. The app remembers your choice on this phone.", "my": "Settings ကိုဖွင့်ပြီး Light mode ဒါမှမဟုတ် Dark mode ကို နှိပ်ပါ။ ဒီဖုန်းမှာ ရွေးထားတာကို မှတ်ထားပါတယ်။"}}];
   function helpPanel(){
     var box = el('div', {});
     var lg = ctx.lang === 'my' ? 'my' : 'en';
@@ -2414,6 +2439,14 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     }
     tbAct.apply(null, bar);
     kids.push(el('p', {class:'hint', id:'it-msg', text:ctx.itemNote || ''}));
+    if (edit){
+      var selc = el('span', {class:'hint', id:'it-sel', style:'margin:0'});
+      var sall = el('button', {type:'button', text:t('selall'), onclick:function(){
+        var allOn = DELS.length && DELS.every(function(o){ return o.cb.checked; });
+        DELS.forEach(function(o){ o.cb.checked = !allOn; o.cb.onchange(); });
+      }});
+      kids.push(el('div', {style:'display:flex;gap:10px;align-items:center;margin:6px 0 10px'}, sall, selc));
+    }
     var groups = {}, order = [];
     rows.forEach(function(r){ if (!groups[r.sup]){ groups[r.sup] = []; } groups[r.sup].push(r); });
     if (groups['']) order.push('');
@@ -2439,12 +2472,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         var ui = el('input', {class:'qty', type:'text', autocomplete:'off', placeholder:t('unitph'), 'aria-label':t('itemunit'), style:'width:84px;text-align:left'});
         ni.value = r.name; ui.value = r.unit;
         var x = {n:ni, u:ui, del:false};
-        var del = el('button', {type:'button', text:t('itemdel'), style:'display:none'});
-        var row = el('div', {style:'display:flex;gap:6px;align-items:center;margin:6px 14px'}, ni, ui, del);
-        del.onclick = function(){ x.del = !x.del; del.textContent = x.del ? t('itemundo') : t('itemdel'); ni.disabled = x.del; ui.disabled = x.del; row.style.opacity = x.del ? '.5' : ''; };
-        DELS.push({x:x, del:del});
-        var showDel = function(){ DELS.forEach(function(o){ o.del.style.display = (o.x.del || o.del === del) ? '' : 'none'; }); };
-        row.addEventListener('focusin', showDel); row.addEventListener('click', showDel);
+        var cb = el('input', {type:'checkbox', 'aria-label':t('itemdel'), style:'width:22px;height:22px;flex:none;margin:0'});
+        var row = el('div', {style:'display:flex;gap:6px;align-items:center;margin:6px 14px'}, cb, ni, ui);
+        cb.onchange = function(){ x.del = cb.checked; ni.disabled = x.del; ui.disabled = x.del; row.style.opacity = x.del ? '.5' : ''; selUpdate(); };
+        DELS.push({x:x, cb:cb});
         ITINP[r.key] = x; box.appendChild(row);
       });
       if (!edit){
@@ -2477,6 +2508,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       ab.appendChild(el('div', {style:'display:flex;gap:8px;padding:6px 14px 12px'}, el('button', {type:'button', class:'primary', text:t('supadd'), onclick:function(){ am.textContent = ''; itemsAdd(si.value, ta.value, am); }})));
       ab.appendChild(am);
       kids.push(ab);
+      kids.push(replacePanel());
     }
     itKindsUI(kids, edit, sel);
   }
@@ -2536,12 +2568,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         var ui = el('input', {class:'qty', type:'text', autocomplete:'off', placeholder:t('unitph'), 'aria-label':t('itemunit'), style:'width:84px;text-align:left'});
         ni.value = r.name; ui.value = r.unit; if (r.lock) ui.disabled = true;
         var x = {n:ni, u:ui, del:false};
-        var del = el('button', {type:'button', text:t('itemdel'), style:'display:none'});
-        var row = el('div', {style:'display:flex;gap:6px;align-items:center;margin:6px 14px'}, ni, ui, del);
-        del.onclick = function(){ x.del = !x.del; del.textContent = x.del ? t('itemundo') : t('itemdel'); ni.disabled = x.del; if (!r.lock) ui.disabled = x.del; row.style.opacity = x.del ? '.5' : ''; };
-        DELS.push({x:x, del:del});
-        var showDel = function(){ DELS.forEach(function(o){ o.del.style.display = (o.x.del || o.del === del) ? '' : 'none'; }); };
-        row.addEventListener('focusin', showDel); row.addEventListener('click', showDel);
+        var cb = el('input', {type:'checkbox', 'aria-label':t('itemdel'), style:'width:22px;height:22px;flex:none;margin:0'});
+        var row = el('div', {style:'display:flex;gap:6px;align-items:center;margin:6px 14px'}, cb, ni, ui);
+        cb.onchange = function(){ x.del = cb.checked; ni.disabled = x.del; if (!r.lock) ui.disabled = x.del; row.style.opacity = x.del ? '.5' : ''; selUpdate(); };
+        DELS.push({x:x, cb:cb});
         ITKINP[k.id + '|' + r.li] = x; box.appendChild(row);
       });
       if (!edit){
@@ -2578,6 +2608,104 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     bkDialog(fname, [el('p', {class:'hint', style:'margin:4px 14px', text:t('bklanding')}),
       el('div', {style:'padding:8px 14px'}, el('button', {type:'button', class:'primary', text:t('bkdownload'), onclick:dl})), msg]);
     setTimeout(dl, 400);
+  }
+
+  function selUpdate(){ var n = DELS.filter(function(o){ return o.cb.checked; }).length, e = document.getElementById('it-sel'); if (e) e.textContent = n ? itFmt(t('selcount'), n, '', '') : ''; }
+  /* ---------- replace all items from pasted text ---------- */
+  function itParseAll(text){
+    var sup = '', list = [], seen = {}, sups = [];
+    String(text == null ? '' : text).split('\n').forEach(function(raw){
+      var line = raw.replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '').trim();
+      if (!line) return;
+      if (/^date\s*:/i.test(line)) return;
+      if (/^sushi(bar)?\b/i.test(line)) return;
+      if (/^[*\u2022\-]\s+\S/.test(line) && !/^\*[^*]+\*$/.test(line)) return;
+      var name = '', unit = '', m = line.match(/^\s*"?\s*(?:[A-Za-z]{1,3})?\d+\s*[\)\.\-]\s*(.+)$/);
+      if (m){
+        var body = m[1], ci = body.lastIndexOf(':');
+        if (ci >= 0){ name = body.slice(0, ci); unit = itSplit(body.slice(ci + 1)).unit; } else name = body;
+      } else if (/^[^\x00-\x7F]/.test(line) && !/^[\u1000-\u109F]/.test(line)){
+        name = line.replace(/^[^A-Za-z0-9]+/, '');
+      } else {
+        var h = line.replace(/\*/g, '').replace(/[:\uFF1A]\s*$/, '').replace(/\s*\([^)]*\bPNG\b[^)]*\)\s*$/i, '').trim();
+        if (h && h.toUpperCase() !== String(CUR.name || '').toUpperCase() && !/^PNG$/i.test(h)){ sup = h.replace(/\s+/g, ' '); if (sups.indexOf(sup) < 0 && !sups.some(function(z){ return supKey(z) === supKey(sup); })) sups.push(sup); }
+        return;
+      }
+      name = name.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+      if (!name) return;
+      var sk = supKey(sup), k = sk + '|' + canon(name);
+      if (seen[k]) return; seen[k] = 1;
+      var sn = sup; sups.forEach(function(z){ if (supKey(z) === sk) sn = z; });
+      list.push({sup:sn, name:name, unit:unit});
+    });
+    return {list:list, sups:sups};
+  }
+  function itRebuild(oldText, list, mk, restOf){
+    var P = itParse(oldText), pre = [], i, byKey = {}, byName = {};
+    for (i = 0; i < P.length; i++){ if (P[i].m || (P[i].h && P[i].line.trim())) break; pre.push(P[i].line); }
+    while (pre.length && !pre[pre.length - 1].trim()) pre.pop();
+    P.forEach(function(r){ if (!r.m) return; var nm = canon(r.m[2].trim()), rest = r.m[4]; var k1 = supKey(r.sup) + '|' + nm; if (byKey[k1] == null) byKey[k1] = rest; if (byName[nm] == null) byName[nm] = rest; });
+    var groups = [], gi = {};
+    list.forEach(function(it){ var sk = supKey(it.sup); if (gi[sk] == null){ gi[sk] = groups.length; groups.push({sup:it.sup, items:[]}); } groups[gi[sk]].items.push(it); });
+    var out = pre.slice(), kept = 0;
+    groups.forEach(function(g){
+      if (out.length) out.push('');
+      if (g.sup) out.push(g.sup);
+      g.items.forEach(function(it, n){
+        var nm = canon(it.name), old = byKey[supKey(it.sup) + '|' + nm]; if (old == null) old = byName[nm];
+        if (old != null) kept++;
+        out.push(mk(n + 1, it, old));
+      });
+    });
+    return {text:out.join('\n') + '\n', kept:kept};
+  }
+  function itemsReplaceAll(text, msg){
+    var P = itParseAll(text);
+    if (!P.list.length){ msg.textContent = t('replnone'); return; }
+    var oldRows = itemRows(), nk = {};
+    P.list.forEach(function(it){ nk[canon(it.name)] = 1; });
+    var lost = oldRows.filter(function(r){ return !nk[canon(r.name)]; }).length;
+    if (!window.confirm(itFmt(t('replconfirm'), P.list.length, P.sups.length, lost))) return;
+    var before = itSnap();
+    try { localStorage.setItem('pngItemUndo', JSON.stringify({name:CUR.name, snap:before})); } catch(e){}
+    save(function(){
+      var kept = 0;
+      var mmNew = secTargets('minmax', true).map(function(tg){
+        var res = itRebuild(tg.get(), P.list, function(n, it, old){
+          var rest = '0' + (it.unit ? ' ' + it.unit : '');
+          if (old != null){ var sp = itSplit(String(old).replace(/"+\s*$/, '')); rest = it.unit ? ((sp.qty || '0') + ' ' + it.unit) : old; }
+          return n + '. ' + it.name + ': ' + rest;
+        });
+        kept = Math.max(kept, res.kept);
+        return {tg:tg, text:res.text};
+      });
+      var ord = itRebuild(S.order, P.list, function(n, it, old){ var rest = old != null ? String(old).trim() : ''; return n + '. ' + it.name + ':' + (rest ? ' ' + rest : ''); });
+      mmNew.forEach(function(o){ o.tg.set(o.text); });
+      S.order = ord.text;
+      var d = R.data[CUR.name]; d.sups = [];
+      P.sups.forEach(function(z){ itRegSup(z); });
+      ctx.itemNote = itFmt(t('replaced'), P.list.length, P.sups.length, kept);
+    }, function(){ itRestore(before); try { localStorage.removeItem('pngItemUndo'); } catch(e){} });
+  }
+  function undoReplace(){
+    var u = null; try { u = JSON.parse(localStorage.getItem('pngItemUndo') || 'null'); } catch(e){}
+    if (!u || u.name !== CUR.name) return;
+    if (!window.confirm(t('undoconfirm'))) return;
+    var cur = itSnap();
+    save(function(){ itRestore(u.snap); try { localStorage.removeItem('pngItemUndo'); } catch(e){} ctx.itemNote = t('undone'); }, function(){ itRestore(cur); });
+  }
+  function replacePanel(){
+    var ab = el('div', {class:'sheet panel'});
+    ab.appendChild(el('div', {class:'grp', text:t('repltitle')}));
+    ab.appendChild(el('p', {class:'hint', style:'margin:4px 14px', text:t('replhint')}));
+    var ta = el('textarea', {class:'txt', id:'it-repl', spellcheck:'false', placeholder:t('replph'), style:'min-height:120px'});
+    var am = el('p', {class:'hint', id:'it-msg3'});
+    ab.appendChild(ta);
+    var btns = el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;padding:6px 14px 12px'}, el('button', {type:'button', class:'primary', text:t('replbtn'), onclick:function(){ am.textContent = ''; itemsReplaceAll(ta.value, am); }}));
+    var u = null; try { u = JSON.parse(localStorage.getItem('pngItemUndo') || 'null'); } catch(e){}
+    if (u && u.name === CUR.name) btns.appendChild(el('button', {type:'button', text:t('undoreplbtn'), onclick:undoReplace}));
+    ab.appendChild(btns); ab.appendChild(am);
+    return ab;
   }
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
@@ -2634,13 +2762,21 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       flagRow('key', t('chpw'), 'showPw', changePwBlock);
     }
     if (!openFlag){
-    var dark = effDark();
-    kids.push(srow(dark ? 'sun' : 'moon', dark ? t('lightmode') : t('darkmode'), function(){
-      var m = effDark() ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', m);
-      try { localStorage.setItem('pngTheme', m); } catch(e){}
-      render();
-    }));
+    var curTh = document.documentElement.getAttribute('data-theme') || (effDark() ? 'dark' : 'light');
+    var THS = [['light', t('lightmode'), '#ffffff'], ['dark', t('darkmode'), '#19202a'], ['sand', 'Sand', '#f6efe3'], ['sage', 'Sage', '#e9f1ea'], ['sky', 'Sky', '#e6f1fa'], ['rose', 'Rose', '#fbebee'], ['lavender', 'Lavender', '#efeafa']];
+    var thBox = el('div', {style:'display:flex;flex-wrap:wrap;gap:10px;padding:6px 4px 14px'});
+    THS.forEach(function(x){
+      var on = curTh === x[0];
+      thBox.appendChild(el('button', {type:'button', 'aria-label':x[1], 'aria-pressed':on ? 'true' : 'false', title:x[1],
+        style:'width:52px;height:52px;border-radius:50%;padding:0;background:' + x[2] + ';border:' + (on ? '4px solid #ffd54a;box-shadow:0 0 0 2px var(--ink)' : '2px solid var(--line)'),
+        onclick:function(){
+          document.documentElement.setAttribute('data-theme', x[0]);
+          try { localStorage.setItem('pngTheme', x[0]); } catch(e){}
+          render();
+        }}));
+    });
+    kids.push(el('div', {class:'hint', style:'margin:14px 4px 0;font-weight:700', text:t('themelbl')}));
+    kids.push(thBox);
     }
     flagRow('globe', t('langbtn'), 'showLang', function(){
       var list = el('div', {class:'langs', role:'group', 'aria-label':'Language'});
@@ -2753,14 +2889,20 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       if (CUR.inst) kids.push(crumbs([{label:'Home', href:'#'}, {label:secName('ordering')}]));
       else if (!ctx.staff) kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#outlets', text:'\u2190 ' + t('outletback')}))));
       kids.push(el('h2', {text: r.sec === 'checking' ? t('checking') : secName('ordering')}));
-      var tl0 = [];
+      var tg0 = el('div', {class:'tiles', style:'grid-template-columns:1fr 1fr'});
+      function ct(href, title, sub, cls, full){ var a = tile(href, title, sub); a.classList.add(cls); if (full) a.style.gridColumn = '1 / -1'; tg0.appendChild(a); }
       if (r.sec === 'ordering'){
-        tl0.push(tile('#minmax', t('minmax'), t('week')), tile('#balance', t('balance'), t('week')), tile('#order', t('order'), t('blank')));
-        if (!CUR.inst) dd0.sections.forEach(function(s){ if (s.type === 'schedule' || (s.type === 'ordering' && s.id !== s.type)) tl0.push(tile(secHref(s), secTitle(s), secSub(s))); });
+        ct('#minmax', t('minmax'), t('week'), 'c-blue', true);
+        ct('#balance', t('balance'), t('week'), 'c-green', false);
+        ct('#order', t('order'), t('blank'), 'c-orange', false);
+        if (!CUR.inst) dd0.sections.forEach(function(s){ if (s.type === 'schedule') ct(secHref(s), secTitle(s), secSub(s), 'c-purple', true); });
+        if (!CUR.inst) dd0.sections.forEach(function(s){ if (s.type === 'ordering' && s.id !== s.type) ct(secHref(s), secTitle(s), secSub(s), 'c-teal', true); });
       } else {
-        dd0.sections.forEach(function(s){ if (s.type === 'standby' || s.type === 'items' || s.type === 'salmon') tl0.push(tile(secHref(s), secTitle(s), secSub(s))); });
+        dd0.sections.forEach(function(s){ if (s.type === 'standby') ct(secHref(s), secTitle(s), secSub(s), 'c-blue', false); });
+        dd0.sections.forEach(function(s){ if (s.type === 'items') ct(secHref(s), secTitle(s), secSub(s), 'c-teal', false); });
+        dd0.sections.forEach(function(s){ if (s.type === 'salmon') ct(secHref(s), secTitle(s), secSub(s), 'c-rose', true); });
       }
-      var tg0 = el('div', {class:'tiles'}); tl0.forEach(function(x){ tg0.appendChild(x); }); kids.push(tg0);
+      kids.push(tg0);
     } else if (r.sec === 'minmax' || r.sec === 'balance'){
       var data = S[r.sec];
       var d = dayFromKey(r.key);
@@ -2854,12 +2996,12 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     } else if (r.sec === 'schedule'){
       var s = supFromKey(r.key);
       if (!s){
-        kids.push(crumbs([{label:'Home', href:'#'}, {label:'Ordering Schedule'}]));
+        kids.push(crumbs([{label:'Home', href:'#'}, {label:secName('schedule')}]));
         kids.push(el('h2', {text:secName('schedule')}));
         kids.push(supplierTiles());
         if (ctx.isOwner) kids.push(supplierEditBar());
       } else {
-        kids.push(crumbs([{label:'Home', href:'#'}, {label:'Ordering Schedule', href:'#schedule'}, {label:s}]));
+        kids.push(crumbs([{label:'Home', href:'#'}, {label:secName('schedule'), href:'#schedule'}, {label:s}]));
         kids.push(el('h2', {text:s}));
         sheetView('sch' + s, s, function(){ return S.schedule[s]; }, function(v){ S.schedule[s] = v; }).forEach(function(n){ kids.push(n); });
       }
