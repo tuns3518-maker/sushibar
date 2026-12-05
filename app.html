@@ -84,6 +84,7 @@ h2{font-size:clamp(22px,5.5vw,28px);line-height:1.2;margin:0;font-weight:700;tex
   transition:border-color .15s, background .15s;
 }
 .tile:hover{border-color:var(--accent);background:var(--tint)}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none}
 .tile.c-blue{background:rgba(59,130,246,.16);border-color:rgba(59,130,246,.55)}
 .tile.c-green{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.55)}
 .tile.c-orange{background:rgba(249,115,22,.16);border-color:rgba(249,115,22,.55)}
@@ -328,7 +329,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     orders:{en:'Order',my:'မှာရန်',ne:'अर्डर',zh:'订货'},
     notcounted:{en:'{n} items not counted yet',my:'လက်ကျန် မဖြည့်ရသေးသော ပစ္စည်း {n} ခု',ne:'{n} वस्तुको बाँकी भरिएको छैन',zh:'还有 {n} 项未填写余量'},
     noorderday:{en:'No order on this day.',my:'ဒီနေ့ မမှာရပါ။',ne:'यो दिन अर्डर छैन।',zh:'当天无需订货。'},
-    copyorder:{en:'Copy order',my:'မှာယူစာ ကူးရန်',ne:'अर्डर प्रतिलिपि',zh:'复制订货单'},
+    copyorder:{en:'Copy & Save',my:'Copy & Save'},
     title:{en:'Workplace Order System',my:'Workplace Order System',ne:'Workplace Order System',zh:'Workplace Order System'},
     minmax:{en:'Min Max',my:'Min Max',ne:'Min Max',zh:'Min Max'},
     balance:{en:'Balance',my:'Balance',ne:'Balance',zh:'Balance'},
@@ -338,7 +339,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     week:{en:'Monday to Sunday',my:'တနင်္လာမှ တနင်္ဂနွေအထိ',ne:'सोमबारदेखि आइतबारसम्म',zh:'周一至周日'},
     blank:{en:'Blank order sheet',my:'အလွတ် မှာယူစာရွက်',ne:'खाली अर्डर पाना',zh:'空白订货单'},
     suppliers:{en:'{n} suppliers',my:'ပေးသွင်းသူ {n} ဦး',ne:'{n} आपूर्तिकर्ता',zh:'{n} 家供应商'},
-    salmon:{en:'Daily inspection of salmon fillets',my:'ဆယ်လမွန်ဖယ်လီ နေ့စဉ်စစ်ဆေးခြင်း',ne:'साल्मन फिलेको दैनिक निरीक्षण',zh:'三文鱼片每日检查'},
+    salmon:{en:'Balance Checking only',my:'Balance Checking only'},
     salmonsub:{en:'Balance list',my:'လက်ကျန်စာရင်း',ne:'बाँकी सूची',zh:'余量清单'},
     bgadd:{en:'Add background image',my:'နောက်ခံပုံ ထည့်ရန်',ne:'पृष्ठभूमि तस्विर थप्नुहोस्',zh:'添加背景图'},
     bgchange:{en:'Change background image',my:'နောက်ခံပုံ ပြောင်းရန်',ne:'पृष्ठभूमि तस्विर बदल्नुहोस्',zh:'更换背景图'},
@@ -541,6 +542,33 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     checking:{en:'Checking',my:'Checking'},
     signinfirst:{en:'Please sign in first.',my:'အရင်ဆုံး ဝင်ရောက်ပါ။'},
     itemtab:{en:'Item',my:'Item'},
+    vouchers:{en:'Vouchers',my:'ဘောင်ချာ'},
+    vnone:{en:'No vouchers yet. Tap Copy & Save on an order to save one.',my:'ဘောင်ချာ မရှိသေးပါ။ Order မှာ Copy & Save နှိပ်ရင် သိမ်းပါမယ်။'},
+    vrefresh:{en:'Refresh',my:'ပြန်ယူ'},
+    vsaved:{en:'Saved.',my:'သိမ်းပြီး။'},
+    valready:{en:'This order was just saved as a voucher.',my:'ဒီ order ကို ဘောင်ချာအဖြစ် ခုနကသိမ်းပြီးပါပြီ။'},
+    vnoitems:{en:'Copied. No ordered items found, so no voucher was saved.',my:'Copy ပြီး။ မှာထားတဲ့ ပစ္စည်း မတွေ့လို့ ဘောင်ချာ မသိမ်းပါ။'},
+    vrules:{en:'Voucher not saved: Firebase rules must be updated first (ask the person who manages the app).',my:'ဘောင်ချာ မသိမ်းနိုင်ပါ။ Firebase Rules ကို အရင် ပြင်ရပါမယ်။'},
+    vfail:{en:'Voucher could not be saved or loaded. Check your connection.',my:'ဘောင်ချာ သိမ်း/ယူလို့ မရပါ။ အင်တာနက် စစ်ပါ။'},
+    vmissing:{en:'Voucher not found (it may have been deleted).',my:'ဘောင်ချာ မတွေ့ပါ (ဖျက်ထားနိုင်ပါတယ်)။'},
+    vsum:{en:'{0} of {1} items received',my:'လက်ခံပြီး {0} / {1} ခု'},
+    vgot:{en:'Received',my:'လက်ခံရ'},
+    vordered:{en:'Ordered',my:'မှာထားတာ'},
+    vtickall:{en:'Tick all',my:'အားလုံး ✔'},
+    vdelbtn:{en:'Delete voucher',my:'ဘောင်ချာဖျက်'},
+    vedit:{en:'Enter the voucher password to edit',my:'ပြင်ဖို့ ဘောင်ချာ စကားဝှက် ထည့်ပါ'},
+    vdel:{en:'Enter the voucher password to delete',my:'ဖျက်ဖို့ ဘောင်ချာ စကားဝှက် ထည့်ပါ'},
+    vok:{en:'OK',my:'အိုကေ'},
+    vpwenter:{en:'Voucher password',my:'ဘောင်ချာ စကားဝှက်'},
+    vpwbad:{en:'Wrong password.',my:'စကားဝှက် မှားပါတယ်။'},
+    vpwnone2:{en:'No voucher password is set. Ask the leader to set it in Settings.',my:'ဘောင်ချာ စကားဝှက် မသတ်မှတ်ရသေးပါ။ Leader က Settings မှာ သတ်မှတ်ပေးပါ။'},
+    vdelconfirm:{en:'Delete this voucher permanently?',my:'ဒီဘောင်ချာကို အပြီးဖျက်မလား။'},
+    vemptyedit:{en:'A voucher needs at least one item. Use Delete voucher instead.',my:'ဘောင်ချာမှာ ပစ္စည်း အနည်းဆုံး ၁ ခု လိုပါတယ်။'},
+    vpwrow:{en:'Voucher password',my:'ဘောင်ချာ စကားဝှက်'},
+    vpwnew:{en:'New voucher password (4+ characters)',my:'စကားဝှက်အသစ် (စာလုံး ၄ လုံးအထက်)'},
+    vpwshort:{en:'Use at least 4 characters.',my:'စာလုံး ၄ လုံးအထက် ထည့်ပါ။'},
+    vpwset:{en:'A password is set. Saving a new one replaces it.',my:'စကားဝှက် သတ်မှတ်ပြီးပါပြီ။ အသစ်သိမ်းရင် အစားထိုးပါမယ်။'},
+    vpwnone:{en:'No password yet. Staff and leaders need it to edit or delete vouchers.',my:'စကားဝှက် မရှိသေးပါ။ ဘောင်ချာ ပြင်/ဖျက်ဖို့ လိုပါတယ်။'},
     replconfirm2:{en:'New list: {0} items, {1} suppliers. These {2} current item(s) are not in the new list and will be DELETED:',my:'စာရင်းအသစ်: ပစ္စည်း {0} ခု၊ Supplier {1} ခု။ စာရင်းအသစ်ထဲမပါလို့ ဖျက်မယ့် ယခုပစ္စည်း {2} ခု:'},
     replgo:{en:'Confirm replace',my:'အစားထိုးမယ် (အတည်ပြု)'},
     themelbl:{en:'Background colour',my:'နောက်ခံအရောင်ပြောင်း'},
@@ -1077,7 +1105,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     }
     if (rows.length){
       var pre = el('pre', {class:'txt', id:'order-text', text:dispT(orderText(D))});
-      var cb = el('button', {type:'button', class:'primary', text:t('copyorder'), onclick:function(){ copyFrom(noCodes(orderText(D)), pre, cb); }});
+      var cb = el('button', {type:'button', class:'primary', text:t('copyorder'), onclick:function(){ var ot = noCodes(orderText(D)); copyFrom(ot, pre, cb); vchSaveNew(D, ot); }});
       tb = el('div', {class:'sheet'});
       var obar = el('div', {class:'sheet-bar nostick'}, el('span', {class:'note', text:t('autoorder') + ' · ' + dayLabel(D)}));
       if (!tbAct(cb)) obar.appendChild(el('div', {class:'btns'}, cb));
@@ -2100,6 +2128,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
     ord:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
     chk:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l3 3 5-6"/>',
+    vch:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
     set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
     shop:'<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 2 3 2 4 0 1 2 3 2 4 0 1 2 3 2 4 0 1 2 4 2 4 0M10 20v-5h4v5"/>',
     itm:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
@@ -2497,7 +2526,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         });
         var go1 = function(){ am1.textContent = ''; var nm = ai.value.trim(); if (!nm){ am1.textContent = t('itemnoname'); return; } ctx.addFor = null; itemsAddList([{sup:sk ? sn : '', name:nm.replace(/\s+/g, ' '), unit:au.value.trim()}], am1); };
         ai.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); go1(); } });
-        box.appendChild(el('div', {style:'display:flex;gap:6px;align-items:center;margin:8px 14px'}, ai, au, el('button', {type:'button', class:'primary', text:t('itemadd'), onclick:go1}), el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.addFor = null; render(); }})));
+        box.appendChild(el('div', {style:'display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 14px'}, ai, au, el('div', {style:'flex-basis:100%;height:0'}), el('button', {type:'button', class:'primary', text:t('itemadd'), onclick:go1}), el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.addFor = null; render(); }})));
         box.appendChild(am1);
         setTimeout(function(){ try { ai.focus(); } catch(e){} }, 0);
         }
@@ -2589,7 +2618,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
           var au = el('input', {class:'qty', type:'text', autocomplete:'off', placeholder:t('unitph'), 'aria-label':t('itemunit'), style:'width:84px;text-align:left'});
           var go1 = function(){ am.textContent = ''; var nm = ai.value.trim(), un = au.value.trim(); if (itkRows(k).some(function(r){ return canon(r.name) === canon(nm); }) || !nm || (k.needUnit && !un)){ itkAdd(k, nm, un, am); return; } ctx.addFor = null; itkAdd(k, nm, un, am); };
           ai.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); go1(); } });
-          box.appendChild(el('div', {style:'display:flex;gap:6px;align-items:center;margin:8px 14px'}, ai, au, el('button', {type:'button', class:'primary', text:t('itemadd'), onclick:go1}), el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.addFor = null; render(); }})));
+          box.appendChild(el('div', {style:'display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 14px'}, ai, au, el('div', {style:'flex-basis:100%;height:0'}), el('button', {type:'button', class:'primary', text:t('itemadd'), onclick:go1}), el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.addFor = null; render(); }})));
           box.appendChild(am);
           setTimeout(function(){ try { ai.focus(); } catch(e){} }, 0);
         }
@@ -2744,10 +2773,184 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     });
   }
   (function(){ var _rc = app.replaceChildren.bind(app); app.replaceChildren = function(w){ try { colorize(w); } catch(e){} _rc(w); }; })();
+
+  /* ---------- vouchers ---------- */
+  function sha256(ascii){
+    function rr(v, a){ return (v >>> a) | (v << (32 - a)); }
+    var K = [], H = [], isP = {}, c = 0, i, j, p;
+    for (p = 2; c < 64; p++){ if (!isP[p]){ for (i = 0; i < 313; i += p) isP[i] = p; H[c] = (Math.pow(p, .5) * 4294967296) | 0; K[c++] = (Math.pow(p, 1 / 3) * 4294967296) | 0; } }
+    H = H.slice(0, 8);
+    var s = unescape(encodeURIComponent(ascii)), len = s.length * 8, w = [];
+    s += '\x80'; while (s.length % 64 - 56) s += '\x00';
+    for (i = 0; i < s.length; i++){ j = s.charCodeAt(i); w[i >> 2] |= j << ((3 - i) % 4) * 8; }
+    w[w.length] = (len / 4294967296) | 0; w[w.length] = len | 0;
+    for (j = 0; j < w.length;){
+      var ww = w.slice(j, j += 16), oh = H; H = H.slice(0, 8);
+      for (i = 0; i < 64; i++){
+        var w15 = ww[i - 15], w2 = ww[i - 2], a = H[0], e = H[4];
+        var t1 = H[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & H[5]) ^ (~e & H[6])) + K[i] + (ww[i] = (i < 16) ? ww[i] : (ww[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + ww[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+        var t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & H[1]) ^ (a & H[2]) ^ (H[1] & H[2]));
+        H = [(t1 + t2) | 0].concat(H); H[4] = (H[4] + t1) | 0;
+      }
+      for (i = 0; i < 8; i++) H[i] = (H[i] + oh[i]) | 0;
+    }
+    var out = ''; for (i = 0; i < 8; i++) for (j = 3; j + 1; j--){ var b = (H[i] >> (j * 8)) & 255; out += (b < 16 ? '0' : '') + b.toString(16); }
+    return out;
+  }
+  function vpwHash(pw){ return sha256('sbv|' + String(pw)); }
+  var VCH_KEEP = 90 * 86400000;
+  function vnewId(){ return 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function isoToday(){ var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  function vchParse(text){
+    var sup = '', items = [];
+    String(text).split('\n').forEach(function(line){
+      var m = line.match(ITEM_RE);
+      if (m){ var q = m[4].trim(); if (q) items.push({sup:sup, name:m[2].trim(), qty:q}); return; }
+      var h = line.trim() ? headerOf(line) : ''; if (h) sup = supLabel(h);
+    });
+    return items;
+  }
+  function vchSaveNew(D, text){
+    var items = vchParse(text);
+    if (!items.length){ ctx.status = t('vnoitems'); ctx.err = true; render(); return; }
+    var id = R.ids[CUR.name];
+    if (!window.FB || !id){ return; }
+    var last = null; try { last = JSON.parse(sessionStorage.getItem('pngLastV') || 'null'); } catch(e){}
+    if (last && last.o === CUR.name && last.text === text && Date.now() - last.at < 600000){ ctx.status = t('valready'); ctx.err = false; render(); return; }
+    var o = {created:Date.now(), date:isoToday(), day:D, outlet:CUR.name, n:items.length, items:{}};
+    items.forEach(function(it, i){ o.items['i' + i] = {i:i, s:it.sup, n:it.name, q:it.qty, g:it.qty, ok:false}; });
+    ctx.status = '...'; ctx.err = false; render();
+    FB.saveVoucher(id, vnewId(), o).then(function(){
+      try { sessionStorage.setItem('pngLastV', JSON.stringify({o:CUR.name, text:text, at:Date.now()})); } catch(e){}
+      ctx.vList = null; ctx.status = t('vsaved'); ctx.err = false; render();
+    }, function(e){ ctx.status = (e && e.code === 'permission-denied') ? t('vrules') : t('vfail'); ctx.err = true; render(); });
+  }
+  function vchLoad(){
+    var id = R.ids[CUR.name];
+    if (!id || !window.FB || ctx.vLoading) return;
+    if (ctx.vFor === id && ctx.vList) return;
+    ctx.vLoading = true;
+    FB.listVouchers(id).then(function(list){
+      var cut = Date.now() - VCH_KEEP, keep = [];
+      list.forEach(function(v){ if ((v.created || 0) < cut){ FB.deleteVoucher(id, v.id).catch(function(){}); } else keep.push(v); });
+      keep.sort(function(a, b){ return (b.created || 0) - (a.created || 0); });
+      ctx.vList = keep; ctx.vFor = id; ctx.vLoading = false; ctx.vErr = ''; render();
+    }, function(e){
+      ctx.vLoading = false; ctx.vFor = id; ctx.vList = []; ctx.vErr = (e && e.code === 'permission-denied') ? t('vrules') : t('vfail'); render();
+    });
+  }
+  function vrows(v){ return Object.keys(v.items || {}).map(function(k){ var x = v.items[k]; x._k = k; return x; }).sort(function(a, b){ return (a.i || 0) - (b.i || 0); }); }
+  function vstat(v){ var r = vrows(v), n = r.filter(function(x){ return x.ok; }).length; return {n:n, total:r.length}; }
+  function vchGatePanel(v){
+    var pw = el('input', {class:'qty', type:'password', autocomplete:'off', placeholder:t('vpwenter'), style:'width:100%;text-align:left'});
+    var msg = el('p', {class:'hint', text:''});
+    var act = ctx.vGate.action;
+    var go1 = function(){
+      var d = R.data[CUR.name];
+      if (!d.vpw){ msg.textContent = t('vpwnone2'); return; }
+      if (vpwHash(pw.value) !== d.vpw){ msg.textContent = t('vpwbad'); return; }
+      if (act === 'edit'){ ctx.vEdit = v.id; ctx.vGate = null; render(); return; }
+      if (!window.confirm(t('vdelconfirm'))) return;
+      FB.deleteVoucher(R.ids[CUR.name], v.id).then(function(){ ctx.vList = null; ctx.vGate = null; go('#vouchers'); }, function(){ msg.textContent = t('vfail'); });
+    };
+    pw.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); go1(); } });
+    setTimeout(function(){ try { pw.focus(); } catch(e){} }, 0);
+    return el('div', {class:'sheet panel', style:'padding:10px 14px'}, el('p', {class:'hint', style:'margin:0 0 6px', text:t(act === 'edit' ? 'vedit' : 'vdel')}), pw,
+      el('div', {style:'display:flex;gap:8px;margin-top:8px'}, el('button', {type:'button', class:'primary', text:t('vok'), onclick:go1}), el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.vGate = null; render(); }})), msg);
+  }
+  function vouchersPage(kids, r){
+    var id = R.ids[CUR.name];
+    kids.push(topbarOf(el('nav', {class:'crumbs'})));
+    if (!window.FB){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
+    vchLoad();
+    if (r.sec === 'vouchers'){
+      kids.push(el('h2', {text:t('vouchers')}));
+      kids.push(el('div', {style:'margin:0 0 10px'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vList = null; render(); }})));
+      if (!ctx.vList){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
+      if (ctx.vErr) kids.push(el('p', {class:'hint', style:'color:var(--bad)', text:ctx.vErr}));
+      if (!ctx.vList.length && !ctx.vErr) kids.push(el('p', {class:'hint', text:t('vnone')}));
+      ctx.vList.forEach(function(v){
+        var s = vstat(v), done = s.total && s.n === s.total;
+        kids.push(el('a', {class:'vrow', href:'#voucher-' + v.id},
+          el('span', {}, el('b', {text:v.date || ''}), el('span', {class:'hint', style:'margin-left:8px', text:v.day || ''})),
+          el('span', {style:'font-weight:700;color:' + (done ? 'var(--ok)' : 'var(--warn)'), text:(done ? '✔ ' : '') + s.n + '/' + s.total})));
+      });
+      return;
+    }
+    var v = (ctx.vList || []).filter(function(x){ return x.id === r.key; })[0];
+    if (!ctx.vList){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
+    if (!v){ kids.push(el('p', {class:'hint', text:t('vmissing')})); kids.push(el('button', {type:'button', text:t('vouchers'), onclick:function(){ go('#vouchers'); }})); return; }
+    var editing = ctx.vEdit === v.id, rows = vrows(v), st = el('p', {class:'hint', style:'margin:4px 0', text:''});
+    kids.push(el('h2', {text:(v.date || '') + (v.day ? ' · ' + v.day : '')}));
+    var sum = el('p', {style:'font-weight:700;margin:4px 0 10px', text:''});
+    function upd(){ var s = vstat(v); sum.textContent = itFmt(t('vsum'), s.n, s.total, ''); }
+    upd(); kids.push(sum);
+    function patch(fields, cb){
+      FB.updateVoucher(id, v.id, fields).then(function(){ st.textContent = t('vsaved'); if (cb) cb(); }, function(e){ st.textContent = (e && e.code === 'permission-denied') ? t('vrules') : t('vfail'); });
+    }
+    var inputs = {}, lastSup = null, box = null;
+    rows.forEach(function(x){
+      if (x.s !== lastSup){ lastSup = x.s; if (x.s) kids.push(el('div', {class:'grp', text:x.s, style:'margin-top:8px'})); box = el('div', {class:'sheet panel'}); kids.push(box); }
+      if (!box){ box = el('div', {class:'sheet panel'}); kids.push(box); }
+      if (editing){
+        var ni = el('input', {class:'qty', type:'text', autocomplete:'off', style:'flex:1;min-width:110px;text-align:left'}), qi = el('input', {class:'qty', type:'text', autocomplete:'off', style:'width:84px;text-align:left'});
+        ni.value = x.n; qi.value = x.q;
+        var rm = el('input', {type:'checkbox', 'aria-label':t('itemdel'), style:'width:22px;height:22px;flex:none;margin:0'});
+        rm.onchange = function(){ ni.disabled = qi.disabled = rm.checked; };
+        inputs[x._k] = {n:ni, q:qi, rm:rm};
+        box.appendChild(el('div', {style:'display:flex;gap:6px;align-items:center;margin:6px 14px'}, rm, ni, qi));
+        return;
+      }
+      var cb = el('input', {type:'checkbox', 'aria-label':t('vgot'), style:'width:26px;height:26px;flex:none;margin:0'});
+      cb.checked = !!x.ok;
+      var gi = el('input', {class:'qty', type:'text', autocomplete:'off', 'aria-label':t('vgot'), style:'width:92px;text-align:left'});
+      gi.value = x.g == null ? x.q : x.g;
+      cb.onchange = function(){ x.ok = cb.checked; var f = {}; f['items.' + x._k + '.ok'] = cb.checked; upd(); patch(f); };
+      gi.addEventListener('change', function(){ x.g = gi.value; var f = {}; f['items.' + x._k + '.g'] = gi.value; patch(f); });
+      box.appendChild(el('div', {style:'display:flex;gap:8px;align-items:center;margin:8px 14px'}, cb,
+        el('div', {style:'flex:1;min-width:0'}, el('div', {text:x.n, style:'font-weight:600'}), el('div', {class:'hint', style:'margin:0', text:t('vordered') + ': ' + x.q})), gi));
+    });
+    kids.push(st);
+    var bar = el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;margin:12px 0'});
+    if (editing){
+      bar.appendChild(el('button', {type:'button', class:'primary', text:t('save'), onclick:function(){
+        var nv = JSON.parse(JSON.stringify(v)); delete nv.id; var keep = {}, cnt = 0;
+        Object.keys(inputs).forEach(function(k){
+          var o = inputs[k], old = nv.items[k]; if (o.rm.checked) return;
+          var nm = o.n.value.trim(), q = o.q.value.trim(); if (!nm) return;
+          old.n = nm; if (old.g === old.q || old.g == null) old.g = q; old.q = q; keep[k] = old; cnt++;
+        });
+        if (!cnt){ st.textContent = t('vemptyedit'); return; }
+        nv.items = keep; nv.n = cnt;
+        FB.saveVoucher(id, v.id, nv).then(function(){ ctx.vEdit = null; ctx.vList = null; render(); }, function(){ st.textContent = t('vfail'); });
+      }}));
+      bar.appendChild(el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.vEdit = null; render(); }}));
+    } else {
+      bar.appendChild(el('button', {type:'button', text:t('vtickall'), onclick:function(){
+        var f = {}; rows.forEach(function(x){ x.ok = true; f['items.' + x._k + '.ok'] = true; });
+        patch(f, function(){ render(); });
+      }}));
+      bar.appendChild(el('button', {type:'button', text:t('edit'), onclick:function(){ ctx.vGate = {action:'edit', id:v.id}; render(); }}));
+      bar.appendChild(el('button', {type:'button', text:t('vdelbtn'), onclick:function(){ ctx.vGate = {action:'delete', id:v.id}; render(); }}));
+    }
+    kids.push(bar);
+    if (ctx.vGate && ctx.vGate.id === v.id) kids.push(vchGatePanel(v));
+  }
+  function vpwPanel(){
+    var d = R.data[CUR.name];
+    var inp = el('input', {class:'qty', type:'password', autocomplete:'new-password', placeholder:t('vpwnew'), style:'width:100%;text-align:left'});
+    var msg = el('p', {class:'hint', text:''});
+    return el('div', {style:'padding:6px 4px'}, el('p', {class:'hint', text:d.vpw ? t('vpwset') : t('vpwnone')}), inp,
+      el('div', {style:'margin:8px 0'}, el('button', {type:'button', class:'primary', text:t('save'), onclick:function(){
+        if (String(inp.value).length < 4){ msg.textContent = t('vpwshort'); return; }
+        var prev = d.vpw, hv = vpwHash(inp.value);
+        save(function(){ d.vpw = hv; ctx.showVpw = false; }, function(){ d.vpw = prev; });
+      }})), msg);
+  }
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
     if (key === 'settings'){ ctx.showSettings = true; render(); try { window.scrollTo(0, 0); } catch(e){} return; }
-    ctx.showSettings = false; ctx.itemEdit = false; ctx.addFor = null;
+    ctx.showSettings = false; ctx.itemEdit = false; ctx.addFor = null; ctx.vGate = null; ctx.vEdit = null;
     if (key === 'outlets' && CUR.name){ go('#outletinfo'); return; }
     if (key === 'outlets' && ctx.staff){ go('#outletinfo'); return; }
     go('#' + key);
@@ -2755,6 +2958,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function activeTab(r){
     if (ctx.showSettings) return 'settings';
     if (r.sec === 'itemlist') return 'itemlist';
+    if (r.sec === 'vouchers' || r.sec === 'voucher') return 'vouchers';
     if ((ctx.isOwner && !CUR.name) || r.sec === 'outletinfo') return 'outlets';
     if (['checking','standby','items','salmon'].indexOf(r.sec) >= 0) return 'checking';
     if (['ordering','minmax','balance','order','schedule'].indexOf(r.sec) >= 0) return 'ordering';
@@ -2762,7 +2966,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   }
   function bnav(active){
     var nav = el('nav', {class:'bnav', 'aria-label':'Main'});
-    (ctx.user ? [['outlets', t('outlettab'), 'shop']] : []).concat([['ordering', t('ordering'), 'ord'], ['checking', t('checking'), 'chk']], ctx.isOwner && CUR.name ? [['itemlist', t('itemtab'), 'itm']] : [], [['settings', t('settings'), 'set']]).forEach(function(x){
+    (ctx.user ? [['outlets', t('outlettab'), 'shop']] : []).concat([['ordering', t('ordering'), 'ord'], ['checking', t('checking'), 'chk']], ctx.isOwner && CUR.name ? [['itemlist', t('itemtab'), 'itm']] : [], ctx.user && CUR.name ? [['vouchers', t('vouchers'), 'vch']] : [], [['settings', t('settings'), 'set']]).forEach(function(x){
       var ic = el('span', {'aria-hidden':'true'});
       ic.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + SICONS[x[2]] + '</svg>';
       var attrs = {type:'button', class:'bn' + (active === x[0] ? ' on' : ''), onclick:function(){ tabGo(x[0]); }};
@@ -2782,10 +2986,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     return el('button', {type:'button', class:'srow' + (danger ? ' danger' : ''), onclick:onclick}, ic, el('span', {class:'slabel', text:label}));
   }
   function settingsPage(kids){
-    kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }}))));
+    kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }}))));
     kids.push(el('h1', {text:t('settings')}));
-    if (ctx.isOwner && !ctx.staff && !['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme'].filter(function(f){ return ctx[f]; }).length) kids.push(howBox('settings'));
-    var openFlag = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme'].filter(function(f){ return ctx[f]; })[0] || '';
+    if (ctx.isOwner && !ctx.staff && !['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw'].filter(function(f){ return ctx[f]; }).length) kids.push(howBox('settings'));
+    var openFlag = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw'].filter(function(f){ return ctx[f]; })[0] || '';
     function flagRow(icon, label, flag, panelFn){
       if (openFlag && openFlag !== flag) return;
       kids.push(srow(icon, label, function(){ ctx[flag] = !ctx[flag]; if (ctx[flag]){ try { history.pushState({sf:1}, ''); } catch(e){} } render(); }));
@@ -2797,6 +3001,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         flagRow('transfer', t('leadertransfer'), 'showTransfer', function(){ return staffAccessPanel('transfer'); });
       }
       flagRow('key', t('chpw'), 'showPw', changePwBlock);
+      if (CUR.name) flagRow('key', t('vpwrow'), 'showVpw', vpwPanel);
     }
     if (!openFlag){
     }
@@ -2875,7 +3080,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function dayFromKey(k){ return DAYS.filter(function(d){ return slug(d) === k; })[0]; }
   function supFromKey(k){ return supsNow().filter(function(s){ return slug(s) === k; })[0]; }
 
-  function sectionNamesHome(r){ return ['ordering','outletinfo','itemlist','checking','minmax','balance','order','schedule','standby','salmon','items','labels'].indexOf(r.sec) >= 0; }
+  function sectionNamesHome(r){ return ['vouchers','voucher','ordering','outletinfo','itemlist','checking','minmax','balance','order','schedule','standby','salmon','items','labels'].indexOf(r.sec) >= 0; }
   function render(){
     ctx.topbar = null;
     var wrap = el('div', {class:'wrap', lang:langCode()});
@@ -2889,11 +3094,11 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (ctx.staff && !CUR.name && R.outlets.length) setOutlet(R.outlets[0]);
     if (CUR.name && R.outlets.indexOf(CUR.name) < 0) setOutlet(null);
     if (ctx.isOwner && !R.outlets.length && !ctx.autoSet){ ctx.autoSet = true; ctx.showAdd = true; }
-    if (ctx.showSettings){ applyBg(false); settingsPage(kids); wrap.replaceChildren.apply(wrap, kids); if (!['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme'].some(function(f){ return ctx[f]; })) wrap.appendChild(bnav('settings')); app.replaceChildren(wrap); return; }
+    if (ctx.showSettings){ applyBg(false); settingsPage(kids); wrap.replaceChildren.apply(wrap, kids); if (!['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw'].some(function(f){ return ctx[f]; })) wrap.appendChild(bnav('settings')); app.replaceChildren(wrap); return; }
     if (!CUR.name && r.sec === 'labels') { /* labels allowed without outlet */ }
     else if (!CUR.name) { r = {sec:'', key:''}; }
     applyBg(!sectionNamesHome(r));
-    var sectionNames = {outletinfo:t('outlettab'), itemlist:t('itemtab'), checking:t('checking'), ordering:t('ordering'), minmax:t('minmax'), balance:t('balance'), order:t('order'), schedule:secName('schedule'), standby:secName('standby'), salmon:secName('salmon'), items:secName('items'), labels:t('lpage')};
+    var sectionNames = {vouchers:t('vouchers'), voucher:t('vouchers'), outletinfo:t('outlettab'), itemlist:t('itemtab'), checking:t('checking'), ordering:t('ordering'), minmax:t('minmax'), balance:t('balance'), order:t('order'), schedule:secName('schedule'), standby:secName('standby'), salmon:secName('salmon'), items:secName('items'), labels:t('lpage')};
 
     if (r.sec === 'itemlist' && !(ctx.isOwner && CUR.name)) r = {sec:'ordering', key:''};
     if (CUR.name && !sectionNames[r.sec]) r = {sec:'ordering', key:''};
@@ -2920,6 +3125,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       kids.push(el('p', {class:'hint', text:t('outletcur')}));
       kids.push(el('div', {style:'margin:14px 0'}, el('button', {type:'button', class:'primary', text:t('switchoutlet'), onclick:function(){ if (ctx.staff) doSignOut(); else go('#outlets'); }})));
       if (ctx.isOwner && !ctx.staff) kids.push(addOutletBlock());
+    } else if (r.sec === 'vouchers' || r.sec === 'voucher'){
+      vouchersPage(kids, r);
     } else if (r.sec === 'itemlist'){
       itemPage(kids);
     } else if (r.sec === 'ordering' || r.sec === 'checking'){
@@ -3057,7 +3264,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     kids.forEach(function(k){ wrap.appendChild(k); });
     [].slice.call(wrap.querySelectorAll('.topbar')).forEach(function(b){ if (!b.querySelector('.tbact')) b.style.display = 'none'; });
     setTimeout(function(){ var tb = document.querySelector('.topbar'); document.documentElement.style.setProperty('--tbh', (tb && tb.style.display !== 'none' && tb.querySelector('.tbact')) ? tb.offsetHeight + 'px' : '0px'); }, 0);
-    if (ctx.user && !(['ordering','checking','itemlist','outletinfo',''].indexOf(r.sec) < 0 || (r.sec === 'itemlist' && r.key))) wrap.appendChild(bnav(activeTab(r)));
+    if (ctx.user && !(['ordering','checking','itemlist','outletinfo','vouchers',''].indexOf(r.sec) < 0 || (r.sec === 'itemlist' && r.key))) wrap.appendChild(bnav(activeTab(r)));
     app.replaceChildren(wrap);
   }
 
@@ -3078,7 +3285,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (CUR.inst && hh.length > 1 && hh !== '#outlets' && hh.indexOf('@') < 0) hh += '@' + CUR.inst;
     go(hh === '#' ? '' : hh);
   });
-  window.addEventListener('popstate', function(){ var fl = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme']; if (ctx.showSettings && fl.some(function(f){ return ctx[f]; })){ fl.forEach(function(f){ ctx[f] = false; }); render(); } });
+  window.addEventListener('popstate', function(){ var fl = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw']; if (ctx.showSettings && fl.some(function(f){ return ctx[f]; })){ fl.forEach(function(f){ ctx[f] = false; }); render(); } });
   window.addEventListener('hashchange', function(){ ctx.hash = location.hash; if (deepLink(location.hash)) ctx.hash = ''; ctx.editing = false; ctx.status = ''; ctx.err = false; render(); window.scrollTo(0, 0); });
   render();
   bkLanding();
@@ -3216,6 +3423,14 @@ window.FB = {
       await setDoc(doc(db, 'outlets', id, 'private', 'cred'), {password:np});
     } finally { try { await deleteApp(s.app); } catch (e) {} }
   },
+  listVouchers: async function(id){
+    var q = await getDocs(collection(db, 'outlets', id, 'vouchers')), out = [];
+    q.forEach(function(s){ var d = s.data(); d.id = s.id; out.push(d); });
+    return out;
+  },
+  saveVoucher: function(id, vid, o){ return setDoc(doc(db, 'outlets', id, 'vouchers', vid), clean(o)); },
+  updateVoucher: function(id, vid, f){ return updateDoc(doc(db, 'outlets', id, 'vouchers', vid), f); },
+  deleteVoucher: function(id, vid){ return deleteDoc(doc(db, 'outlets', id, 'vouchers', vid)); },
   deleteOutlet: async function(id){
     var old = ''; try { old = await FB.getStaffPw(id); } catch (e) {}
     if (old){
