@@ -603,7 +603,7 @@ var TR={
 "Your latest changes are in the downloaded file. Upload it to your website so staff can see them.":{my:"နောက်ဆုံးပြောင်းလဲမှုများသည် ဒေါင်းလုဒ်လုပ်ထားသော file ထဲတွင် ရှိသည်။ ဝန်ထမ်းများမြင်ရန် သင့်ဝက်ဘ်ဆိုက်သို့ upload လုပ်ပါ။",zh:"您的最新更改已保存在下载的文件中。请将其上传到您的网站，员工才能看到。"},
 "Edit":{my:"ပြင်ရန်",zh:"编辑"},
 "Done":{my:"ပြီးပြီ",zh:"完成"},
-"Add a new sauce":{my:"ဆော့စ်အသစ် ထည့်ရန်",zh:"添加新酱料"},
+"Add a new name":{my:"အမည်အသစ် ထည့်ရန်",zh:"添加新酱料"},
 "Enter a sauce name":{my:"ဆော့စ်အမည် ထည့်ပါ",zh:"输入酱料名称"},
 "Add":{my:"ထည့်ရန်",zh:"添加"},
 "No sauces yet.":{my:"ဆော့စ် မရှိသေးပါ။",zh:"暂无酱料。"},
@@ -619,7 +619,7 @@ var TR={
 "Go back without saving":{my:"မသိမ်းဘဲ နောက်သို့",zh:"不保存并返回"},
 "You have unsaved changes.":{my:"မသိမ်းရသေးသော ပြောင်းလဲမှုများ ရှိသည်။",zh:"您有未保存的更改。"},
 "Delete this sauce?":{my:"ဤဆော့စ်ကို ဖျက်မလား။",zh:"删除此酱料？"},
-"Sauce name":{my:"ဆော့စ်အမည်",zh:"酱料名称"},
+"Name":{my:"အမည်",zh:"酱料名称"},
 "Notes":{my:"မှတ်စု",zh:"笔记"},
 "No notes written yet.":{my:"မှတ်စု မရေးရသေးပါ။",zh:"尚未填写笔记。"},
 "No notes to copy yet":{my:"ကူးရန် မှတ်စု မရှိသေးပါ",zh:"暂无可复制的笔记"},
@@ -903,7 +903,7 @@ function renderHome(){
       addSauce(nid,name);
       location.hash='sauce-'+nid;
     }},[
-      h('label',{class:'lbl','for':'new-name',text:'Add a new sauce'}),
+      h('label',{class:'lbl','for':'new-name',text:'Add a new name'}),
       h('div',{class:'add-row'},[input,h('button',{class:'btn primary',type:'submit',text:'Add'})])
     ]));
   }
@@ -918,7 +918,7 @@ function renderHome(){
     sauces.forEach(function(s,i){grid.appendChild(sauceCard(s,editOn,i));});
     var noMatch=h('div',{class:'empty',text:'No sauces match.',hidden:true});
     if(!editOn){
-      var sq=h('input',{id:'search',class:'field',type:'search',placeholder:'Search sauces','aria-label':'Search sauces',autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:'search'});
+      var sq=h('input',{id:'search',class:'field',type:'search',placeholder:'Search notes','aria-label':'Search notes',autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:'search'});
       sq.value=query;
       var filt=function(){
         var q=query.trim().toLowerCase(),any=false;
@@ -1082,7 +1082,7 @@ function renderDetail(s){
   ]);
   wrap.appendChild(leaveBox);
   wrap.appendChild(h('div',{class:'stack'},[
-    h('div',null,[h('label',{class:'lbl','for':'sauce-name',text:'Sauce name'}),nameIn]),
+    h('div',null,[h('label',{class:'lbl','for':'sauce-name',text:'Name'}),nameIn]),
     h('div',null,[h('label',{class:'lbl','for':'sauce-recipe',text:'Notes'}),ta])
   ]));
   wrap.appendChild(h('div',{class:'toolbar'},[saveBtn,copyBtn2,delBtn]));
