@@ -313,6 +313,7 @@ async function onUser(u){
     return;
   }
   myEmail=u.email||'';
+  if(role==='leader'){try{leaderDoc().update({email:myEmail}).catch(function(){});}catch(e){}}
   startSubs();
   booting=false;
   render();
@@ -449,6 +450,11 @@ async function applyPending(p){
   }catch(e){toast(msgFor(e));}
   working=false;render();
 }
+async function changeMyEmail(pw,newEmail){
+  var cred=firebase.auth.EmailAuthProvider.credential(user.email,pw);
+  await user.reauthenticateWithCredential(cred);
+  await user.verifyBeforeUpdateEmail(newEmail);
+}
 async function changeMyPassword(oldPw,newPw){
   var cred=firebase.auth.EmailAuthProvider.credential(user.email,oldPw);
   await user.reauthenticateWithCredential(cred);
@@ -552,6 +558,9 @@ function setLang(l){
   render();
 }
 var TR={
+"Change email":{my:"အီးမေးလ် ပြောင်းရန်",zh:"更改邮箱"},
+"New email":{my:"အီးမေးလ်အသစ်",zh:"新邮箱"},
+"A confirmation link was sent to the new email. Open it to finish the change. Until then, keep using your current email.":{my:"အီးမေးလ်အသစ်သို့ အတည်ပြုလင့်ခ် ပို့ပြီး။ ဖွင့်ပြီး နှိပ်မှ ပြောင်းမည်။ ထိုအချိန်အထိ လက်ရှိအီးမေးလ်ကို ဆက်သုံးပါ။",zh:"确认链接已发送到新邮箱。打开链接后才会完成更改，在此之前请继续使用当前邮箱。"},
 "View":{my:"ကြည့်ရန်",zh:"查看"},
 "Create leader account":{my:"ခေါင်းဆောင်အကောင့် ဖန်တီးရန်",zh:"创建负责人账号"},
 "Forgot password?":{my:"စကားဝှက် မေ့နေပါသလား။",zh:"忘记密码？"},
@@ -604,7 +613,7 @@ var TR={
 "Edit":{my:"ပြင်ရန်",zh:"编辑"},
 "Done":{my:"ပြီးပြီ",zh:"完成"},
 "Add a new name":{my:"အမည်အသစ် ထည့်ရန်",zh:"添加新酱料"},
-"Enter a sauce name":{my:"ဆော့စ်အမည် ထည့်ပါ",zh:"输入酱料名称"},
+"Enter a name":{my:"အမည် ထည့်ပါ",zh:"输入酱料名称"},
 "Add":{my:"ထည့်ရန်",zh:"添加"},
 "No sauces yet.":{my:"ဆော့စ် မရှိသေးပါ။",zh:"暂无酱料。"},
 "No sauces yet. Type a name above to add your first sauce.":{my:"ဆော့စ် မရှိသေးပါ။ အပေါ်တွင် အမည်ရိုက်ပြီး ပထမဆော့စ် ထည့်ပါ။",zh:"暂无酱料。在上方输入名称以添加第一个酱料。"},
@@ -894,11 +903,11 @@ function renderHome(){
   wrap.appendChild(hero('View'));
 
   if(editOn){
-    var input=h('input',{id:'new-name',class:'field',type:'text',placeholder:'Enter a sauce name',maxlength:'60',autocomplete:'off',enterkeyhint:'done'});
+    var input=h('input',{id:'new-name',class:'field',type:'text',placeholder:'Enter a name',maxlength:'60',autocomplete:'off',enterkeyhint:'done'});
     wrap.appendChild(h('form',{class:'add',onsubmit:function(ev){
       ev.preventDefault();
       var name=input.value.trim().slice(0,60);
-      if(!name){toast('Enter a sauce name');return;}
+      if(!name){toast('Enter a name');return;}
       var nid=newId();
       addSauce(nid,name);
       location.hash='sauce-'+nid;
@@ -1061,7 +1070,7 @@ function renderDetail(s){
   ta.addEventListener('input',function(){mark();size();});
   function apply(){
     var n=nameIn.value.trim().slice(0,60);
-    if(!n){toast('Enter a sauce name');nameIn.focus();return false;}
+    if(!n){toast('Enter a name');nameIn.focus();return false;}
     if(s.name!==n||(s.recipe||'')!==ta.value){s.updated=Date.now();}
     s.name=n;s.recipe=ta.value;dirty=false;
     return true;
@@ -1213,6 +1222,28 @@ function myPwPanel(){
     h('div',{class:'toolbar'},[h('button',{id:'my-go',class:'btn primary',type:'submit',text:'Change my password'})])
   ]);
 }
+function emailPanel(){
+  var o=field('em-pw','Current password','password',{ac:'current-password',ek:'next'});
+  var n=field('em-new','New email','email',{ac:'off'});
+  var msg=h('p',{class:'msg',id:'em-msg'});
+  return h('form',{class:'panel',onsubmit:function(ev){
+    ev.preventDefault();
+    var e=normEmail(n.input.value);
+    if(!validEmail(e)){msg.textContent=tr('Enter a valid email');return;}
+    if(isStaffEmail(e)){msg.textContent=tr('Enter a valid email');return;}
+    if(e===normEmail(myEmail)){msg.textContent=tr('Enter a different email');return;}
+    msg.textContent=tr('Working…');
+    changeMyEmail(o.input.value,e).then(function(){
+      msg.textContent=tr('A confirmation link was sent to the new email. Open it to finish the change. Until then, keep using your current email.');
+      o.input.value='';n.input.value='';
+    },function(x){msg.textContent=tr(msgFor(x));});
+  }},[
+    h('p',{text:'Your current email is '+myEmail+'. Your sauces and staff stay the same.'}),
+    h('div',{class:'fields'},[o.wrap,n.wrap]),
+    msg,
+    h('div',{class:'toolbar'},[h('button',{id:'em-go',class:'btn primary',type:'submit',text:'Change email'})])
+  ]);
+}
 function importPanel(){
   var file=h('input',{id:'imp-file',class:'field',type:'file',accept:'.html,text/html'});
   var em=field('imp-email','Leader email (old file)','email',{ac:'off',ek:'next'});
@@ -1266,6 +1297,7 @@ function importPanel(){
 var SUBS={
   'manage-staff':{title:'Staff Login',build:staffPanel},
   'manage-mypw':{title:'My password',build:myPwPanel},
+  'manage-email':{title:'Change email',build:emailPanel},
   'manage-import':{title:'Import old sauces',build:importPanel},
   'manage-lang':{title:'Language',build:langPanel,any:true}
 };
@@ -1285,6 +1317,7 @@ function renderSettings(route){
   if(role==='leader'){
     menu.appendChild(menuItem('menu-staff','Staff Login',function(){location.hash='manage-staff';},false,'user-plus'));
     menu.appendChild(menuItem('menu-mypw','My password',function(){location.hash='manage-mypw';},false,'key'));
+    menu.appendChild(menuItem('menu-email','Change email',function(){location.hash='manage-email';},false,'user-key'));
     menu.appendChild(menuItem('menu-import','Import old sauces',function(){location.hash='manage-import';},false,'swap'));
   }
   var dk=effDark();
@@ -1305,7 +1338,7 @@ function render0(){
   if(bootErr){app.appendChild(h('div',{class:'wrap'},[h('div',{class:'empty',text:bootErr})]));return;}
   if(booting){app.appendChild(h('div',{class:'wrap'},[h('p',{class:'sub',text:'Loading…'})]));return;}
   if(!user||!role){renderLogin();return;}
-  if(/^#manage(-staff|-mypw|-import|-lang)?$/.test(location.hash)){renderSettings(location.hash.slice(1));return;}
+  if(/^#manage(-staff|-mypw|-email|-import|-lang)?$/.test(location.hash)){renderSettings(location.hash.slice(1));return;}
   var id=routeId();
   var s=id?find(id):null;
   if(s){renderDetail(s);}else{renderHome();}
