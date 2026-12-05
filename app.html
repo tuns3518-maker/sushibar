@@ -549,6 +549,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vsaved3:{en:'Voucher saved: {0}',my:'ဘောင်ချာ သိမ်းပြီး: {0}'},
     vconfirm:{en:'Confirm',my:'အတည်ပြု'},
     vconfirmed:{en:'Confirmed. Ticks are locked.',my:'အတည်ပြုပြီး။ ✔ တွေကို ခတ်ထားပါတယ်။'},
+    vnotyet:{en:'Not received yet',my:'လက်ခံရရှိမရှိသေး'},
+    vlockl:{en:'Lock',my:'Lock'},
     vconfirmedshort:{en:'Confirmed',my:'အတည်ပြုပြီး'},
     vconfirmq:{en:'Confirm this voucher? The ticks will be locked.',my:'ဒီဘောင်ချာကို အတည်ပြုမလား။ ✔ တွေကို ခတ်ပါမယ်။'},
     vconfirmq2:{en:'{0} item(s) are not ticked (not received). Confirm anyway? The ticks will be locked.',my:'✔ မခြစ်ရသေးတာ {0} ခု (မလာသေးဘူး) ရှိတယ်။ ဒီအတိုင်း အတည်ပြုမလား။ ✔ တွေကို ခတ်ပါမယ်။'},
@@ -2987,9 +2989,13 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
           n++;
           var s2 = vstat(v), done = s2.total && s2.n === s2.total;
           vl.appendChild(el('a', {class:'vrow', href:'#voucher-' + v.id},
-            el('b', {text:vsupName(v), style:'flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px'}),
+            el('div', {style:'flex:1;min-width:0'},
+              el('b', {text:vsupName(v), style:'display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px'}),
+              v.confirmed ? el('span', {style:'display:none'}) : el('span', {class:'hint', style:'display:block;margin:2px 0 0;font-size:11px', text:t('vnotyet')})),
             el('span', {class:'hint', style:'margin:0;flex:none;white-space:nowrap;font-size:13px', text:vdate(v.date)}),
-            el('span', {style:'font-weight:700;flex:none;white-space:nowrap;color:' + (done ? 'var(--ok)' : 'var(--warn)'), text:((done || v.confirmed) ? '\u2714 ' : '') + s2.n + '/' + s2.total})));
+            el('div', {style:'flex:none;text-align:right;min-width:44px'},
+              el('div', {style:'font-weight:700;white-space:nowrap;color:' + (done ? 'var(--ok)' : 'var(--warn)'), text:(done ? '\u2714 ' : '') + s2.n + '/' + s2.total}),
+              v.confirmed ? el('div', {style:'font-size:11px;white-space:nowrap;color:var(--ok)', text:'\uD83D\uDD12' + t('vlockl')}) : el('span', {style:'display:none'}))));
         });
         if (!n && ctx.vList.length) vl.appendChild(el('p', {class:'hint', text:t('vnomatch')}));
       }
@@ -2997,10 +3003,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       if (nextShow){ clearTimeout(window._vsh); window._vsh = setTimeout(function(){ if (/^#vouchers/.test(location.hash)) render(); }, nextShow - Date.now() + 500); }
       vs.addEventListener('input', fillList);
       if (ctx.vList.length) kids.push(vs);
-      var chips = el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px'});
+      var chips = el('div', {style:'display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;padding-bottom:4px'});
       [{k:'', name:t('vall')}].concat(curSups()).forEach(function(c){
         var on = (ctx.vsup || '') === c.k;
-        chips.appendChild(el('button', {type:'button', class:'vchip', text:c.name, style:'padding:8px 14px;min-height:38px;border-radius:999px;' + (on ? 'border-width:3px;font-weight:700' : ''), onclick:function(){ ctx.vsup = c.k; render(); }}));
+        chips.appendChild(el('button', {type:'button', class:'vchip', text:c.name, style:'flex:none;white-space:nowrap;padding:8px 14px;min-height:38px;border-radius:999px;' + (on ? 'border-width:3px;font-weight:700' : ''), onclick:function(){ ctx.vsup = c.k; render(); }}));
       });
       if (ctx.vList.length || curSups().length) kids.push(chips);
       kids.push(vl); fillList();
