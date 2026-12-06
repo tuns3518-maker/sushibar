@@ -975,7 +975,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function supLabel(sp){ return sp === 'CENTRALKITCHEN' ? 'CENTRAL KITCHEN' : (sp === 'OUTLET' ? 'Outlet' : sp); }
   function scan(text){
     var sup = '', recs = [];
-    String(text).split('\n').forEach(function(line){
+    String(text).replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '').split('\n').forEach(function(line){
       var m = line.match(ITEM_RE);
       if (m){
         var rest = m[4].replace(/"+\s*$/,'').trim();
@@ -1174,7 +1174,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   ctx.sbDate = todayStr();
   var SB_ITEM = /^(\s*(?:[A-Za-z]{1,3})?\d+\s*[\)\.]\s*)(.*)$/;
   function sbScan(text){
-    return String(text).split('\n').map(function(line){
+    return String(text).replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '').split('\n').map(function(line){
       var m = line.match(IT_ITEM);
       if (!m) return {line:line, item:null, date:/^\s*date\s*:/i.test(line)};
       var unit = m[3].replace(/^\s*[\d.,]+\s*/, '').trim(), base = m[2].trim().replace(/\s+/g, ' ');
@@ -1298,7 +1298,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function saveIto(){ try { localStorage.setItem('pngItemsOrd' + lsSuffix(), JSON.stringify(ITO)); } catch(e){} }
   var IT_ITEM = /^(\s*(?:[A-Za-z]{1,3})?\d+\s*[\)\.]\s*)([^:]+?)\s*:\s*(.*)$/;
   function itScan(text){
-    return String(text).split('\n').map(function(line){
+    return String(text).replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '').split('\n').map(function(line){
       if (/^\s*\*?\s*outlet\s*:/i.test(line)) return {line:'*Outlet:* ' + (CUR.name || ''), item:null};
       var m = line.match(IT_ITEM);
       if (!m) return {line:line, item:null};
@@ -1498,7 +1498,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function saveSal(){ try { localStorage.setItem('pngSalmon' + lsSuffix(), JSON.stringify(SAL)); } catch(e){} }
   var SAL_ITEM = /^(\s*(?:[A-Za-z]{1,3})?\d+\s*[\)\.]\s*)([^:]+?)\s*:\s*(.*)$/;
   function salScan(text){
-    return String(text).split('\n').map(function(line){
+    return String(text).replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '').split('\n').map(function(line){
       var m = line.match(SAL_ITEM);
       if (!m) return {line:line, item:null};
       var units = [], re = /(?:\d+(?:\.\d+)?\s*)?\b(nos|pkt|ctn|box|btl|portion|pcs|set|tray|basket|bag|pack|kg|ml|g)\b|\d+(?:\.\d+)?\s*([A-Za-z]{2,12})\b/gi, u;
@@ -2231,7 +2231,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   }
   function itParse(text){
     var sup = '', out = [];
-    String(text == null ? '' : text).split('\n').forEach(function(line){
+    String(text == null ? '' : text).replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '').split('\n').forEach(function(line){
       var m = line.match(ITEM_RE);
       if (m) out.push({line:line, sup:sup, m:m});
       else { var hh = headerOf(line); if (hh) sup = hh; out.push({line:line, sup:sup, m:null, h:hh}); }
