@@ -553,6 +553,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     schcal:{en:'Add reminders to phone calendar',my:'ဖုန်း Calendar ထဲ သတိပေးချက် ထည့်မယ်',ne:'फोन क्यालेन्डरमा सम्झना थप्नुहोस्',zh:'添加到手机日历提醒'},
     schtoday:{en:'Today',my:'ဒီနေ့',ne:'आज',zh:'今天'},
     schtomorrow:{en:'Tomorrow',my:'မနက်ဖြန်',ne:'भोलि',zh:'明天'},
+    kreplhint:{en:'Paste the list (one item per line, e.g. 1) Name: unit). All items in this list are replaced. Items with the same name keep their quantity. Other pages are not changed.',my:'စာရင်း paste လုပ်ပါ (တစ်ကြောင်း ပစ္စည်းတစ်ခု၊ ဥပမာ 1) အမည်: unit)။ ဒီစာမျက်နှာက ပစ္စည်းအားလုံးကို အစားထိုးပါမယ်။ အမည်တူတာတွေရဲ့ ပမာဏ ကျန်ပါတယ်။ တခြားစာမျက်နှာတွေ မပြောင်းပါ။',ne:'सूची पेस्ट गर्नुहोस् (प्रति लाइन एक वस्तु)। यो पृष्ठका सबै वस्तु बदलिन्छन्। उही नामको परिमाण रहन्छ।',zh:'粘贴清单（每行一项）。此页所有项目将被替换，同名项目保留数量。其他页面不变。'},
+    kreplph:{en:'1) Item name: unit',my:'1) ပစ္စည်းအမည်: unit',ne:'1) वस्तुको नाम: एकाइ',zh:'1) 项目名称: 单位'},
+    kreplconfirm:{en:'New list: {0} items. These {1} current item(s) are not in the new list and will be DELETED:',my:'စာရင်းအသစ်: ပစ္စည်း {0} ခု။ စာရင်းအသစ်ထဲမပါလို့ ဖျက်မယ့် ယခုပစ္စည်း {1} ခု:',ne:'नयाँ सूची: {0} वस्तु। यी {1} वस्तु मेटिनेछन्:',zh:'新清单：{0} 项。以下 {1} 项将被删除：'},
+    kreplaced:{en:'Replaced: {0} items. {1} kept their quantity.',my:'အစားထိုးပြီး: ပစ္စည်း {0} ခု။ {1} ခုရဲ့ ပမာဏ ကျန်ပါတယ်။',ne:'बदलियो: {0} वस्तु। {1} को परिमाण रह्यो।',zh:'已替换：{0} 项，{1} 项保留数量。'},
     schorder:{en:'Order',my:'Order',ne:'अर्डर',zh:'下单'},
     schdel:{en:'Delivery',my:'Delivery',ne:'डेलिभरी',zh:'送货'},
     schadd:{en:'Add',my:'ထည့်မယ်',ne:'थप्नुहोस्',zh:'添加'},
@@ -2510,6 +2514,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     }
     kids.push(el('h3', {class:'h3', text:SELS.filter(function(x){ return x[0] === sel; })[0][1]}));
     var rows = itemRows(); ITINP = {}; SUPINP = {}; DELS = []; ITKINP = {};
+    ITSAVE = function(){ itemsSave(rows); };
     var bar = [];
     if (!edit) bar.push(el('button', {type:'button', text:t('edit'), onclick:function(){ ctx.itemEdit = true; ctx.itemNote = ''; render(); }}));
     else {
@@ -2637,6 +2642,62 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     ov = bkDialog(t('restore'), [el('p', {class:'hint', style:'margin:4px 14px', text:t('bkrhint')}), ta, row, msg]);
   }
 
+  function itkParseAll(k, text){
+    var list = [], seen = {}, bad = 0;
+    String(text == null ? '' : text).split('\n').forEach(function(raw){
+      var line = raw.replace(/[​-‏‪-‮﻿]/g, '').trim();
+      if (!line || /^date\s*:/i.test(line) || /^sushi(bar)?\b/i.test(line)) return;
+      line = line.replace(/^"?\s*(?:[A-Za-z]{1,3})?\d+\s*[\)\.\-]\s*/, '').replace(/^[*•\-]\s+/, '').replace(/\*/g, '');
+      var ci = line.lastIndexOf(':'), name = ci >= 0 ? line.slice(0, ci) : line, unit = ci >= 0 ? itSplit(line.slice(ci + 1)).unit : '';
+      name = name.replace(/\s+/g, ' ').trim(); if (!name) return;
+      if (k.needUnit && !unit){ bad++; return; }
+      var c = canon(name); if (seen[c]) return; seen[c] = 1;
+      list.push({name:name, unit:unit});
+    });
+    return {list:list, bad:bad};
+  }
+  function itkReplaceRun(k, P, msg){
+    var before = itSnap();
+    try { localStorage.setItem('pngItemUndo', JSON.stringify({name:CUR.name, snap:before})); } catch(e){}
+    save(function(){
+      var lines = String(k.getT()).split('\n'), first = -1, last = -1, byName = {}, kept = 0;
+      lines.forEach(function(l, i){ var m = l.match(k.re), sc = m ? (k.scan(l)[0] || {}) : {}; if (m && sc.item){ if (first < 0) first = i; last = i; var nm = canon(k.fields(sc.item).name); if (byName[nm] == null) byName[nm] = l; } });
+      var pre = first < 0 ? lines.slice() : lines.slice(0, first), post = first < 0 ? [] : lines.slice(last + 1);
+      while (first < 0 && pre.length && !pre[pre.length - 1].trim()) pre.pop();
+      var out = P.list.map(function(it, n){
+        var old = byName[canon(it.name)];
+        if (old != null){ kept++; return old.replace(/^(\s*"?\s*[A-Za-z]{0,3})\d+/, '$1' + (n + 1)); }
+        return (n + 1) + '. ' + it.name + ': 0' + (it.unit ? ' ' + it.unit : '');
+      });
+      k.setT(pre.concat(out, post).join('\n'));
+      ctx.itemNote = itFmt(t('kreplaced'), P.list.length, kept, '');
+    }, function(){ itRestore(before); try { localStorage.removeItem('pngItemUndo'); } catch(e){} });
+  }
+  function itkReplacePanel(k){
+    var ab = el('div', {class:'sheet panel'});
+    ab.appendChild(el('div', {class:'grp', text:t('repltitle')}));
+    ab.appendChild(el('p', {class:'hint', style:'margin:4px 14px', text:t('kreplhint')}));
+    var ta = el('textarea', {class:'txt', spellcheck:'false', placeholder:t('kreplph'), style:'min-height:120px'});
+    var am = el('p', {class:'hint'}), pv = el('div', {});
+    ab.appendChild(ta); ab.appendChild(pv);
+    var btns = el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;padding:6px 14px 12px'}, el('button', {type:'button', class:'primary', text:t('replbtn'), onclick:function(){
+      am.textContent = ''; pv.replaceChildren();
+      var P = itkParseAll(k, ta.value);
+      if (!P.list.length){ am.textContent = P.bad ? t('unitneeded') : t('replnone'); return; }
+      if (P.bad){ am.textContent = t('unitneeded') + ' (' + P.bad + ')'; return; }
+      var nk = {}; P.list.forEach(function(it){ nk[canon(it.name)] = 1; });
+      var lost = itkRows(k).filter(function(r){ return !nk[canon(r.name)]; });
+      pv.appendChild(el('p', {class:'hint', style:'margin:6px 14px;font-weight:700', text:itFmt(t('kreplconfirm'), P.list.length, lost.length, '')}));
+      if (lost.length) pv.appendChild(el('div', {style:'margin:4px 14px;max-height:220px;overflow:auto;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:14px;white-space:pre-line', text:lost.slice(0, 200).map(function(r){ return r.name; }).join('\n') + (lost.length > 200 ? '\n... +' + (lost.length - 200) : '')}));
+      pv.appendChild(el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px 4px'},
+        el('button', {type:'button', class:'primary', text:t('replgo'), onclick:function(){ pv.replaceChildren(); itkReplaceRun(k, P, am); }}),
+        el('button', {type:'button', text:t('cancel'), onclick:function(){ pv.replaceChildren(); }})));
+    }}));
+    var u = null; try { u = JSON.parse(localStorage.getItem('pngItemUndo') || 'null'); } catch(e){}
+    if (u && u.name === CUR.name) btns.appendChild(el('button', {type:'button', text:t('undoreplbtn'), onclick:undoReplace}));
+    ab.appendChild(btns); ab.appendChild(am);
+    return ab;
+  }
   function itKindsUI(kids, edit, only){
     ITK.forEach(function(k){
       if (k.id !== only) return;
@@ -2668,6 +2729,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         }
       }
       kids.push(box);
+      if (!edit) kids.push(itkReplacePanel(k));
     });
   }
 
@@ -2689,7 +2751,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     setTimeout(dl, 400);
   }
 
-  function selUpdate(){ var n = DELS.filter(function(o){ return o.cb.checked; }).length, e = document.getElementById('it-sel'); if (e) e.textContent = n ? itFmt(t('selcount'), n, '', '') : ''; }
+  function selUpdate(){ var n = DELS.filter(function(o){ return o.cb.checked; }).length, e = document.getElementById('it-sel'); if (!e) return; e.textContent = ''; if (n){ e.appendChild(document.createTextNode(n + ' \u2714  ')); var db = el('button', {type:'button', class:'primary', id:'it-delbtn', text:t('itemdel') + ' (' + n + ')', onclick:function(){ if (ITSAVE) ITSAVE(); }}); e.appendChild(db); } }
+  var ITSAVE = null;
   /* ---------- replace all items from pasted text ---------- */
   function itParseAll(text){
     var sup = '', list = [], seen = {}, sups = [];
