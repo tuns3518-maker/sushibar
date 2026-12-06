@@ -956,7 +956,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   var BAL = {};
   function saveBal(){ try { localStorage.setItem('pngBal' + lsSuffix(), JSON.stringify(BAL)); } catch(e){} }
   function canon(name){
-    return name.toLowerCase().replace(/\([^)]*\)/g,'').replace(/konbu/g,'kombu').replace(/[^a-z0-9]/g,'');
+    return name.toLowerCase().replace(/konbu/g,'kombu').replace(/[^a-z0-9]/g,'');
   }
   function headerOf(line){
     var L = line.toUpperCase().replace(/[^A-Z]/g,'');
@@ -2801,16 +2801,20 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     groups.forEach(function(g){
       if (out.length) out.push('');
       if (g.sup) out.push(g.sup);
+      var nums = {}, dup = false;
+      g.items.forEach(function(it){ var nn = String(it.pref || '').replace(/\D+/g, ''); if (nn){ if (nums[nn]) dup = true; nums[nn] = 1; } });
+      if (g.items.some(function(it){ return !String(it.pref || '').replace(/\D+/g, ''); })) dup = true;
+      var dl = ((g.items[0] && g.items[0].pref || '').match(/[\)\.\-]/) || [')'])[0];
       g.items.forEach(function(it, n){
         var nm = canon(it.name), old = byKey[supKey(it.sup) + '|' + nm]; if (old == null) old = byName[nm];
         if (old != null) kept++;
-        out.push(mk(it.pref || ((n + 1) + ') '), it, old));
+        out.push(mk(dup ? ((n + 1) + dl + ' ') : (it.pref || ((n + 1) + ') ')), it, old));
       });
     });
     return {text:out.join('\n') + '\n', kept:kept};
   }
   function itemsReplaceAll(text, msg, box){
-    var P = itParseAll(text);
+    var P = itParseAll(text); P.raw = String(text == null ? '' : text);
     box.replaceChildren();
     if (!P.list.length){ msg.textContent = t('replnone'); return; }
     var oldRows = itemRows(), nk = {};
@@ -2843,6 +2847,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       var ord = itRebuild(S.order, P.list, function(n, it, old){ var rest = old != null ? String(old).trim() : ''; return n + it.name + ':' + (rest ? ' ' + rest : ''); });
       mmNew.forEach(function(o){ o.tg.set(o.text); });
       S.order = ord.text;
+      var rawT = String(P.raw || '').replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '').replace(/\r/g, '').split('\n').map(function(l){ return l.replace(/\s+$/, ''); }).join('\n').replace(/^\s*\n+/, '').replace(/\s+$/, '');
+      if (rawT) S.order = rawT + '\n';
       var d = R.data[CUR.name]; d.sups = [];
       P.sups.forEach(function(z){ itRegSup(z); });
       ctx.itemNote = itFmt(t('replaced'), P.list.length, P.sups.length, kept);
