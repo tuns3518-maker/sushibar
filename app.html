@@ -582,6 +582,9 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vrefresh:{en:'Refresh',my:'ပြန်ယူ'},
     vsaved:{en:'Saved.',my:'သိမ်းပြီး။'},
     valready:{en:'This order was just saved as a voucher.',my:'ဒီ order ကို ဘောင်ချာအဖြစ် ခုနကသိမ်းပြီးပါပြီ။'},
+    vselect:{en:'Select',my:'ရွေးမယ်',ne:'छान्नुहोस्',zh:'选择'},
+    vdelmany:{en:'Delete {0} voucher(s)? This cannot be undone.',my:'ဘောင်ချာ {0} ခု ဖျက်မလား။ ပြန်ယူလို့ မရပါ။',ne:'{0} भौचर मेट्ने? फिर्ता गर्न मिल्दैन।',zh:'删除 {0} 张凭证？无法撤销。'},
+    vnobal:{en:'Copied/shared only. Balance is not checked yet, so no voucher was saved.',my:'Copy/Share သာ လုပ်ပြီး။ Balance မစစ်ရသေးလို့ ဘောင်ချာ မသိမ်းပါ။',ne:'कपी/सेयर मात्र। ब्यालेन्स जाँच भएको छैन, भौचर सेभ भएन।',zh:'仅复制/分享。尚未检查余额，未保存凭证。'},
     vnoitems:{en:'Copied. No ordered items found, so no voucher was saved.',my:'Copy ပြီး။ မှာထားတဲ့ ပစ္စည်း မတွေ့လို့ ဘောင်ချာ မသိမ်းပါ။'},
     vrules:{en:'Voucher not saved: Firebase rules must be updated first (ask the person who manages the app).',my:'ဘောင်ချာ မသိမ်းနိုင်ပါ။ Firebase Rules ကို အရင် ပြင်ရပါမယ်။'},
     vfail:{en:'Voucher could not be saved or loaded. Check your connection.',my:'ဘောင်ချာ သိမ်း/ယူလို့ မရပါ။ အင်တာနက် စစ်ပါ။'},
@@ -2946,6 +2949,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   setInterval(vchFlush, 10000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) setTimeout(vchFlush, 500); });
   function vchSaveNew(D, text){
+    try { var bl = linkedBal(D, balByMinKey(minIndex())); if (!Object.keys(bl).some(function(k){ return bl[k] != null; })){ ctx.status = t('vnobal'); ctx.err = false; render(); return; } } catch(e){}
     var groups = vchGroups(text);
     if (!groups.length){ ctx.status = t('vnoitems'); ctx.err = true; render(); return; }
     var id = R.ids[CUR.name];
@@ -3123,6 +3127,45 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     return el('div', {class:'sheet panel', style:'padding:10px 14px'}, el('p', {class:'hint', style:'margin:0 0 6px', text:t(act === 'edit' ? 'vedit' : (act === 'unlock' ? 'vunlockq' : 'vdel'))}), pw,
       el('div', {style:'display:flex;gap:8px;margin-top:8px'}, el('button', {type:'button', class:'primary', text:t('vok'), onclick:go1}), el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.vGate = null; render(); }})), msg);
   }
+  function vrowWrap(v, a){
+    if (!ctx.vSel) return a;
+    a.removeAttribute('href');
+    var cb = el('input', {type:'checkbox', style:'width:22px;height:22px;flex:none;margin:0 10px 0 0'}); cb.checked = !!ctx.vSel[v.id];
+    a.insertBefore(cb, a.firstChild);
+    if (cb.checked) a.style.outline = '2px solid #e0a800';
+    a.style.cursor = 'pointer';
+    a.addEventListener('click', function(ev){ ev.preventDefault(); ctx.vSel[v.id] = !ctx.vSel[v.id]; render(); });
+    return a;
+  }
+  function vselIds(){ return Object.keys(ctx.vSel || {}).filter(function(k){ return ctx.vSel[k]; }); }
+  function vselBar(){
+    var n = vselIds().length, box = el('div', {class:'sheet panel', style:'padding:10px 14px;margin:0 0 10px'});
+    var row = el('div', {style:'display:flex;gap:8px;flex-wrap:wrap'});
+    row.appendChild(el('button', {type:'button', text:t('selall'), onclick:function(){
+      var vis = ctx.vVis || [], allOn = vis.length && vis.every(function(k){ return ctx.vSel[k]; });
+      vis.forEach(function(k){ ctx.vSel[k] = !allOn; }); render();
+    }}));
+    if (n) row.appendChild(el('button', {type:'button', class:'primary', text:t('itemdel') + ' (' + n + ')', onclick:function(){ ctx.vSelPw = true; render(); }}));
+    row.appendChild(el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.vSel = null; ctx.vSelPw = false; render(); }}));
+    box.appendChild(row);
+    if (ctx.vSelPw && n){
+      var pw = el('input', {class:'qty', type:'password', autocomplete:'off', placeholder:t('vpwenter'), style:'width:100%;text-align:left;margin-top:8px'}), msg = el('p', {class:'hint', text:''});
+      var go1 = function(){
+        var d = R.data[CUR.name];
+        if (!d.vpw){ msg.textContent = t('vpwnone2'); return; }
+        if (vpwHash(pw.value) !== d.vpw){ msg.textContent = t('vpwbad'); return; }
+        var ids = vselIds();
+        if (!window.confirm(itFmt(t('vdelmany'), ids.length, '', ''))) return;
+        Promise.all(ids.map(function(x){ return FB.deleteVoucher(R.ids[CUR.name], x); })).then(function(){ ctx.vList = null; ctx.vSel = null; ctx.vSelPw = false; render(); }, function(){ msg.textContent = t('vfail'); });
+      };
+      pw.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); go1(); } });
+      setTimeout(function(){ try { pw.focus(); } catch(e){} }, 0);
+      box.appendChild(pw);
+      box.appendChild(el('div', {style:'margin-top:8px'}, el('button', {type:'button', class:'primary', text:t('vok'), onclick:go1})));
+      box.appendChild(msg);
+    }
+    return box;
+  }
   function vouchersPage(kids, r){
     var id = R.ids[CUR.name];
     kids.push(topbarOf(el('nav', {class:'crumbs'})));
@@ -3130,7 +3173,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vchLoad();
     if (r.sec === 'vouchers'){
       kids.push(el('h2', {text:t('vouchers')}));
-      kids.push(el('div', {style:'margin:0 0 10px'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vList = null; render(); }})));
+      kids.push(el('div', {style:'margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vList = null; render(); }}), ctx.vSel ? el('span', {style:'display:none'}) : el('button', {type:'button', text:t('vselect'), onclick:function(){ ctx.vSel = {}; ctx.vSelPw = false; render(); }})));
+      if (ctx.vSel) kids.push(vselBar());
       if (!ctx.vList){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
       if (ctx.vErr) kids.push(el('p', {class:'hint', style:'color:var(--bad)', text:ctx.vErr}));
       if (!ctx.vList.length && !ctx.vErr) kids.push(el('p', {class:'hint', text:t('vnone')}));
@@ -3138,23 +3182,23 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       var vs = el('input', {type:'search', id:'vsearch', class:'qty', autocomplete:'off', placeholder:t('vsearch'), style:'width:100%;text-align:left;margin:0 0 10px'});
       vs.value = ctx.vq || '';
       function fillList(){
-        ctx.vq = vs.value; vl.replaceChildren();
+        ctx.vq = vs.value; vl.replaceChildren(); ctx.vVis = [];
         var toks = vs.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
         ctx.vList.forEach(function(v){
           if (v.showAt && Date.now() < v.showAt) return;
           var hay = vsearchText(v);
           if (ctx.vsup && !vHasSup(v, ctx.vsup)) return;
           if (!toks.every(function(q){ return hay.indexOf(q) >= 0; })) return;
-          n++;
+          n++; ctx.vVis.push(v.id);
           var s2 = vstat(v), done = s2.total && s2.n === s2.total;
-          vl.appendChild(el('a', {class:'vrow', href:'#voucher-' + v.id},
+          vl.appendChild(vrowWrap(v, el('a', {class:'vrow', href:'#voucher-' + v.id},
             el('div', {style:'flex:1;min-width:0'},
               el('b', {text:vsupName(v), style:'display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px'}),
               el('span', {class:'hint', style:'display:block;margin:2px 0 0;font-size:11px', text:t('vnotyet')})),
             el('span', {class:'hint', style:'margin:0;flex:none;white-space:nowrap;font-size:13px', text:vdate(v.date)}),
             el('div', {style:'flex:none;text-align:right;min-width:44px'},
               el('div', {style:'font-weight:700;white-space:nowrap;color:' + (done ? 'var(--ok)' : 'var(--warn)'), text:(done ? '\u2714 ' : '') + s2.n + '/' + s2.total}),
-              v.confirmed ? el('div', {style:'font-size:11px;white-space:nowrap;color:var(--ok)', text:'\uD83D\uDD12' + t('vlockl')}) : el('span', {style:'display:none'}))));
+              v.confirmed ? el('div', {style:'font-size:11px;white-space:nowrap;color:var(--ok)', text:'\uD83D\uDD12' + t('vlockl')}) : el('span', {style:'display:none'})))));
         });
         if (!n && ctx.vList.length) vl.appendChild(el('p', {class:'hint', text:t('vnomatch')}));
       }
@@ -3171,6 +3215,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       kids.push(vl); fillList();
       return;
     }
+    ctx.vSel = null; ctx.vSelPw = false;
     var v = (ctx.vList || []).filter(function(x){ return x.id === r.key; })[0];
     if (!ctx.vList){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
     if (!v){ kids.push(el('p', {class:'hint', text:t('vmissing')})); kids.push(el('button', {type:'button', text:t('vouchers'), onclick:function(){ go('#vouchers'); }})); return; }
