@@ -584,6 +584,11 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     valready:{en:'This order was just saved as a voucher.',my:'ဒီ order ကို ဘောင်ချာအဖြစ် ခုနကသိမ်းပြီးပါပြီ။'},
     vselect:{en:'Select',my:'ရွေးမယ်',ne:'छान्नुहोस्',zh:'选择'},
     vdelmany:{en:'Delete {0} voucher(s)? This cannot be undone.',my:'ဘောင်ချာ {0} ခု ဖျက်မလား။ ပြန်ယူလို့ မရပါ။',ne:'{0} भौचर मेट्ने? फिर्ता गर्न मिल्दैन।',zh:'删除 {0} 张凭证？无法撤销。'},
+    orddate:{en:'Order date',my:'Order ရက်',ne:'अर्डर मिति',zh:'下单日期'},
+    vdayall:{en:'All days',my:'ရက်အားလုံး',ne:'सबै दिन',zh:'所有日期'},
+    vday0:{en:'Today',my:'ဒီနေ့က',ne:'आज',zh:'今天'},
+    vday1:{en:'Yesterday',my:'မနေ့က',ne:'हिजो',zh:'昨天'},
+    vdayn:{en:'{0} days ago',my:'လွန်ခဲ့တဲ့ {0} ရက်က',ne:'{0} दिन अघि',zh:'{0} 天前'},
     vnobal:{en:'Copied/shared only. Balance is not checked yet, so no voucher was saved.',my:'Copy/Share သာ လုပ်ပြီး။ Balance မစစ်ရသေးလို့ ဘောင်ချာ မသိမ်းပါ။',ne:'कपी/सेयर मात्र। ब्यालेन्स जाँच भएको छैन, भौचर सेभ भएन।',zh:'仅复制/分享。尚未检查余额，未保存凭证。'},
     vnoitems:{en:'Copied. No ordered items found, so no voucher was saved.',my:'Copy ပြီး။ မှာထားတဲ့ ပစ္စည်း မတွေ့လို့ ဘောင်ချာ မသိမ်းပါ။'},
     vrules:{en:'Voucher not saved: Firebase rules must be updated first (ask the person who manages the app).',my:'ဘောင်ချာ မသိမ်းနိုင်ပါ။ Firebase Rules ကို အရင် ပြင်ရပါမယ်။'},
@@ -1149,6 +1154,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       var obar = el('div', {class:'sheet-bar nostick'}, el('span', {class:'note', text:t('autoorder') + ' · ' + dayLabel(D)}));
       if (!tbAct(cb, sb2)) obar.appendChild(el('div', {class:'btns'}, cb, sb2));
       tb.appendChild(obar);
+      tb.appendChild(ordDateRow());
       tb.appendChild(pre);
     }
     out.push(hp); if (tb) out.push(tb);
@@ -3072,6 +3078,17 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     }).catch(function(){});
   }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function ordDateRow(){
+    var m = String(ctx.sbDate).match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/), iso = m ? (m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2)) : isoToday();
+    var dIn = el('input', {class:'qty', type:'date', id:'f-orddate', style:'width:160px;text-align:left'}); dIn.value = isoAdd(iso, 1);
+    dIn.addEventListener('change', function(){
+      var mm = dIn.value.match(/^(\d{4})-(\d\d)-(\d\d)$/); if (!mm) return;
+      var b = isoAdd(dIn.value, -1).match(/^(\d{4})-(\d\d)-(\d\d)$/);
+      ctx.sbDate = b[3] + '/' + b[2] + '/' + b[1];
+      refreshOrderTexts();
+    });
+    return el('div', {style:'display:flex;gap:10px;align-items:center;padding:6px 14px'}, el('label', {class:'n', 'for':'f-orddate', style:'font-weight:700', text:t('orddate')}), dIn);
+  }
   function vOrd(v){ return v.od || isoAdd(v.date, 1) || v.date; }
   function vdate(iso){ var m = String(iso || '').match(/^(\d{4})-(\d\d)-(\d\d)$/); return m ? (m[3] + ' ' + MON[+m[2] - 1] + ' ' + m[1]) : String(iso || ''); }
   function vHasSup(v, k){
@@ -3139,6 +3156,14 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     a.addEventListener('click', function(ev){ ev.preventDefault(); ctx.vSel[v.id] = !ctx.vSel[v.id]; render(); });
     return a;
   }
+  function vdaySel(){
+    var sl = el('select', {'aria-label':t('vdayall'), style:'min-height:40px;padding:6px 10px;border-radius:10px;font-size:15px'});
+    sl.appendChild(el('option', {value:'', text:t('vdayall')}));
+    for (var n = 0; n <= 7; n++) sl.appendChild(el('option', {value:String(n), text:n === 0 ? t('vday0') : (n === 1 ? t('vday1') : itFmt(t('vdayn'), n, '', ''))}));
+    sl.value = (ctx.vday == null ? '' : String(ctx.vday));
+    sl.addEventListener('change', function(){ ctx.vday = sl.value === '' ? null : +sl.value; render(); });
+    return sl;
+  }
   function vselIds(){ return Object.keys(ctx.vSel || {}).filter(function(k){ return ctx.vSel[k]; }); }
   function vselBar(){
     var n = vselIds().length, box = el('div', {class:'sheet panel', style:'padding:10px 14px;margin:0 0 10px'});
@@ -3175,7 +3200,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vchLoad();
     if (r.sec === 'vouchers'){
       kids.push(el('h2', {text:t('vouchers')}));
-      kids.push(el('div', {style:'margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vList = null; render(); }}), ctx.vSel ? el('span', {style:'display:none'}) : el('button', {type:'button', text:t('vselect'), onclick:function(){ ctx.vSel = {}; ctx.vSelPw = false; render(); }})));
+      kids.push(el('div', {style:'margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vList = null; render(); }}), ctx.vSel ? el('span', {style:'display:none'}) : el('button', {type:'button', text:t('vselect'), onclick:function(){ ctx.vSel = {}; ctx.vSelPw = false; render(); }}), vdaySel()));
       if (ctx.vSel) kids.push(vselBar());
       if (!ctx.vList){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
       if (ctx.vErr) kids.push(el('p', {class:'hint', style:'color:var(--bad)', text:ctx.vErr}));
@@ -3190,6 +3215,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
           if (v.showAt && Date.now() < v.showAt) return;
           var hay = vsearchText(v);
           if (ctx.vsup && !vHasSup(v, ctx.vsup)) return;
+          if (ctx.vday != null && vOrd(v) !== isoAdd(isoToday(), -ctx.vday)) return;
           if (!toks.every(function(q){ return hay.indexOf(q) >= 0; })) return;
           n++; ctx.vVis.push(v.id);
           var s2 = vstat(v), done = s2.total && s2.n === s2.total;
