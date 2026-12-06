@@ -280,7 +280,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   ['tx','bg'].forEach(function(k){ Object.defineProperty(S, k, {enumerable:true, get:function(){ return R[k]; }, set:function(v){ R[k] = v; }}); });
   var app = document.getElementById('app');
   var DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  function supsNow(){ return Object.keys(S.schedule); }
+  function supsNow(){
+    var have = {}; try { secTargets('minmax', false).forEach(function(tg){ itParse(tg.get()).forEach(function(r){ if (r.h && r.line.trim()) have[r.h] = 1; }); }); } catch(e){ return Object.keys(S.schedule); }
+    return Object.keys(S.schedule).filter(function(k){ return have[supKey(k)]; });
+  }
   try { var _th = localStorage.getItem('pngTheme'); if (['light','dark','sand','sage','sky','rose','lavender'].indexOf(_th) >= 0) document.documentElement.setAttribute('data-theme', _th); } catch(e){}
   var ctx = { user:null, staff:false, authMode:'staff', authMsg:'', busy:false, plat:false, isOwner:false, email:'', shareMode:'', ready:false, accLevel:'view', shareOutlet:'', shareEmail:'', shareSel:{}, shareMsg:'', artifact:null, comments:null, editing:false, status:'', err:false };
 
@@ -3021,7 +3024,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   }
   function schDayList(off){
     var wd = (new Date().getDay() + 6 + off) % 7, ord = [], del = [];
-    Object.keys(S.schedule || {}).forEach(function(k){ schParse(S.schedule[k]).pairs.forEach(function(x){ if (x.o === wd && ord.indexOf(k) < 0) ord.push(k); if (x.d === wd && del.indexOf(k) < 0) del.push(k); }); });
+    supsNow().forEach(function(k){ schParse(S.schedule[k]).pairs.forEach(function(x){ if (x.o === wd && ord.indexOf(k) < 0) ord.push(k); if (x.d === wd && del.indexOf(k) < 0) del.push(k); }); });
     return {ord:ord, del:del};
   }
   function todayCard(){
