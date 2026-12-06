@@ -1053,6 +1053,52 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   }
   function orderText0(D){
     var bal = linkedBal(D, balByMinKey(minIndex()));
+    try {
+      var mmI = {}, mmRecs = scan(S.minmax[D]), tplRecs = scan(S.order || ''), tplKeys = {}, nMM = 0;
+      mmRecs.forEach(function(r){ if (r.item){ mmI[r.item.key] = r.item; nMM++; } });
+      tplRecs.forEach(function(r){ if (r.item) tplKeys[r.item.key] = 1; });
+      var tplHas = tplRecs.some(function(r){ return r.item; });
+      if (nMM > 0 && tplHas){
+        var secs = [], cur = {lines:[], items:0, have:0, pre:true};
+        secs.push(cur);
+        tplRecs.forEach(function(r){
+          if (!r.item && headerOf(r.line)){ cur = {lines:[], items:0, have:0, pre:false, sup:r.sup}; secs.push(cur); }
+          var ln = r.line;
+          if (r.item){
+            cur.items++;
+            var it = mmI[r.item.key];
+            if (it){
+              cur.have++;
+              var q = qtyOf(it.rest);
+              if (q){
+                var b = bal[r.item.key];
+                var val = b == null ? '' : fmt(Math.max(0, q.n - b)) + (q.unitRaw ? ' ' + q.unitRaw : '');
+                ln = (r.item.prefix + r.item.name + r.item.colon + ' ' + val).replace(/\s+$/, '');
+              }
+            } else cur.skip = (cur.skip || 0) + 1;
+          }
+          cur.lines.push({t:ln, item:!!r.item, in:!!(r.item && mmI[r.item.key])});
+        });
+        mmRecs.forEach(function(r){
+          if (!r.item || tplKeys[r.item.key]) return;
+          var q = qtyOf(r.item.rest), b = bal[r.item.key];
+          var val = (q && b != null) ? fmt(Math.max(0, q.n - b)) + (q.unitRaw ? ' ' + q.unitRaw : '') : '';
+          var ln = (r.item.prefix + r.item.name + r.item.colon + ' ' + val).replace(/\s+$/, '');
+          if (!val) return;
+          var tgt = null; secs.forEach(function(sc){ if (!sc.pre && sc.sup === r.sup) tgt = sc; });
+          if (!tgt){ tgt = {lines:[{t:'', item:false, in:true}, {t:supLabel(r.sup), item:false, in:true}], items:0, have:0, pre:false, sup:r.sup}; secs.push(tgt); }
+          tgt.have++; tgt.items++;
+          var at = tgt.lines.length; while (at > 0 && !String(tgt.lines[at - 1].t).trim()) at--;
+          tgt.lines.splice(at, 0, {t:ln, item:true, in:true});
+        });
+        var out = [];
+        secs.forEach(function(sc){
+          if (!sc.pre && sc.items && !sc.have) return;
+          sc.lines.forEach(function(l){ if (l.item && !l.in) return; out.push(l.t); });
+        });
+        return out.join('\n').replace(/\n{3,}/g, '\n\n');
+      }
+    } catch(e){}
     return scan(S.minmax[D]).map(function(r){
       if (!r.item) return r.line;
       var q = qtyOf(r.item.rest); if (!q) return r.line;
