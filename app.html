@@ -2803,7 +2803,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function colorize(root){
     var used = {}, map = {};
     [].slice.call(root.querySelectorAll('a.tile, button')).forEach(function(b){
-      if (b.closest('.bnav') || b.closest('.langs') || b.hasAttribute('aria-pressed') || b.classList.contains('linkbtn') || b.classList.contains('schchip')) return;
+      if (b.closest('.bnav') || b.closest('.langs') || b.hasAttribute('aria-pressed') || b.classList.contains('linkbtn') || b.classList.contains('schchip') || b.classList.contains('vchip')) return;
       var key = (b.querySelector('.t, .slabel') || b).textContent.replace(/\s+/g, ' ').trim();
       if (!key) return;
       var i = map[key];
@@ -3104,7 +3104,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       var chips = el('div', {style:'display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;padding-bottom:4px'});
       [{k:'', name:t('vall')}].concat(curSups()).forEach(function(c){
         var on = (ctx.vsup || '') === c.k;
-        chips.appendChild(el('button', {type:'button', class:'vchip', text:c.name, style:'flex:none;white-space:nowrap;padding:8px 14px;min-height:38px;border-radius:999px;' + (on ? 'border-width:3px;font-weight:700' : ''), onclick:function(){ ctx.vsup = c.k; render(); }}));
+        chips.appendChild(el('button', {type:'button', class:'vchip', text:c.name, style:'flex:none;white-space:nowrap;padding:8px 14px;min-height:38px;border-radius:999px;' + (on ? 'background:#ffd43b;color:#1a1a1a;border:2px solid #e0a800;font-weight:700' : 'background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:400'), onclick:function(){ ctx.vsup = c.k; render(); }}));
       });
       if (ctx.vList.length || curSups().length) kids.push(chips);
       kids.push(vl); fillList();
