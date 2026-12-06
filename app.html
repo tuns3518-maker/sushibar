@@ -3235,10 +3235,12 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       vs.addEventListener('input', fillList);
       if (ctx.vList.length) kids.push(vs);
       var chips = el('div', {style:'display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;padding-bottom:4px'});
-      (function(){ var cs = curSups().slice(), si = -1; cs.forEach(function(c, i){ if (c.k === (ctx.vsup || '')) si = i; }); if (si > 0) cs.unshift(cs.splice(si, 1)[0]); return [{k:'', name:t('vall')}].concat(cs); })().forEach(function(c){
+      (function(){ var cs = curSups().slice(), si = -1; cs.forEach(function(c, i){ if (c.k === (ctx.vsup || '')) si = i; }); return [{k:'', name:t('vall')}].concat(cs); })().forEach(function(c){
         var on = (ctx.vsup || '') === c.k;
         chips.appendChild(el('button', {type:'button', class:'vchip', text:c.name, style:'flex:none;white-space:nowrap;padding:8px 14px;min-height:38px;border-radius:999px;' + (on ? 'background:#ffd43b;color:#1a1a1a;border:2px solid #e0a800;font-weight:700' : 'background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:400'), onclick:function(){ ctx.vsup = c.k; render(); }}));
       });
+      chips.addEventListener('scroll', function(){ ctx.vchipX = chips.scrollLeft; });
+      if (ctx.vchipX){ var rs = function(){ chips.scrollLeft = ctx.vchipX; }; setTimeout(rs, 0); setTimeout(rs, 60); }
       if (ctx.vList.length || curSups().length) kids.push(chips);
       kids.push(vl); fillList();
       return;
