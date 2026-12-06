@@ -3510,7 +3510,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         kids.push(crumbs([{label:'Home', href:'#'}, {label:secName('schedule')}]));
         kids.push(el('h2', {text:secName('schedule')}));
         kids.push(supplierTiles());
-        if (ctx.isOwner) kids.push(supplierEditBar());
       } else {
         kids.push(crumbs([{label:'Home', href:'#'}, {label:secName('schedule'), href:'#schedule'}, {label:s}]));
         kids.push(el('h2', {text:s}));
