@@ -2930,25 +2930,37 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function schSet(k, pr){ var prev = S.schedule, next = Object.assign({}, prev); next[k] = schFmt(pr); save(function(){ S.schedule = next; }, function(){ S.schedule = prev; }); }
   function schPanel(k){
     var pr = schParse(S.schedule[k]), can = ctx.canEdit && !ctx.stale, box = el('div', {class:'sheet panel', style:'padding:10px 14px'});
+    if (ctx.schEdit !== k || !can){
+      if (!pr.pairs.length) box.appendChild(el('p', {class:'hint', text:t('schnone')}));
+      pr.pairs.forEach(function(x, n){
+        box.appendChild(el('p', {style:'margin:6px 0;font-weight:700'}, t('schorder') + ': ' + schDay(x.o) + '  →  ' + t('schdel') + ': ' + schDay(x.d)));
+      });
+      var br = el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'});
+      if (can) br.appendChild(el('button', {type:'button', class:'primary', text:t('edit'), onclick:function(){ ctx.schEdit = k; ctx.schDraft = JSON.parse(JSON.stringify(pr.pairs)); render(); }}));
+      box.appendChild(br);
+      return box;
+    }
+    var dr = ctx.schDraft || [];
     function chips(label, cur, set){
       var row = el('div', {style:'display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px'});
       for (var i = 0; i < 7; i++) (function(i){
-        var bt = el('button', {type:'button', class:'schchip', text:schDay(i), style:'min-height:36px;padding:6px 10px;' + (cur === i ? 'background:#ffd43b;color:#1a1a1a;border:2px solid #e0a800;font-weight:700' : 'background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:400'), onclick:function(){ set(i); }}); if (!can) bt.disabled = true; row.appendChild(bt);
+        row.appendChild(el('button', {type:'button', class:'schchip', text:schDay(i), style:'min-height:36px;padding:6px 10px;' + (cur === i ? 'background:#ffd43b;color:#1a1a1a;border:2px solid #e0a800;font-weight:700' : 'background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:400'), onclick:function(){ set(i); render(); }}));
       })(i);
       box.appendChild(el('b', {text:label, style:'display:block'})); box.appendChild(row);
     }
-    pr.pairs.forEach(function(x, n){
+    dr.forEach(function(x, n){
       if (n) box.appendChild(el('hr'));
-      chips(t('schorder'), x.o, function(i){ x.o = i; schSet(k, pr); });
-      chips(t('schdel'), x.d, function(i){ x.d = i; schSet(k, pr); });
-      if (can && pr.pairs.length > 1) box.appendChild(el('button', {type:'button', text:'✖ ' + t('schrm'), style:'margin-bottom:6px', onclick:function(){ pr.pairs.splice(n, 1); schSet(k, pr); }}));
+      chips(t('schorder'), x.o, function(i){ x.o = i; });
+      chips(t('schdel'), x.d, function(i){ x.d = i; });
+      box.appendChild(el('button', {type:'button', text:'✖ ' + t('schrm'), style:'margin-bottom:6px', onclick:function(){ dr.splice(n, 1); render(); }}));
     });
-    if (!pr.pairs.length) box.appendChild(el('p', {class:'hint', text:t('schnone')}));
-    if (pr.pairs.length) box.appendChild(el('button', {type:'button', text:'\uD83D\uDCC5 ' + t('schcal'), style:'margin:0 8px 6px 0', onclick:function(){ schIcs(k); }}));
-    if (can) box.appendChild(el('button', {type:'button', class:'primary', text:'+ ' + t('schadd'), onclick:function(){ pr.pairs.push({o:0, d:2}); schSet(k, pr); }}));
+    var br2 = el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'});
+    br2.appendChild(el('button', {type:'button', text:'+ ' + t('schadd'), onclick:function(){ dr.push({o:0, d:2}); render(); }}));
+    br2.appendChild(el('button', {type:'button', class:'primary', text:t('save'), onclick:function(){ pr.pairs = dr; ctx.schEdit = null; ctx.schDraft = null; schSet(k, pr); }}));
+    br2.appendChild(el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.schEdit = null; ctx.schDraft = null; render(); }}));
+    box.appendChild(br2);
     return box;
   }
-
   function schDayList(off){
     var wd = (new Date().getDay() + 6 + off) % 7, ord = [], del = [];
     Object.keys(S.schedule || {}).forEach(function(k){ schParse(S.schedule[k]).pairs.forEach(function(x){ if (x.o === wd && ord.indexOf(k) < 0) ord.push(k); if (x.d === wd && del.indexOf(k) < 0) del.push(k); }); });
