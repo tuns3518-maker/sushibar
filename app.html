@@ -567,6 +567,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     schrm:{en:'Remove',my:'ဖယ်မယ်',ne:'हटाउनुहोस्',zh:'删除'},
     schnone:{en:'No day set yet.',my:'ရက် မသတ်မှတ်ရသေးပါ။',ne:'अझै दिन तोकिएको छैन।',zh:'尚未设置日期。'},
     vtickone:{en:'Tick at least one received item, then press Confirm.',my:'လက်ခံရရှိတဲ့ item အနည်းဆုံးတစ်ခုကို ✔ ခြစ်ပြီးမှ Confirm နှိပ်ပါ။',ne:'कम्तिमा एक प्राप्त वस्तु ✔ गरेर Confirm थिच्नुहोस्।',zh:'请至少勾选一项已收货，再按确认。'},
+    itidied:{en:'{0} line(s) tidied to match the list style.',my:'စာကြောင်း {0} ကြောင်းကို စာရင်းပုံစံနဲ့ ညှိပေးပြီး။',ne:'{0} लाइन सूचीको शैलीमा मिलाइयो।',zh:'已将 {0} 行调整为与列表一致。'},
     vrecvd:{en:'Received',my:'လက်ခံရရှိပြီး',ne:'प्राप्त भयो',zh:'已收货'},
     vnotyet:{en:'Not received yet',my:'လက်ခံရရှိမရှိသေး'},
     vlockl:{en:'Lock',my:'Lock'},
@@ -2521,6 +2522,35 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     k.scan(k.getT()).forEach(function(r, i){ if (!r.item) return; var f = k.fields(r.item); out.push({li:i, key:r.item.key, name:f.name, unit:f.unit, lock:f.lock}); });
     return out;
   }
+  var ITK_LIKE = /^(\s*"?\s*[A-Za-z]{0,3})(\d+)(\s*[\)\.\-]\s*)(.*?)(\s*:\s*)(.*)$/;
+  function itkLike(ref, n, name, unit){
+    var m = ref && ref.match(ITK_LIKE); if (!m) return null;
+    var qty = /^\d/.test(m[6].trim());
+    return m[1] + n + m[3] + name + m[5] + (qty ? ('0' + (unit ? ' ' + unit : '')) : unit);
+  }
+  function itkTidyLines(k, lines){
+    var TIDY = /^\s*\d+\.\s+.+?:\s*0(\s+\S.*)?$/, ref = null, ch = 0;
+    lines.forEach(function(l){ var m = l.match(k.re); if (m && (k.scan(l)[0] || {}).item && !TIDY.test(l)) ref = l; });
+    if (!ref) return {lines:lines, n:0};
+    var out = lines.map(function(l){
+      var m = l.match(k.re); if (!m || !(k.scan(l)[0] || {}).item || !TIDY.test(l)) return l;
+      var mm = l.match(/^\s*(\d+)\.\s+(.+?):\s*0(?:\s+(\S.*))?$/); if (!mm) return l;
+      var nl = itkLike(ref, mm[1], mm[2], (mm[3] || '').trim()); if (!nl) return l; ch++; return nl;
+    });
+    return {lines:out, n:ch};
+  }
+  function itkTidyOnce(){
+    var fk = 'pngTidy1:' + CUR.name; try { if (localStorage.getItem(fk)) return; } catch(e){}
+    var any = ITK.some(function(k){ return itkTidyLines(k, String(k.getT()).split('\n')).n > 0; });
+    try { localStorage.setItem(fk, '1'); } catch(e){}
+    if (!any) return;
+    var before = itSnap();
+    save(function(){
+      var total = 0;
+      ITK.forEach(function(k){ var r = itkTidyLines(k, String(k.getT()).split('\n')); if (r.n){ k.setT(r.lines.join('\n')); total += r.n; } });
+      ctx.itemNote = itFmt(t('itidied'), total, '', '');
+    }, function(){ itRestore(before); });
+  }
   function itkAdd(k, name, unit, msg){
     name = String(name || '').trim().replace(/\s+/g, ' '); unit = String(unit || '').trim();
     if (!name){ msg.textContent = t('itemnoname'); return; }
@@ -2530,7 +2560,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     save(function(){
       var lines = String(k.getT()).split('\n'), last = -1, mx = 0;
       lines.forEach(function(l, i){ var m = l.match(k.re); if (m && (k.scan(l)[0] || {}).item){ last = i; var n = parseInt((m[1].match(/\d+/) || ['0'])[0], 10); if (n > mx) mx = n; } });
-      var line = (mx + 1) + '. ' + name + ': 0' + (unit ? ' ' + unit : '');
+      var refL = last >= 0 ? lines[last] : '', line = itkLike(refL, mx + 1, name, unit) || ((mx + 1) + '. ' + name + ': 0' + (unit ? ' ' + unit : ''));
       if (last >= 0) lines.splice(last + 1, 0, line);
       else { while (lines.length && !lines[lines.length - 1].trim()) lines.pop(); lines.push(line); }
       k.setT(lines.join('\n'));
@@ -2761,6 +2791,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     return ab;
   }
   function itKindsUI(kids, edit, only){
+    if (ctx.canEdit && !ctx.stale && !ctx.tidyQ){ ctx.tidyQ = true; setTimeout(function(){ ctx.tidyQ = false; try { itkTidyOnce(); } catch(e){} }, 50); }
     ITK.forEach(function(k){
       if (k.id !== only) return;
       var box = el('div', {class:'sheet panel'});
