@@ -3162,6 +3162,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     keys.forEach(function(k){
       chips.appendChild(el('button', {type:'button', class:'schchip', text:mrLabel(k), style:'flex:none;white-space:nowrap;min-height:38px;padding:8px 14px;border-radius:999px;' + (k === key ? 'background:#ffd43b;color:#1a1a1a;border:2px solid #e0a800;font-weight:700' : 'background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:400'), onclick:function(){ ctx.mrKey = k; render(); }}));
     });
+    chips.addEventListener('scroll', function(){ ctx.mrChipX = chips.scrollLeft; });
+    if (ctx.mrChipX){ var rs2 = function(){ chips.scrollLeft = ctx.mrChipX; }; setTimeout(rs2, 0); setTimeout(rs2, 60); setTimeout(rs2, 200); }
     box.appendChild(chips);
     if (ctx.vLoading && !ctx.vList){ box.appendChild(el('p', {class:'hint', style:'margin:6px 14px', text:t('loading')})); return box; }
     if (ctx.vErr){ box.appendChild(el('p', {class:'hint', style:'margin:6px 14px', text:ctx.vErr})); }
