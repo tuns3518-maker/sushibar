@@ -566,6 +566,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     schadd:{en:'Add',my:'ထည့်မယ်',ne:'थप्नुहोस्',zh:'添加'},
     schrm:{en:'Remove',my:'ဖယ်မယ်',ne:'हटाउनुहोस्',zh:'删除'},
     schnone:{en:'No day set yet.',my:'ရက် မသတ်မှတ်ရသေးပါ။',ne:'अझै दिन तोकिएको छैन।',zh:'尚未设置日期。'},
+    vtickone:{en:'Tick at least one received item, then press Confirm.',my:'လက်ခံရရှိတဲ့ item အနည်းဆုံးတစ်ခုကို ✔ ခြစ်ပြီးမှ Confirm နှိပ်ပါ။',ne:'कम्तिमा एक प्राप्त वस्तु ✔ गरेर Confirm थिच्नुहोस्।',zh:'请至少勾选一项已收货，再按确认。'},
     vrecvd:{en:'Received',my:'လက်ခံရရှိပြီး',ne:'प्राप्त भयो',zh:'已收货'},
     vnotyet:{en:'Not received yet',my:'လက်ခံရရှိမရှိသေး'},
     vlockl:{en:'Lock',my:'Lock'},
@@ -3339,7 +3340,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
           vl.appendChild(vrowWrap(v, el('a', {class:'vrow', href:'#voucher-' + v.id},
             el('div', {style:'flex:1;min-width:0'},
               el('b', {text:vsupName(v), style:'display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px'}),
-              el('span', {class:'hint', style:'display:block;margin:2px 0 0;font-size:11px;' + (v.confirmed ? 'color:var(--ok);font-weight:700' : ''), text:v.confirmed ? t('vrecvd') : t('vnotyet')})),
+              el('span', {class:'hint', style:'display:block;margin:2px 0 0;font-size:11px;' + ((v.confirmed && vstat(v).n > 0) ? 'color:var(--ok);font-weight:700' : ''), text:(v.confirmed && vstat(v).n > 0) ? t('vrecvd') : t('vnotyet')})),
             el('div', {style:'flex:none;text-align:right'}, v.by ? el('div', {class:'hint', style:'margin:0;font-size:11px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis', text:v.by}) : el('span', {style:'display:none'}), el('div', {class:'hint', style:'margin:0;white-space:nowrap;font-size:13px', text:vdate(vOrd(v))})),
             el('div', {style:'flex:none;text-align:right;min-width:44px'},
               el('div', {style:'font-weight:700;white-space:nowrap;color:' + (done ? 'var(--ok)' : 'var(--warn)'), text:(done ? '\u2714 ' : '') + s2.n + '/' + s2.total}),
@@ -3370,7 +3371,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (ctx.vGate && ctx.vGate.id === v.id){ kids.push(vchGatePanel(v)); return; }
     kids.push(el('h2', {text:vsupName(v), style:'margin:2px 0 2px;font-size:20px'}));
     kids.push(el('p', {class:'hint', style:'margin:0 0 2px', text:t('schorder') + ' ' + vdmy(vOrd(v)) + (v.day ? ' \u00B7 ' + v.day : '')}));
-    kids.push(el('p', {class:'hint', style:'margin:0 0 2px;font-size:12px;' + (v.confirmed ? 'color:var(--ok);font-weight:700' : ''), text:v.confirmed ? t('vrecvd') : t('vnotyet')}));
+    kids.push(el('p', {class:'hint', style:'margin:0 0 2px;font-size:12px;' + ((v.confirmed && vstat(v).n > 0) ? 'color:var(--ok);font-weight:700' : ''), text:(v.confirmed && vstat(v).n > 0) ? t('vrecvd') : t('vnotyet')}));
     if (v.by) kids.push(el('p', {class:'hint', style:'margin:0 0 2px', text:v.by}));
     if (v.sup){ var dl0 = vchDel(v.sup, vOrd(v)); if (dl0) kids.push(el('p', {class:'hint', style:'margin:0 0 8px', text:t('schdel') + ' ' + dl0})); }
     var sum = el('p', {style:'font-weight:700;margin:4px 0 10px', text:''});
@@ -3432,6 +3433,11 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         }}));
         bar.appendChild(el('button', {type:'button', class:'primary', text:t('vconfirm'), onclick:function(){
           var miss = rows.filter(function(x){ return !x.ok; }).length;
+          if (miss === rows.length){
+            st.textContent = t('vnotyet') + ' \u2013 ' + t('vtickone');
+            if (v.confirmed) FB.updateVoucher(id, v.id, {confirmed:false, confirmedAt:null}).then(function(){ v.confirmed = false; ctx.vUnlock = null; render(); }, function(){ st.textContent = t('vfail'); });
+            return;
+          }
           if (!window.confirm(miss ? itFmt(t('vconfirmq2'), miss, '', '') : t('vconfirmq'))) return;
           FB.updateVoucher(id, v.id, {confirmed:true, confirmedAt:Date.now()}).then(function(){ v.confirmed = true; ctx.vUnlock = null; render(); }, function(){ st.textContent = t('vfail'); });
         }}));
