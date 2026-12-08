@@ -589,6 +589,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vnone:{en:'No vouchers yet. Tap Copy & Save on an order to save one.',my:'ဘောင်ချာ မရှိသေးပါ။ Order မှာ Copy & Save နှိပ်ရင် သိမ်းပါမယ်။'},
     vrefresh:{en:'Refresh',my:'ပြန်ယူ'},
     vsaved:{en:'Saved.',my:'သိမ်းပြီး။'},
+    vconfby:{en:'Confirmed by',my:'လက်ခံအတည်ပြုသူ'},
     profilerow:{en:'Profile',my:'Profile'},
     ph_add:{en:'Add photo',my:'ပုံထည့်မယ်'},
     ph_change:{en:'Change photo',my:'ပုံပြောင်းမယ်'},
@@ -611,7 +612,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     st_needname:{en:'Type a name.',my:'အမည် ရိုက်ပါ။'},
     st_saved:{en:'Saved.',my:'သိမ်းပြီး။'},
     st_showpw:{en:'Show password',my:'Password ကြည့်မယ်'},
-    st_legacy:{en:'Old outlet-ID logins still work until you tell me to switch them off.',my:'ရှေ့က Outlet ID နဲ့ ဝင်တာတွေ ဆက်သုံးလို့ရနေပါသေးတယ်။'},
+    st_legacy:{en:'Staff sign in with name + password. The same name can be used with a different password.',my:'Staff က အမည် + password နဲ့ ဝင်ပါတယ်။ အမည်တူ password မတူရင် ရပါတယ်။'},
     valready:{en:'This order was just saved as a voucher.',my:'ဒီ order ကို ဘောင်ချာအဖြစ် ခုနကသိမ်းပြီးပါပြီ။'},
     vselect:{en:'Select',my:'ရွေးမယ်',ne:'छान्नुहोस्',zh:'选择'},
     vdelmany:{en:'Delete {0} voucher(s)? This cannot be undone.',my:'ဘောင်ချာ {0} ခု ဖျက်မလား။ ပြန်ယူလို့ မရပါ။',ne:'{0} भौचर मेट्ने? फिर्ता गर्न मिल्दैन।',zh:'删除 {0} 张凭证？无法撤销。'},
@@ -1549,7 +1550,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function headRows(box, withName, onChange){
     if (withName){
       var nIn = el('input', {class:'qty', type:'text', autocomplete:'off', id:'f-name', style:'width:190px;text-align:left'});
-      nIn.value = ctx.userName;
+      nIn.value = ctx.userName; if (ctx.member){ nIn.readOnly = true; nIn.value = ctx.myName || ctx.userName; }
       nIn.addEventListener('input', function(){
         ctx.userName = nIn.value.trim();
         try { localStorage.setItem('pngName', ctx.userName); } catch(e){}
@@ -3088,7 +3089,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     var ids = [], date = isoToday(), dm = String(ctx.sbDate || '').match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
     if (dm) date = dm[3] + '-' + ('0' + dm[2]).slice(-2) + '-' + ('0' + dm[1]).slice(-2);
     var ps = groups.map(function(g, gx){
-      var o = {created:now + gx, showAt:now + VCH_DELAY, by:String(ctx.userName || ''), date:date, day:D, outlet:CUR.name, sup:g.sup, n:g.items.length, items:{}};
+      var o = {created:now + gx, showAt:now + VCH_DELAY, by:dispName(), date:date, day:D, outlet:CUR.name, sup:g.sup, n:g.items.length, items:{}};
       g.items.forEach(function(it, i){ o.items['i' + i] = {i:i, s:g.sup, n:it.name, q:it.qty, g:it.qty, ok:false}; });
       var vid = vnewId(); ids.push(vid);
       return FB.saveVoucher(id, vid, o);
@@ -3448,6 +3449,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     kids.push(el('p', {class:'hint', style:'margin:0 0 2px', text:t('schorder') + ' ' + vdmy(vOrd(v)) + (v.day ? ' \u00B7 ' + v.day : '')}));
     kids.push(el('p', {class:'hint', style:'margin:0 0 2px;font-size:12px;' + ((v.confirmed && vstat(v).n > 0) ? 'color:var(--ok);font-weight:700' : ''), text:(v.confirmed && vstat(v).n > 0) ? t('vrecvd') : t('vnotyet')}));
     if (v.by) kids.push(el('p', {class:'hint', style:'margin:0 0 2px', text:v.by}));
+    if (v.confirmed && v.confirmedBy && vstat(v).n > 0) kids.push(el('p', {class:'hint', style:'margin:0 0 2px;color:var(--ok);font-weight:700', text:t('vconfby') + ': ' + v.confirmedBy}));
     if (v.sup){ var dl0 = vDelAct(v) || vchDel(v.sup, vOrd(v)); if (dl0) kids.push(el('p', {class:'hint', style:'margin:0 0 8px', text:t('schdel') + ' ' + dl0})); }
     var sum = el('p', {style:'font-weight:700;margin:4px 0 10px', text:''});
     function upd(){ var s = vstat(v); sum.textContent = itFmt(t('vsum'), s.n, s.total, ''); }
@@ -3514,7 +3516,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
             return;
           }
           if (!window.confirm(miss ? itFmt(t('vconfirmq2'), miss, '', '') : t('vconfirmq'))) return;
-          FB.updateVoucher(id, v.id, {confirmed:true, confirmedAt:Date.now()}).then(function(){ v.confirmed = true; ctx.vUnlock = null; render(); }, function(){ st.textContent = t('vfail'); });
+          FB.updateVoucher(id, v.id, {confirmed:true, confirmedAt:Date.now(), confirmedBy:dispName() || String((ctx.user && ctx.user.email) || '').split('@')[0]}).then(function(){ v.confirmed = true; v.confirmedBy = dispName() || String((ctx.user && ctx.user.email) || '').split('@')[0]; ctx.vUnlock = null; render(); }, function(){ st.textContent = t('vfail'); });
         }}));
       }
       bar.appendChild(el('button', {type:'button', text:t('vdelbtn'), onclick:function(){ ctx.vGate = {action:'delete', id:v.id}; render(); }}));
@@ -3637,13 +3639,13 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
           var done = function(){ ctx.busy = false; ctx.stEdit = null; ctx.stList = null; ctx.stErr = ''; render(); };
           var fail = function(e){ ctx.busy = false; msg.textContent = fbErr(e); };
           if (isNew){ FB.addStaff(name, pw, outs, ctx.user.uid, '').then(done, fail); return; }
-          if (name.toLowerCase() !== String(cur.name).trim().toLowerCase()){
+          if (pw || name.toLowerCase() !== String(cur.name).trim().toLowerCase()){
             (pw ? Promise.resolve(pw) : FB.getMemberPw(cur.uid)).then(function(p2){
               return FB.addStaff(name, p2, outs, ctx.user.uid, cur.photo || '').then(function(){ return FB.removeStaff(cur.uid, cur.key); });
             }).then(done, fail);
             return;
           }
-          FB.setStaffOutlets(cur.uid, outs).then(function(){ return pw ? FB.changeMemberPw(cur.uid, cur.key, pw, ctx.user.uid) : 0; }).then(done, fail);
+          FB.setStaffOutlets(cur.uid, outs).then(done, fail);
         };
         box.appendChild(el('div', {style:'display:flex;gap:8px;margin-top:6px'}, el('button', {type:'button', class:'primary', text:t('save'), onclick:go1}), el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.stEdit = null; render(); }})));
         box.appendChild(msg);
@@ -3668,6 +3670,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     box.appendChild(el('p', {class:'hint', style:'font-size:11px', text:t('st_legacy')}));
     return box;
   }
+
+  function dispName(){ return String(ctx.member && ctx.myName ? ctx.myName : (ctx.userName || '')); }
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
     if (key === 'settings'){ ctx.showSettings = true; render(); try { window.scrollTo(0, 0); } catch(e){} return; }
@@ -4042,7 +4046,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       var em0 = String(u.email || '').toLowerCase(), mem = em0.slice(-MEM_DOM.length) === MEM_DOM, staff = mem || em0.slice(-STAFF_DOM.length) === STAFF_DOM;
       if (!ctx.stale){ ctx.ready = false; render(); }
       (mem ? FB.loadMember(u).then(function(m){ ctx.myName = m ? m.name : ''; ctx.myPhoto = m ? m.photo : ''; return m ? m.list : []; }) : FB.loadOutlets(u, staff)).then(function(list){
-        ctx.member = mem; if (!staff){ ctx.myName = ''; FB.getMyPhoto(u.uid).then(function(ph){ ctx.myPhoto = ph; }); }
+        if (staff && !mem){ ctx.stale = false; FB.signOut(); ctx.authMsg = t('e_bad'); return; }
+        ctx.member = mem; if (mem) ctx.userName = ctx.myName || ctx.userName; if (!staff){ ctx.myName = ''; FB.getMyPhoto(u.uid).then(function(ph){ ctx.myPhoto = ph; }); }
         if (staff && !list.length){ ctx.stale = false; FB.signOut(); ctx.authMsg = t('e_bad'); return; }
         R.tx = {}; R.bg = '';
         applyOutlets(list);
@@ -4089,8 +4094,8 @@ var cfg = {
 };
 var app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
 var DOM = '@staff.sushibar.local', MDOM = '@member.sushibar.local';
-async function nameKey(nm){
-  var b = new TextEncoder().encode(String(nm).trim().toLowerCase().normalize('NFC')), d = await crypto.subtle.digest('SHA-256', b);
+async function nameKey(nm, pw){
+  var b = new TextEncoder().encode(String(nm).trim().toLowerCase().normalize('NFC') + (pw == null ? '' : ' ' + pw)), d = await crypto.subtle.digest('SHA-256', b);
   return 'u' + Array.from(new Uint8Array(d)).map(function(x){ return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 40);
 }
 var n = 0;
@@ -4104,8 +4109,8 @@ window.FB = {
   signInLeader: function(e, p){ return signInWithEmailAndPassword(auth, e, p); },
   signUpLeader: function(e, p){ return createUserWithEmailAndPassword(auth, e, p); },
   signInStaff: async function(id, p){
-    try { return await signInWithEmailAndPassword(auth, (await nameKey(id)) + MDOM, p); }
-    catch (e) { return signInWithEmailAndPassword(auth, String(id).trim().toLowerCase() + DOM, p); }
+    try { return await signInWithEmailAndPassword(auth, (await nameKey(id, p)) + MDOM, p); }
+    catch (e) { return signInWithEmailAndPassword(auth, (await nameKey(id)) + MDOM, p); }
   },
   loadMember: async function(u){
     var s = await getDoc(doc(db, 'staff', u.uid));
@@ -4128,7 +4133,7 @@ window.FB = {
     return out;
   },
   addStaff: async function(name, pw, outlets, ownerUid, photo){
-    var key = await nameKey(name), s = sec();
+    var key = await nameKey(name, pw), s = sec();
     try {
       var cred = await createUserWithEmailAndPassword(s.auth, key + MDOM, pw);
       try {
