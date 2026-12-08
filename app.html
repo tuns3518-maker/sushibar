@@ -3241,6 +3241,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     });
     return el('div', {style:'display:flex;gap:10px;align-items:center;padding:6px 14px'}, el('label', {class:'n', 'for':'f-orddate', style:'font-weight:700', text:t('orddate')}), dIn);
   }
+  function vDelAct(v){ if (!v.confirmed || !v.confirmedAt || !(vstat(v).n > 0)) return ''; var d = new Date(v.confirmedAt); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
   function vOrd(v){ return v.od || isoAdd(v.date, 1) || v.date; }
   function vdate(iso){ var m = String(iso || '').match(/^(\d{4})-(\d\d)-(\d\d)$/); return m ? (m[3] + ' ' + MON[+m[2] - 1] + ' ' + m[1]) : String(iso || ''); }
   function vHasSup(v, k){
@@ -3423,7 +3424,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     kids.push(el('p', {class:'hint', style:'margin:0 0 2px', text:t('schorder') + ' ' + vdmy(vOrd(v)) + (v.day ? ' \u00B7 ' + v.day : '')}));
     kids.push(el('p', {class:'hint', style:'margin:0 0 2px;font-size:12px;' + ((v.confirmed && vstat(v).n > 0) ? 'color:var(--ok);font-weight:700' : ''), text:(v.confirmed && vstat(v).n > 0) ? t('vrecvd') : t('vnotyet')}));
     if (v.by) kids.push(el('p', {class:'hint', style:'margin:0 0 2px', text:v.by}));
-    if (v.sup){ var dl0 = vchDel(v.sup, vOrd(v)); if (dl0) kids.push(el('p', {class:'hint', style:'margin:0 0 8px', text:t('schdel') + ' ' + dl0})); }
+    if (v.sup){ var dl0 = vDelAct(v) || vchDel(v.sup, vOrd(v)); if (dl0) kids.push(el('p', {class:'hint', style:'margin:0 0 8px', text:t('schdel') + ' ' + dl0})); }
     var sum = el('p', {style:'font-weight:700;margin:4px 0 10px', text:''});
     function upd(){ var s = vstat(v); sum.textContent = itFmt(t('vsum'), s.n, s.total, ''); }
     upd(); kids.push(sum);
@@ -3432,7 +3433,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     }
     var inputs = {}, lastSup = null, box = null;
     rows.forEach(function(x){
-      if (x.s !== lastSup){ lastSup = x.s; if (x.s && !v.sup){ var dl1 = vchDel(x.s, vOrd(v)); kids.push(el('div', {class:'grp', text:x.s + (dl1 ? ' \u00B7 ' + t('schdel') + ' ' + dl1 : ''), style:'margin-top:8px'})); } box = el('div', {class:'sheet panel'}); kids.push(box); }
+      if (x.s !== lastSup){ lastSup = x.s; if (x.s && !v.sup){ var dl1 = vDelAct(v) || vchDel(x.s, vOrd(v)); kids.push(el('div', {class:'grp', text:x.s + (dl1 ? ' \u00B7 ' + t('schdel') + ' ' + dl1 : ''), style:'margin-top:8px'})); } box = el('div', {class:'sheet panel'}); kids.push(box); }
       if (!box){ box = el('div', {class:'sheet panel'}); kids.push(box); }
       if (editing){
         var ni = el('input', {class:'qty', type:'text', autocomplete:'off', style:'flex:1;min-width:110px;text-align:left'}), qi = el('input', {class:'qty', type:'text', autocomplete:'off', style:'width:84px;text-align:left'});
