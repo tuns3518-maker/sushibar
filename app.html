@@ -589,6 +589,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vnone:{en:'No vouchers yet. Tap Copy & Save on an order to save one.',my:'ဘောင်ချာ မရှိသေးပါ။ Order မှာ Copy & Save နှိပ်ရင် သိမ်းပါမယ်။'},
     vrefresh:{en:'Refresh',my:'ပြန်ယူ'},
     vsaved:{en:'Saved.',my:'သိမ်းပြီး။'},
+    st_pickout:{en:'Open an outlet first. Staff are added for the outlet you are in.',my:'Outlet အရင်ဝင်ပါ။ ဝင်ထားတဲ့ Outlet အတွက် Staff ထည့်ပါတယ်။'},
     vconfby:{en:'Confirmed by',my:'လက်ခံအတည်ပြုသူ'},
     profilerow:{en:'Profile',my:'Profile'},
     ph_add:{en:'Add photo',my:'ပုံထည့်မယ်'},
@@ -612,7 +613,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     st_needname:{en:'Type a name.',my:'အမည် ရိုက်ပါ။'},
     st_saved:{en:'Saved.',my:'သိမ်းပြီး။'},
     st_showpw:{en:'Show password',my:'Password ကြည့်မယ်'},
-    st_legacy:{en:'Staff sign in with name + password. The same name can be used with a different password.',my:'Staff က အမည် + password နဲ့ ဝင်ပါတယ်။ အမည်တူ password မတူရင် ရပါတယ်။'},
+    st_legacy:{en:'Staff sign in with name + password. The same name can be used with a different password.',my:'Staff က အမည် + password နဲ့ ဝင်ပါတယ်။ ဒီ Outlet အတွက်ပဲ ထည့်ပါတယ်။ တခြား Outlet ကိုလည်း ခွင့်ပြုချင်ရင် အဲဒီ Outlet ထဲဝင်ပြီး အမည်၊ password တူတူနဲ့ ထပ်ထည့်ပါ။'},
     valready:{en:'This order was just saved as a voucher.',my:'ဒီ order ကို ဘောင်ချာအဖြစ် ခုနကသိမ်းပြီးပါပြီ။'},
     vselect:{en:'Select',my:'ရွေးမယ်',ne:'छान्नुहोस्',zh:'选择'},
     vdelmany:{en:'Delete {0} voucher(s)? This cannot be undone.',my:'ဘောင်ချာ {0} ခု ဖျက်မလား။ ပြန်ယူလို့ မရပါ။',ne:'{0} भौचर मेट्ने? फिर्ता गर्न मिल्दैन।',zh:'删除 {0} 张凭证？无法撤销。'},
@@ -3611,7 +3612,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function staffMembersPanel(){
     var box = el('div', {class:'sheet panel', style:'padding:10px 14px'});
     stLoad();
+    var oid = CUR.name ? R.ids[CUR.name] : '';
     var msg = el('p', {class:'hint', text:ctx.stErr || ''});
+    if (!oid){ box.appendChild(el('p', {class:'hint', text:t('st_pickout')})); return box; }
+    box.appendChild(el('p', {class:'hint', style:'margin:0 0 8px;font-weight:700', text:CUR.name}));
     if (ctx.stEdit){
       var isNew = ctx.stEdit === 'new', cur = isNew ? null : (ctx.stList || []).filter(function(x){ return x.uid === ctx.stEdit; })[0];
       if (!isNew && !cur){ ctx.stEdit = null; }
@@ -3620,57 +3624,61 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         var pwI = el('input', {class:'qty', type:'text', autocomplete:'off', autocapitalize:'none', placeholder:isNew ? t('st_pw') : t('st_newpw'), style:'width:100%;text-align:left;margin:0 0 8px'});
         box.appendChild(nmI); box.appendChild(pwI);
         if (!isNew){
-          var spw = el('button', {type:'button', text:t('st_showpw'), onclick:function(){ FB.getMemberPw(cur.uid).then(function(p){ msg.textContent = t('pw') + ': ' + p; }, function(e){ msg.textContent = fbErr(e); }); }});
-          box.appendChild(el('div', {style:'margin:0 0 8px'}, spw));
+          box.appendChild(el('div', {style:'margin:0 0 8px'}, el('button', {type:'button', text:t('st_showpw'), onclick:function(){ FB.getMemberPw(cur.uid).then(function(p){ msg.textContent = t('pw') + ': ' + p; }, function(e){ msg.textContent = fbErr(e); }); }})));
         }
-        box.appendChild(el('p', {class:'hint', style:'margin:4px 0', text:t('st_outs')}));
-        var cbs = [];
-        R.outlets.forEach(function(o){
-          var id = R.ids[o], cb = el('input', {type:'checkbox', style:'width:22px;height:22px;margin:0 10px 0 0'}); cb.checked = cur ? (cur.outlets || []).indexOf(id) >= 0 : false; cbs.push([id, cb]);
-          box.appendChild(el('label', {style:'display:flex;align-items:center;padding:6px 0'}, cb, el('span', {text:o})));
-        });
         var go1 = function(){
-          var name = nmI.value.trim(), pw = pwI.value, outs = cbs.filter(function(c){ return c[1].checked; }).map(function(c){ return c[0]; });
+          var name = nmI.value.trim(), pw = pwI.value;
           if (!name){ msg.textContent = t('st_needname'); return; }
-          if (!outs.length){ msg.textContent = t('st_needout'); return; }
           if (isNew && pw.length < 6){ msg.textContent = t('e_short'); return; }
           if (pw && pw.length < 6){ msg.textContent = t('e_short'); return; }
           if (ctx.busy) return; ctx.busy = true; msg.textContent = t('loading');
           var done = function(){ ctx.busy = false; ctx.stEdit = null; ctx.stList = null; ctx.stErr = ''; render(); };
           var fail = function(e){ ctx.busy = false; msg.textContent = fbErr(e); };
-          if (isNew){ FB.addStaff(name, pw, outs, ctx.user.uid, '').then(done, fail); return; }
+          if (isNew){
+            FB.addStaff(name, pw, [oid], ctx.user.uid, '').then(done, function(e){
+              if (!(e && /email-already-in-use/.test(e.code || ''))){ fail(e); return; }
+              var same = (ctx.stList || []).filter(function(x){ return String(x.name).trim().toLowerCase() === name.toLowerCase(); });
+              Promise.all(same.map(function(x){ return FB.getMemberPw(x.uid).then(function(p){ return p === pw ? x : null; }, function(){ return null; }); })).then(function(r){
+                var hit = r.filter(Boolean)[0];
+                if (!hit){ fail(e); return; }
+                var outs = (hit.outlets || []).slice(); if (outs.indexOf(oid) < 0) outs.push(oid);
+                FB.setStaffOutlets(hit.uid, outs).then(done, fail);
+              });
+            });
+            return;
+          }
           if (pw || name.toLowerCase() !== String(cur.name).trim().toLowerCase()){
             (pw ? Promise.resolve(pw) : FB.getMemberPw(cur.uid)).then(function(p2){
-              return FB.addStaff(name, p2, outs, ctx.user.uid, cur.photo || '').then(function(){ return FB.removeStaff(cur.uid, cur.key); });
+              return FB.addStaff(name, p2, cur.outlets || [oid], ctx.user.uid, cur.photo || '').then(function(){ return FB.removeStaff(cur.uid, cur.key); });
             }).then(done, fail);
             return;
           }
-          FB.setStaffOutlets(cur.uid, outs).then(done, fail);
+          done();
         };
-        box.appendChild(el('div', {style:'display:flex;gap:8px;margin-top:6px'}, el('button', {type:'button', class:'primary', text:t('save'), onclick:go1}), el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.stEdit = null; render(); }})));
+        box.appendChild(el('div', {style:'display:flex;gap:8px;margin-top:6px;flex-wrap:wrap'}, el('button', {type:'button', class:'primary', text:t('save'), onclick:go1}), el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.stEdit = null; render(); }}),
+          isNew ? el('span', {style:'display:none'}) : el('button', {type:'button', text:t('st_remove'), onclick:function(){
+            if (!window.confirm(itFmt(t('st_rmq'), cur.name, '', ''))) return;
+            var outs = (cur.outlets || []).filter(function(i){ return i !== oid; });
+            (outs.length ? FB.setStaffOutlets(cur.uid, outs) : FB.removeStaff(cur.uid, cur.key)).then(function(){ ctx.stEdit = null; ctx.stList = null; render(); }, function(e){ msg.textContent = fbErr(e); });
+          }})));
         box.appendChild(msg);
         return box;
       }
     }
     box.appendChild(el('div', {style:'margin:0 0 8px'}, el('button', {type:'button', class:'primary', text:t('st_add'), onclick:function(){ ctx.stEdit = 'new'; render(); }})));
+    var mine = (ctx.stList || []).filter(function(x){ return (x.outlets || []).indexOf(oid) >= 0; });
     if (ctx.stLoading && !ctx.stList) box.appendChild(el('p', {class:'hint', text:t('loading')}));
-    else if (ctx.stList && !ctx.stList.length) box.appendChild(el('p', {class:'hint', text:t('st_none')}));
-    (ctx.stList || []).forEach(function(x){
-      var onames = (x.outlets || []).map(function(id){ var f = ''; R.outlets.forEach(function(o){ if (R.ids[o] === id) f = o; }); return f; }).filter(Boolean).join(', ');
+    else if (ctx.stList && !mine.length) box.appendChild(el('p', {class:'hint', text:t('st_none')}));
+    mine.forEach(function(x){
       box.appendChild(el('div', {style:'display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)'},
-        avatar(x.photo, 48, x.name),
-        el('div', {style:'flex:1;min-width:0'}, el('b', {style:'display:block;word-break:break-word', text:x.name}), el('span', {class:'hint', style:'display:block;margin:2px 0 0;font-size:12px', text:onames})),
-        el('button', {type:'button', text:t('st_edit'), onclick:function(){ ctx.stEdit = x.uid; render(); }}),
-        el('button', {type:'button', text:t('st_remove'), onclick:function(){
-          if (!window.confirm(itFmt(t('st_rmq'), x.name, '', ''))) return;
-          FB.removeStaff(x.uid, x.key).then(function(){ ctx.stList = null; render(); }, function(e){ ctx.stErr = fbErr(e); render(); });
-        }})));
+        avatar(x.photo, 44, x.name),
+        el('b', {style:'flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px', text:x.name}),
+        el('button', {type:'button', style:'flex:none;white-space:nowrap', text:t('st_edit'), onclick:function(){ ctx.stEdit = x.uid; render(); }})));
     });
     box.appendChild(msg);
     box.appendChild(el('p', {class:'hint', style:'font-size:11px', text:t('st_legacy')}));
     return box;
   }
-
   function dispName(){ return String(ctx.member && ctx.myName ? ctx.myName : (ctx.userName || '')); }
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
