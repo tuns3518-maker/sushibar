@@ -454,7 +454,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     outid:{en:'Outlet ID',my:'ဆိုင် ID'}, pw:{en:'Password',my:'စကားဝှက်'}, email:{en:'Email',my:'အီးမေးလ်'},
     login:{en:'Log in',my:'ဝင်ရန်'}, signup:{en:'Create leader account',my:'ခေါင်းဆောင်အကောင့်ဖွင့်ရန်'},
     forgot:{en:'Forgot password',my:'စကားဝှက်မေ့နေလား'}, signout:{en:'Sign out',my:'ထွက်ရန်'},
-    stafftip:{en:'Staff: enter the Outlet ID and password your leader gave you.',my:'ဝန်ထမ်း - ခေါင်းဆောင်ပေးထားတဲ့ ဆိုင် ID နဲ့ စကားဝှက်ကို ထည့်ပါ။'},
+    stafftip:{en:'Staff: enter your name and the password your leader gave you.',my:'ဝန်ထမ်း - ခေါင်းဆောင်ပေးထားတဲ့ သင့်အမည်နဲ့ စကားဝှက်ကို ထည့်ပါ။'},
     leadertip:{en:'Leaders: sign in with your email. First time? Tap Create leader account.',my:'ခေါင်းဆောင် - အီးမေးလ်နဲ့ ဝင်ပါ။ ပထမဆုံးဆိုရင် အကောင့်ဖွင့်ရန် နှိပ်ပါ။'},
     e_bad:{en:'Wrong ID/email or password.',my:'ID/အီးမေးလ် သို့မဟုတ် စကားဝှက် မှားနေပါတယ်။'},
     e_short:{en:'Password must be at least 6 characters.',my:'စကားဝှက်က အနည်းဆုံး ၆ လုံး ရှိရမယ်။'},
@@ -466,7 +466,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     forgothint:{en:'Forgot your password? Type your email above, then tap “Forgot password”. We will email you a link to set a new one (check Spam too).',my:'စကားဝှက်မေ့နေလား။ အပေါ်မှာ Email ကိုရိုက်ပြီး “Forgot password” ကိုနှိပ်ပါ။ စကားဝှက်အသစ်ပေးဖို့ link ကို Email နဲ့ ပို့ပေးပါမယ် (Spam ထဲလည်း ကြည့်ပါ)။'},
     resetsent:{en:'Password reset email sent.',my:'စကားဝှက်ပြန်ထားရန် အီးမေးလ် ပို့ပြီးပါပြီ။'},
     nooutlets:{en:'You have no outlets yet. Add your first one below. It starts with example content you can edit.',my:'ဆိုင်မရှိသေးပါ။ အောက်မှာ ပထမဆုံးဆိုင်ကို ထည့်ပါ။ နမူနာအကြောင်းအရာနဲ့ စပါမယ်၊ ပြင်လို့ရပါတယ်။'},
-    newid:{en:'Outlet ID for staff (e.g. png1)',my:'ဝန်ထမ်းဝင်ရန် ဆိုင် ID (ဥပမာ png1)'},
+    newid:{en:'Outlet ID (e.g. png1)',my:'ဆိုင် ID (ဥပမာ png1)'},
     newpw:{en:'Staff password (min 6)',my:'ဝန်ထမ်း စကားဝှက် (အနည်းဆုံး ၆)'},
     staffacc:{en:'Staff login',my:'ဝန်ထမ်း ဝင်ရန်'},
     showpw:{en:'Show password',my:'စကားဝှက်ပြရန်'},
@@ -2069,7 +2069,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     box.appendChild(el('p', {class:'hint', text: ctx.authMode === 'staff' ? t('stafftip') : t('leadertip')}));
     var idInp = el('input', {class:'qty', type: ctx.authMode === 'staff' ? 'text' : 'email', autocomplete: ctx.authMode === 'staff' ? 'username' : 'email', id:'au-id', autocapitalize:'none', autocorrect:'off', spellcheck:'false', style:'width:100%;text-align:left'});
     var pwInp = el('input', {class:'qty', type:'password', autocomplete:'current-password', id:'au-pw', style:'width:100%;text-align:left'});
-    box.appendChild(el('label', {class:'frow multi', 'for':'au-id'}, el('span', {class:'n', style:'font-size:12px;color:var(--muted)', text: ctx.authMode === 'staff' ? t('outid') : t('email')}), el('span', {class:'f'}, idInp)));
+    box.appendChild(el('label', {class:'frow multi', 'for':'au-id'}, el('span', {class:'n', style:'font-size:12px;color:var(--muted)', text: ctx.authMode === 'staff' ? t('name') : t('email')}), el('span', {class:'f'}, idInp)));
     box.appendChild(el('label', {class:'frow multi', 'for':'au-pw'}, el('span', {class:'n', style:'font-size:12px;color:var(--muted)', text:t('pw')}), el('span', {class:'f'}, pwInp)));
     var msg = el('p', {class:'hint', id:'au-msg', text:ctx.authMsg});
     function run(kind){
@@ -3009,7 +3009,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       b.style.background = 'hsl(' + hue + ' 75% 50% / .16)'; b.style.borderColor = 'hsl(' + hue + ' 70% 45% / .6)'; b.style.color = 'var(--ink)';
     });
   }
-  (function(){ var _rc = app.replaceChildren.bind(app); app.replaceChildren = function(w){ try { colorize(w); } catch(e){} _rc(w); }; })();
+  (function(){ var _rc = app.replaceChildren.bind(app); app.replaceChildren = function(w){ try { colorize(w); } catch(e){} _rc(w); try { cornerSync(); } catch(e){} }; })();
 
   /* ---------- vouchers ---------- */
   function sha256(ascii){
@@ -3680,6 +3680,25 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     return box;
   }
   function dispName(){ return String(ctx.member && ctx.myName ? ctx.myName : (ctx.userName || '')); }
+
+  function cornerSync(){
+    var old = document.getElementById('pcorner');
+    if (!ctx.ready || !ctx.user){ if (old) old.parentNode.removeChild(old); return; }
+    var nm = ctx.staff ? (ctx.myName || R.outlets[0] || '') : (ctx.user.email || '');
+    var b = old || document.createElement('button');
+    b.id = 'pcorner'; b.type = 'button'; b.setAttribute('aria-label', t('profilerow'));
+    b.style.cssText = 'position:fixed;top:8px;right:10px;z-index:900;width:40px;height:40px;border-radius:50%;padding:0;overflow:hidden;border:2px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25)';
+    b.textContent = '';
+    if (ctx.myPhoto){ var im = document.createElement('img'); im.src = ctx.myPhoto; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; b.appendChild(im); }
+    else b.textContent = String(nm).trim().charAt(0).toUpperCase() || '?';
+    b.onclick = function(){
+      ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].forEach(function(f){ ctx[f] = false; });
+      ctx.showSettings = true; ctx.showProfile = true;
+      try { history.pushState({sf:1}, ''); } catch(e){}
+      render();
+    };
+    if (!old) document.body.appendChild(b);
+  }
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
     if (key === 'settings'){ ctx.showSettings = true; render(); try { window.scrollTo(0, 0); } catch(e){} return; }
@@ -4055,7 +4074,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       if (!ctx.stale){ ctx.ready = false; render(); }
       (mem ? FB.loadMember(u).then(function(m){ ctx.myName = m ? m.name : ''; ctx.myPhoto = m ? m.photo : ''; return m ? m.list : []; }) : FB.loadOutlets(u, staff)).then(function(list){
         if (staff && !mem){ ctx.stale = false; FB.signOut(); ctx.authMsg = t('e_bad'); return; }
-        ctx.member = mem; if (mem) ctx.userName = ctx.myName || ctx.userName; if (!staff){ ctx.myName = ''; FB.getMyPhoto(u.uid).then(function(ph){ ctx.myPhoto = ph; }); }
+        ctx.member = mem; if (mem) ctx.userName = ctx.myName || ctx.userName; if (!staff){ ctx.myName = ''; ctx.myPhoto = ''; FB.getMyPhoto(u.uid).then(function(ph){ ctx.myPhoto = ph; cornerSync(); }); }
         if (staff && !list.length){ ctx.stale = false; FB.signOut(); ctx.authMsg = t('e_bad'); return; }
         R.tx = {}; R.bg = '';
         applyOutlets(list);
