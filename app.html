@@ -1551,7 +1551,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function headRows(box, withName, onChange){
     if (withName){
       var nIn = el('input', {class:'qty', type:'text', autocomplete:'off', id:'f-name', style:'width:190px;text-align:left'});
-      nIn.value = ctx.userName; if (ctx.member){ nIn.readOnly = true; nIn.value = ctx.myName || ctx.userName; }
+      nIn.value = ctx.userName; if (ctx.myName){ nIn.readOnly = true; nIn.value = ctx.myName; }
       nIn.addEventListener('input', function(){
         ctx.userName = nIn.value.trim();
         try { localStorage.setItem('pngName', ctx.userName); } catch(e){}
@@ -3586,9 +3586,18 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function profilePanel(){
     var box = el('div', {class:'sheet panel', style:'padding:12px 14px'});
     var legacy = ctx.staff && !ctx.member;
-    var nm = ctx.staff ? (ctx.myName || R.outlets[0] || '') : (ctx.user.email || '');
+    var nm = ctx.staff ? (ctx.myName || R.outlets[0] || '') : (ctx.myName || ctx.user.email || '');
     box.appendChild(el('div', {style:'display:flex;align-items:center;gap:14px'}, avatar(ctx.myPhoto, 96, nm), el('div', {style:'min-width:0'}, el('b', {style:'display:block;font-size:18px;word-break:break-word', text:nm}))));
     if (legacy){ box.appendChild(el('p', {class:'hint', text:t('ph_legacy')})); return box; }
+    if (!ctx.staff){
+      var lnI = el('input', {class:'qty', type:'text', autocomplete:'off', placeholder:t('name'), style:'width:100%;text-align:left;margin:10px 0 6px'}); lnI.value = ctx.myName || '';
+      var lnM = el('p', {class:'hint', style:'margin:0 0 6px', text:''});
+      box.appendChild(lnI);
+      box.appendChild(el('div', {style:'display:flex;gap:8px;align-items:center;margin:0 0 8px'}, el('button', {type:'button', text:t('save'), onclick:function(){
+        var v2 = lnI.value.trim();
+        FB.setMyName(ctx.user.uid, v2).then(function(){ ctx.myName = v2; ctx.userName = v2 || ctx.userName; try { if (v2) localStorage.setItem('pngName', v2); } catch(e){} lnM.textContent = t('st_saved'); render(); }, function(){ lnM.textContent = t('ph_fail'); });
+      }}), lnM));
+    }
     box.appendChild(el('p', {class:'hint', text: ctx.myPhoto ? t('ph_tap') : t('ph_none')}));
     var msg = el('p', {class:'hint', text:''});
     var fi = el('input', {type:'file', accept:'image/*', style:'display:none'});
@@ -3679,18 +3688,25 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     box.appendChild(el('p', {class:'hint', style:'font-size:11px', text:t('st_legacy')}));
     return box;
   }
-  function dispName(){ return String(ctx.member && ctx.myName ? ctx.myName : (ctx.userName || '')); }
+  function dispName(){ return String(ctx.myName ? ctx.myName : (ctx.userName || '')); }
 
   function cornerSync(){
     var old = document.getElementById('pcorner');
-    if (!ctx.ready || !ctx.user){ if (old) old.parentNode.removeChild(old); return; }
-    var nm = ctx.staff ? (ctx.myName || R.outlets[0] || '') : (ctx.user.email || '');
+    var r0 = route(), home = !ctx.showSettings && ['', 'outlets', 'ordering'].indexOf(r0.sec) >= 0;
+    if (!ctx.ready || !ctx.user || !home){ if (old) old.parentNode.removeChild(old); return; }
+    var nm = ctx.staff ? (ctx.myName || R.outlets[0] || '') : (ctx.myName || ctx.user.email || '');
     var b = old || document.createElement('button');
     b.id = 'pcorner'; b.type = 'button'; b.setAttribute('aria-label', t('profilerow'));
-    b.style.cssText = 'position:fixed;top:8px;right:10px;z-index:900;width:40px;height:40px;border-radius:50%;padding:0;overflow:hidden;border:2px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25)';
+    b.style.cssText = 'position:fixed;top:44px;right:8px;z-index:900;width:76px;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text)';
     b.textContent = '';
-    if (ctx.myPhoto){ var im = document.createElement('img'); im.src = ctx.myPhoto; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; b.appendChild(im); }
-    else b.textContent = String(nm).trim().charAt(0).toUpperCase() || '?';
+    var c = document.createElement('span');
+    c.style.cssText = 'width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25)';
+    if (ctx.myPhoto){ var im = document.createElement('img'); im.src = ctx.myPhoto; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; c.appendChild(im); }
+    else c.textContent = String(nm).trim().charAt(0).toUpperCase() || '?';
+    var l = document.createElement('span');
+    l.textContent = String(nm).split('@')[0];
+    l.style.cssText = 'max-width:76px;font-size:11px;font-weight:600;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    b.appendChild(c); b.appendChild(l);
     b.onclick = function(){
       ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].forEach(function(f){ ctx[f] = false; });
       ctx.showSettings = true; ctx.showProfile = true;
@@ -3698,6 +3714,28 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       render();
     };
     if (!old) document.body.appendChild(b);
+  }
+
+  function profileHead(){
+    var legacy = ctx.staff && !ctx.member;
+    var nm = ctx.staff ? (ctx.myName || R.outlets[0] || '') : (ctx.myName || ctx.user.email || '');
+    var box = el('div', {style:'display:flex;flex-direction:column;align-items:center;margin:6px 0 14px;text-align:center'});
+    var holder = el('div', {style:'position:relative;width:120px;height:120px'});
+    holder.appendChild(avatar(ctx.myPhoto, 120, nm));
+    if (!legacy){
+      var fi = el('input', {type:'file', accept:'image/*', style:'display:none'});
+      fi.addEventListener('change', function(){
+        var f = fi.files && fi.files[0]; if (!f) return;
+        photoShrink(f, function(d){ if (!d) return; FB.setMyPhoto(ctx.user.uid, d, !!ctx.member).then(function(){ ctx.myPhoto = d; render(); }); });
+      });
+      var cam = el('button', {type:'button', 'aria-label':t('ph_change'), style:'position:absolute;right:-6px;bottom:0;width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--surface);color:var(--text)', onclick:function(){ fi.click(); }});
+      cam.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+      holder.appendChild(cam); holder.appendChild(fi);
+    }
+    box.appendChild(holder);
+    box.appendChild(el('b', {style:'display:block;margin-top:10px;font-size:20px;word-break:break-word', text:nm.split('@')[0] === nm ? nm : nm.split('@')[0]}));
+    if (!ctx.staff && ctx.user.email) box.appendChild(el('span', {class:'hint', style:'display:block;margin:2px 0 0', text:ctx.user.email}));
+    return box;
   }
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
@@ -3740,6 +3778,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function settingsPage(kids){
     kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }}))));
     kids.push(el('h1', {text:t('settings')}));
+    if (!['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].filter(function(f){ return ctx[f]; }).length) kids.push(profileHead());
     if (ctx.isOwner && !ctx.staff && !['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].filter(function(f){ return ctx[f]; }).length) kids.push(howBox('settings'));
     var openFlag = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].filter(function(f){ return ctx[f]; })[0] || '';
     function flagRow(icon, label, flag, panelFn){
@@ -4074,7 +4113,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       if (!ctx.stale){ ctx.ready = false; render(); }
       (mem ? FB.loadMember(u).then(function(m){ ctx.myName = m ? m.name : ''; ctx.myPhoto = m ? m.photo : ''; return m ? m.list : []; }) : FB.loadOutlets(u, staff)).then(function(list){
         if (staff && !mem){ ctx.stale = false; FB.signOut(); ctx.authMsg = t('e_bad'); return; }
-        ctx.member = mem; if (mem) ctx.userName = ctx.myName || ctx.userName; if (!staff){ ctx.myName = ''; ctx.myPhoto = ''; FB.getMyPhoto(u.uid).then(function(ph){ ctx.myPhoto = ph; cornerSync(); }); }
+        ctx.member = mem; if (mem) ctx.userName = ctx.myName || ctx.userName; if (!staff){ ctx.myName = ''; ctx.myPhoto = ''; FB.getMyPhoto(u.uid).then(function(ph){ ctx.myPhoto = ph; cornerSync(); }); FB.getMyName(u.uid).then(function(nm){ if (nm){ ctx.myName = nm; ctx.userName = nm; render(); } }); }
         if (staff && !list.length){ ctx.stale = false; FB.signOut(); ctx.authMsg = t('e_bad'); return; }
         R.tx = {}; R.bg = '';
         applyOutlets(list);
@@ -4148,6 +4187,8 @@ window.FB = {
     }
     return {name:d.name, photo:d.photo || '', list:list};
   },
+  getMyName: async function(uid){ try { var s = await getDoc(doc(db, 'users', uid)); return s.exists() ? (s.data().name || '') : ''; } catch (e) { return ''; } },
+  setMyName: function(uid, nm){ return setDoc(doc(db, 'users', uid), {name:nm}, {merge:true}); },
   getMyPhoto: async function(uid){ try { var s = await getDoc(doc(db, 'users', uid)); return s.exists() ? (s.data().photo || '') : ''; } catch (e) { return ''; } },
   setMyPhoto: function(uid, photo, member){
     if (member) return updateDoc(doc(db, 'staff', uid), {photo:photo});
