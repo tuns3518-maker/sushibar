@@ -3043,7 +3043,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     var sup = '', items = [];
     String(text).split('\n').forEach(function(line){
       var m = line.match(ITEM_RE);
-      if (m){ var q = m[4].trim(); if (q && !(parseFloat(String(q).replace(',', '.')) === 0)) items.push({sup:sup, name:m[2].trim(), qty:q}); return; }
+      if (m){ var q = m[4].trim(), zero = !q || parseFloat(String(q).replace(',', '.')) === 0; items.push({sup:sup, name:m[2].trim(), qty:q || '0', zero:zero}); return; }
       var h = line.trim() ? headerOf(line) : ''; if (h) sup = supNameOf(h);
     });
     return items;
@@ -3052,7 +3052,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function vchGroups(text){
     var items = vchParse(text), groups = [], gi = {};
     items.forEach(function(it){ var k = supKey(it.sup); if (gi[k] == null){ gi[k] = groups.length; groups.push({sup:it.sup, items:[]}); } groups[gi[k]].items.push(it); });
-    return groups;
+    return groups.filter(function(g){ return g.items.some(function(it){ return !it.zero; }); });
   }
   function vchSaveGroups(p){
     var id = R.ids[p.o], groups = vchGroups(p.text), now = Date.now();
@@ -3306,7 +3306,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       ctx.vLoading = false; ctx.vFor = id; ctx.vList = []; ctx.vErr = (e && e.code === 'permission-denied') ? t('vrules') : t('vfail'); render();
     });
   }
-  function vrows(v){ return Object.keys(v.items || {}).map(function(k){ var x = v.items[k]; x._k = k; return x; }).filter(function(x){ return !(parseFloat(String(x.q).replace(',', '.')) === 0); }).sort(function(a, b){ return (a.i || 0) - (b.i || 0); }); }
+  function vrows(v){ return Object.keys(v.items || {}).map(function(k){ var x = v.items[k]; x._k = k; return x; }).sort(function(a, b){ return (a.i || 0) - (b.i || 0); }); }
   function vstat(v){ var r = vrows(v), n = r.filter(function(x){ return x.ok; }).length; return {n:n, total:r.length}; }
   function vchGatePanel(v){
     var pw = el('input', {class:'qty', type:'password', autocomplete:'off', placeholder:t('vpwenter'), style:'width:100%;text-align:left'});
