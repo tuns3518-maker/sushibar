@@ -3691,8 +3691,13 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function dispName(){ return String(ctx.myName ? ctx.myName : (ctx.userName || '')); }
 
   function cornerSync(){
+    Array.prototype.forEach.call(document.querySelectorAll('.crumbs a'), function(a){
+      if (a.getAttribute('data-ar')) return;
+      a.setAttribute('aria-label', a.textContent.replace(/^\u2190\s*/, '')); a.setAttribute('data-ar', '1'); a.textContent = '\u2190';
+      a.style.cssText += ';font-size:30px;line-height:1;padding:4px 18px 4px 0;text-decoration:none;display:inline-block';
+    });
     var old = document.getElementById('pcorner');
-    var r0 = route(), home = !ctx.showSettings && ['', 'outlets', 'ordering'].indexOf(r0.sec) >= 0;
+    var r0 = route(), home = !ctx.showSettings && ['', 'outlets', 'ordering', 'outletinfo', 'vouchers', 'itemlist', 'checking'].indexOf(r0.sec) >= 0;
     if (!ctx.ready || !ctx.user || !home){ if (old) old.parentNode.removeChild(old); return; }
     var nm = ctx.staff ? (ctx.myName || R.outlets[0] || '') : (ctx.myName || ctx.user.email || '');
     var b = old || document.createElement('button');
