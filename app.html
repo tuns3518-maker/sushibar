@@ -2070,6 +2070,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     CUR.name = null; ctx.hash = ''; try { location.hash = ''; } catch(e){}
     R.outlets = []; R.data = {}; R.ids = {}; R.tx = {}; R.bg = '';
     try { localStorage.removeItem('pngCache'); } catch(e){}
+    try { if (window.FB && FB.dropVoucherCache) FB.dropVoucherCache(); } catch(e){}
     var p = window.FB ? FB.signOut() : Promise.resolve();
     p.then(function(){ ctx.user = null; ctx.isOwner = false; ctx.plat = false; ctx.staff = false; ctx.editing = false; ctx.status = ''; ctx.showSettings = ctx.showAdd = ctx.showStaff = ctx.showPw = ctx.showLang = ctx.showMB = false; render(); }, function(){});
   }
@@ -3309,7 +3310,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (!id || !window.FB || ctx.vLoading) return;
     if (ctx.vFor === id && ctx.vList) return;
     ctx.vLoading = true;
-    FB.listVouchers(id).then(function(list){
+    var frc = !!ctx.vForce; ctx.vForce = false;
+    FB.syncVouchers(id, frc).then(function(list){
       var cut = Date.now() - VCH_KEEP, keep = [];
       list.forEach(function(v){ if ((v.created || 0) < cut){ FB.deleteVoucher(id, v.id).catch(function(){}); } else keep.push(v); });
       keep.sort(function(a, b){ return (b.created || 0) - (a.created || 0); });
@@ -3408,7 +3410,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vchLoad();
     if (r.sec === 'vouchers'){
       kids.push(el('h2', {text:t('vouchers')}));
-      kids.push(el('div', {style:'margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vList = null; render(); }}), vdaySel()));
+      kids.push(el('div', {style:'margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vForce = true; ctx.vList = null; render(); }}), vdaySel()));
       if (ctx.vSel) kids.push(vselBar());
       if (!ctx.vList){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
       if (ctx.vErr) kids.push(el('p', {class:'hint', style:'color:var(--bad)', text:ctx.vErr}));
@@ -4387,9 +4389,31 @@ window.FB = {
     q.forEach(function(s){ var d = s.data(); d.id = s.id; out.push(d); });
     return out;
   },
-  saveVoucher: function(id, vid, o){ return setDoc(doc(db, 'outlets', id, 'vouchers', vid), clean(o)); },
-  updateVoucher: function(id, vid, f){ return updateDoc(doc(db, 'outlets', id, 'vouchers', vid), f); },
-  deleteVoucher: function(id, vid){ return deleteDoc(doc(db, 'outlets', id, 'vouchers', vid)); },
+  syncVouchers: async function(id, force){
+    var key = 'pngVc2_' + id, c = null, now = Date.now();
+    try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (x) {}
+    var col = collection(db, 'outlets', id, 'vouchers'), list;
+    if (!c || force || !c.full || now - c.full > 6 * 3600000 || !c.sync){
+      var all = await getDocs(col); list = {};
+      all.forEach(function(s){ var d = s.data(); d.id = s.id; list[s.id] = d; });
+      c = {full:now, sync:now, list:list};
+    } else {
+      var inc = await getDocs(query(col, where('upd', '>', c.sync - 600000)));
+      inc.forEach(function(s){ var d = s.data(); d.id = s.id; c.list[s.id] = d; });
+      c.sync = now;
+    }
+    try { localStorage.setItem(key, JSON.stringify(c)); } catch (x) {}
+    window.__vcache = window.__vcache || {}; window.__vcache[id] = c;
+    return Object.keys(c.list).map(function(k){ return c.list[k]; });
+  },
+  dropVoucherCache: function(){ try { for (var i = localStorage.length - 1; i >= 0; i--){ var k = localStorage.key(i); if (k && k.indexOf('pngVc2_') === 0) localStorage.removeItem(k); } } catch (x) {} window.__vcache = {}; },
+  saveVoucher: function(id, vid, o){ return setDoc(doc(db, 'outlets', id, 'vouchers', vid), clean(Object.assign({}, o, {upd:Date.now()}))); },
+  updateVoucher: function(id, vid, f){ return updateDoc(doc(db, 'outlets', id, 'vouchers', vid), Object.assign({}, f, {upd:Date.now()})); },
+  deleteVoucher: function(id, vid){
+    return deleteDoc(doc(db, 'outlets', id, 'vouchers', vid)).then(function(){
+      try { var key = 'pngVc2_' + id, c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && c.list){ delete c.list[vid]; localStorage.setItem(key, JSON.stringify(c)); } } catch (x) {}
+    });
+  },
   deleteOutlet: async function(id){
     var old = ''; try { old = await FB.getStaffPw(id); } catch (e) {}
     if (old){
