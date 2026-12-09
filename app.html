@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel=preconnect href=https://www.gstatic.com crossorigin><link rel=modulepreload href=https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js crossorigin><link rel=modulepreload href=https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js crossorigin><link rel=modulepreload href=https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js crossorigin></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel=manifest href=manifest.json><meta name=theme-color content=#111827><link rel=preconnect href=https://www.gstatic.com crossorigin><link rel=modulepreload href=https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js crossorigin><link rel=modulepreload href=https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js crossorigin><link rel=modulepreload href=https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js crossorigin></head><body>
 <title>Workplace Order System</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+Myanmar:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap">
@@ -589,6 +589,16 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vnone:{en:'No vouchers yet. Tap Copy & Save on an order to save one.',my:'ဘောင်ချာ မရှိသေးပါ။ Order မှာ Copy & Save နှိပ်ရင် သိမ်းပါမယ်။'},
     vrefresh:{en:'Refresh',my:'ပြန်ယူ'},
     vsaved:{en:'Saved.',my:'သိမ်းပြီး။'},
+    privacyrow:{en:'Privacy policy',my:'ကိုယ်ရေးအချက်အလက် မူဝါဒ'},
+    delacct:{en:'Delete my account',my:'ကျွန်ုပ်အကောင့်ကို ဖျက်မယ်'},
+    delwarn:{en:'This permanently deletes your leader account, all your outlets, all vouchers and all staff accounts. It cannot be undone. Use Backup first if you want a copy.',my:'ခေါင်းဆောင်အကောင့်၊ Outlet အားလုံး၊ ဘောင်ချာအားလုံးနဲ့ Staff အကောင့်အားလုံးကို အပြီးအပိုင် ဖျက်ပါမယ်။ ပြန်မရနိုင်ပါ။ မိတ္တူလိုရင် Backup အရင်လုပ်ပါ။'},
+    delpw:{en:'Type your password to confirm',my:'အတည်ပြုဖို့ စကားဝှက် ရိုက်ပါ'},
+    delbtn:{en:'Delete everything',my:'အားလုံး ဖျက်မယ်'},
+    delq:{en:'Delete the account and ALL data now?',my:'အကောင့်နဲ့ data အားလုံးကို အခု ဖျက်မလား။'},
+    verok:{en:'Your email is verified.',my:'သင့် Email အတည်ပြုပြီးပါပြီ။'},
+    vernot:{en:'Your email is not verified yet. Check your inbox (and Spam).',my:'သင့် Email ကို အတည်မပြုရသေးပါ။ Inbox (နဲ့ Spam) ကို ကြည့်ပါ။'},
+    verresend:{en:'Send verification email again',my:'အတည်ပြုစာ ပြန်ပို့မယ်'},
+    versent:{en:'Verification email sent.',my:'အတည်ပြုစာ ပို့ပြီးပါပြီ။'},
     vaddit:{en:'+ Add item',my:'+ Item ထပ်ထည့်မယ်'},
     st_pickout:{en:'Open an outlet first. Staff are added for the outlet you are in.',my:'Outlet အရင်ဝင်ပါ။ ဝင်ထားတဲ့ Outlet အတွက် Staff ထည့်ပါတယ်။'},
     vconfby:{en:'Confirmed by',my:'လက်ခံအတည်ပြုသူ'},
@@ -2271,6 +2281,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     ord:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
     chk:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l3 3 5-6"/>',
     profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+    trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+    doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
     chart:'<path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/>',
     vch:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
     set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
@@ -3639,6 +3651,11 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       }}), lnM));
     }
     box.appendChild(el('p', {class:'hint', text: ctx.myPhoto ? t('ph_tap') : t('ph_none')}));
+    if (!ctx.staff && FB.verifyState){
+      var vm = el('p', {class:'hint', style:'margin:4px 0', text:''}), vb = el('button', {type:'button', text:t('verresend'), style:'display:none', onclick:function(){ FB.resendVerify().then(function(){ vm.textContent = t('versent'); }, function(e){ vm.textContent = fbErr(e); }); }});
+      FB.verifyState().then(function(ok){ vm.textContent = ok ? t('verok') : t('vernot'); if (!ok) vb.style.display = ''; });
+      box.appendChild(vm); box.appendChild(vb);
+    }
     var msg = el('p', {class:'hint', text:''});
     var fi = el('input', {type:'file', accept:'image/*', style:'display:none'});
     function saveP(v){
@@ -3753,7 +3770,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     l.style.cssText = 'max-width:140px;font-size:13px;font-weight:600;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right';
     b.appendChild(c); b.appendChild(l);
     b.onclick = function(){
-      ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].forEach(function(f){ ctx[f] = false; });
+      ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].forEach(function(f){ ctx[f] = false; });
       ctx.showSettings = true; ctx.showProfile = true;
       try { history.pushState({sf:1}, ''); } catch(e){}
       render();
@@ -3780,6 +3797,23 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     box.appendChild(holder);
     box.appendChild(el('b', {style:'display:block;margin-top:10px;font-size:20px;word-break:break-word', text:nm.split('@')[0] === nm ? nm : nm.split('@')[0]}));
     if (!ctx.staff && ctx.user.email) box.appendChild(el('span', {class:'hint', style:'display:block;margin:2px 0 0', text:ctx.user.email}));
+    return box;
+  }
+
+  function delAcctPanel(){
+    var box = el('div', {class:'sheet panel', style:'padding:12px 14px'});
+    box.appendChild(el('p', {style:'margin:0 0 10px;color:var(--danger,#e03131)', text:t('delwarn')}));
+    var pw = el('input', {class:'qty', type:'password', autocomplete:'current-password', placeholder:t('delpw'), style:'width:100%;text-align:left;margin:0 0 8px'});
+    var msg = el('p', {class:'hint', text:''});
+    box.appendChild(pw);
+    box.appendChild(el('button', {type:'button', class:'danger', text:t('delbtn'), onclick:function(){
+      if (!pw.value){ msg.textContent = t('delpw'); return; }
+      if (!window.confirm(t('delq'))) return;
+      if (ctx.busy) return; ctx.busy = true; msg.textContent = t('loading');
+      var ids = R.outlets.map(function(o){ return R.ids[o]; }).filter(Boolean);
+      FB.deleteAccount(pw.value, ids).then(function(){ ctx.busy = false; doSignOut(); }, function(e){ ctx.busy = false; msg.textContent = fbErr(e); });
+    }}));
+    box.appendChild(msg);
     return box;
   }
   function tabGo(key){
@@ -3821,11 +3855,11 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     return el('button', {type:'button', class:'srow' + (danger ? ' danger' : ''), onclick:onclick}, ic, el('span', {class:'slabel', text:label}));
   }
   function settingsPage(kids){
-    kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }}))));
+    kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }}))));
     kids.push(el('h1', {text:t('settings')}));
-    if (!['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].filter(function(f){ return ctx[f]; }).length) kids.push(profileHead());
-    if (ctx.isOwner && !ctx.staff && !['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].filter(function(f){ return ctx[f]; }).length) kids.push(howBox('settings'));
-    var openFlag = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].filter(function(f){ return ctx[f]; })[0] || '';
+    if (!['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; }).length) kids.push(profileHead());
+    if (ctx.isOwner && !ctx.staff && !['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; }).length) kids.push(howBox('settings'));
+    var openFlag = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; })[0] || '';
     function flagRow(icon, label, flag, panelFn){
       if (openFlag && openFlag !== flag) return;
       kids.push(srow(icon, label, function(){ ctx[flag] = !ctx[flag]; if (ctx[flag]){ try { history.pushState({sf:1}, ''); } catch(e){} } render(); }));
@@ -3875,6 +3909,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       kids.push(srow('ul', t('restore'), doRestore));
     }
     flagRow('help', t('helpq'), 'showHelp', helpPanel);
+    if (!openFlag) kids.push(srow('doc', t('privacyrow'), function(){ window.open('privacy.html', '_blank'); }));
+    if (!ctx.staff) flagRow('trash', t('delacct'), 'showDel', delAcctPanel);
     if (!openFlag) kids.push(srow('out', t('signout'), function(){ doSignOut(); }, true));
   }
   function outletPage(kids){
@@ -3933,7 +3969,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (solo() && !CUR.name && R.outlets.length) setOutlet(R.outlets[0]);
     if (CUR.name && R.outlets.indexOf(CUR.name) < 0) setOutlet(null);
     if (ctx.isOwner && !R.outlets.length && !ctx.autoSet){ ctx.autoSet = true; ctx.showAdd = true; }
-    if (ctx.showSettings){ applyBg(false); settingsPage(kids); wrap.replaceChildren.apply(wrap, kids); if (!['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile'].some(function(f){ return ctx[f]; })) wrap.appendChild(bnav('settings')); app.replaceChildren(wrap); return; }
+    if (ctx.showSettings){ applyBg(false); settingsPage(kids); wrap.replaceChildren.apply(wrap, kids); if (!['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].some(function(f){ return ctx[f]; })) wrap.appendChild(bnav('settings')); app.replaceChildren(wrap); return; }
     if (!CUR.name && r.sec === 'labels') { /* labels allowed without outlet */ }
     else if (!CUR.name) { r = {sec:'', key:''}; }
     applyBg(!sectionNamesHome(r));
@@ -4125,7 +4161,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (CUR.inst && hh.length > 1 && hh !== '#outlets' && hh.indexOf('@') < 0) hh += '@' + CUR.inst;
     go(hh === '#' ? '' : hh);
   });
-  window.addEventListener('popstate', function(){ var fl = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile']; if (ctx.showSettings && fl.some(function(f){ return ctx[f]; })){ fl.forEach(function(f){ ctx[f] = false; }); render(); } });
+  window.addEventListener('popstate', function(){ var fl = ['showAdd','showStaff','showTransfer','showPw','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel']; if (ctx.showSettings && fl.some(function(f){ return ctx[f]; })){ fl.forEach(function(f){ ctx[f] = false; }); render(); } });
   window.addEventListener('hashchange', function(){ ctx.hash = location.hash; if (deepLink(location.hash)) ctx.hash = ''; ctx.editing = false; ctx.status = ''; ctx.err = false; render(); window.scrollTo(0, 0); });
   render();
   bkLanding();
@@ -4193,7 +4229,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
 
 <script type="module">
 import {initializeApp, deleteApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth, reauthenticateWithCredential, EmailAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, deleteUser} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getAuth, reauthenticateWithCredential, EmailAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword, deleteUser, sendEmailVerification} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 var cfg = {
   apiKey: "AIzaSyBZ_dvsd4Ew7NzpZMmek-6M-DLZq9Et8Do",
@@ -4218,7 +4254,22 @@ window.FB = {
     if (u && String(u.email || '').toLowerCase().slice(-DOM.length) !== DOM){ setDoc(doc(db, 'users', u.uid), {email:String(u.email || '').toLowerCase()}, {merge:true}).catch(function(){}); }
   }); },
   signInLeader: function(e, p){ return signInWithEmailAndPassword(auth, e, p); },
-  signUpLeader: function(e, p){ return createUserWithEmailAndPassword(auth, e, p); },
+  signUpLeader: async function(e, p){ var c = await createUserWithEmailAndPassword(auth, e, p); try { await sendEmailVerification(c.user); } catch (x) {} return c; },
+  verifyState: async function(){ var u = auth.currentUser; if (!u) return true; try { await u.reload(); } catch (x) {} return !!u.emailVerified; },
+  resendVerify: function(){ return sendEmailVerification(auth.currentUser); },
+  deleteAccount: async function(pw, outletIds){
+    var u = auth.currentUser;
+    await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, pw));
+    var st = []; try { st = await FB.listStaff(u.uid); } catch (x) {}
+    for (var i = 0; i < st.length; i++){ try { await FB.removeStaff(st[i].uid, st[i].key); } catch (x) {} }
+    for (var j = 0; j < outletIds.length; j++){
+      var vs = []; try { vs = await FB.listVouchers(outletIds[j]); } catch (x) {}
+      for (var k = 0; k < vs.length; k++){ try { await FB.deleteVoucher(outletIds[j], vs[k].id); } catch (x) {} }
+      await FB.deleteOutlet(outletIds[j]);
+    }
+    try { await deleteDoc(doc(db, 'users', u.uid)); } catch (x) {}
+    await deleteUser(u);
+  },
   signInStaff: async function(id, p){
     try { return await signInWithEmailAndPassword(auth, (await nameKey(id, p)) + MDOM, p); }
     catch (e) { return signInWithEmailAndPassword(auth, (await nameKey(id)) + MDOM, p); }
