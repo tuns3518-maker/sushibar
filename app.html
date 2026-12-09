@@ -589,6 +589,16 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vnone:{en:'No vouchers yet. Tap Copy & Save on an order to save one.',my:'ဘောင်ချာ မရှိသေးပါ။ Order မှာ Copy & Save နှိပ်ရင် သိမ်းပါမယ်။'},
     vrefresh:{en:'Refresh',my:'ပြန်ယူ'},
     vsaved:{en:'Saved.',my:'သိမ်းပြီး။'},
+    copycsv:{en:'Copy as table (CSV)',my:'ဇယားအဖြစ် Copy (CSV)'},
+    introrow:{en:'Quick intro',my:'အကျဉ်းချုပ် လမ်းညွှန်'},
+    onskip:{en:'Skip',my:'ကျော်မယ်'}, onnext:{en:'Next',my:'ရှေ့ဆက်'}, onstart:{en:'Start',my:'စတင်မယ်'},
+    on1h:{en:'Set up your outlet',my:'ဆိုင်ကို ပြင်ဆင်ပါ'},
+    on1p:{en:'Add your outlet, then your suppliers and items with their par levels.',my:'Outlet ထည့်ပြီး Supplier နဲ့ Item တွေကို Par Level နဲ့အတူ ထည့်ပါ။'},
+    on1s:{en:'Your leader gave you access to the outlet. Open it to start.',my:'ခေါင်းဆောင်က Outlet ကို ဝင်ခွင့်ပေးထားပါတယ်။ ဝင်ပြီး စတင်ပါ။'},
+    on2h:{en:'Order and vouchers',my:'Order နဲ့ ဘောင်ချာ'},
+    on2p:{en:'Check your balance, make the order, and a voucher is created for each supplier. When goods arrive, tick each item and confirm.',my:'Balance စစ်ပြီး Order လုပ်ပါ။ Supplier တစ်ဦးချင်းအတွက် ဘောင်ချာ ထွက်လာပါမယ်။ ပစ္စည်းရောက်ရင် Item တစ်ခုချင်း ✔ ခြစ်ပြီး Confirm နှိပ်ပါ။'},
+    on3h:{en:'Checking and reports',my:'စစ်ဆေးခြင်းနဲ့ အစီရင်ခံစာ'},
+    on3p:{en:'Do daily and weekly checks, and see what was received each week or month in the Monthly report.',my:'နေ့စဉ်၊ အပတ်စဉ် စစ်ဆေးပါ။ တစ်ပတ်၊ တစ်လအတွင်း ဘာတွေ လက်ခံရရှိလဲ Monthly report မှာ ကြည့်ပါ။'},
     privacyrow:{en:'Privacy policy',my:'ကိုယ်ရေးအချက်အလက် မူဝါဒ'},
     delacct:{en:'Delete my account',my:'ကျွန်ုပ်အကောင့်ကို ဖျက်မယ်'},
     delwarn:{en:'This permanently deletes your leader account, all your outlets, all vouchers and all staff accounts. It cannot be undone. Use Backup first if you want a copy.',my:'ခေါင်းဆောင်အကောင့်၊ Outlet အားလုံး၊ ဘောင်ချာအားလုံးနဲ့ Staff အကောင့်အားလုံးကို အပြီးအပိုင် ဖျက်ပါမယ်။ ပြန်မရနိုင်ပါ။ မိတ္တူလိုရင် Backup အရင်လုပ်ပါ။'},
@@ -3223,6 +3233,12 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     });
     return {rg:rg, order:order, map:map};
   }
+  function mrCsv(key){
+    var d = mrData(key), q = function(s){ s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    var out = [['Supplier', 'Item', 'Received', 'Unit', 'From', 'To'].join(',')];
+    d.order.forEach(function(k){ var m = d.map[k]; out.push([q(supLabel(m.sup)), q(m.name), fmt(m.sum), q(m.unit || ''), mrDmy(d.rg[0]), mrDmy(d.rg[1] - 1)].join(',')); });
+    return out.join('\n');
+  }
   function mrText(key){
     var d = mrData(key), out = [t('monthlyrow') + ' - ' + mrLabel(key), mrDmy(d.rg[0]) + ' - ' + mrDmy(d.rg[1] - 1), ''], last = null, n = 0;
     d.order.forEach(function(k){
@@ -3254,7 +3270,9 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     });
     var cp = el('button', {type:'button', class:'primary', text:t('copy')});
     cp.addEventListener('click', function(){ copyFrom(mrText(key), el('pre'), cp); });
-    box.appendChild(el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 2px'}, cp, shareOnly(function(){ return mrText(key); }, 'shareb')));
+    var cv = el('button', {type:'button', text:t('copycsv')});
+    cv.addEventListener('click', function(){ copyFrom(mrCsv(key), el('pre'), cv); });
+    box.appendChild(el('div', {style:'display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 2px'}, cp, cv, shareOnly(function(){ return mrText(key); }, 'shareb')));
     return box;
   }
   function vchRenameSup(sk, newName){
@@ -3755,13 +3773,14 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       a.setAttribute('aria-label', a.textContent.replace(/^\u2190\s*/, '')); a.setAttribute('data-ar', '1'); a.textContent = '\u2190';
       a.style.cssText += ';font-size:30px;line-height:1;padding:4px 18px 4px 0;text-decoration:none;display:inline-block';
     });
+    if (ctx.ready && ctx.user && !introSeen()) showIntro();
     var old = document.getElementById('pcorner');
     var r0 = route(), home = !ctx.showSettings && ['', 'outlets', 'ordering', 'outletinfo', 'vouchers', 'itemlist', 'checking'].indexOf(r0.sec) >= 0;
     if (!ctx.ready || !ctx.user || !home){ if (old) old.parentNode.removeChild(old); return; }
     var nm = ctx.staff ? (ctx.myName || R.outlets[0] || '') : (ctx.myName || ctx.user.email || '');
     var b = old || document.createElement('button');
     b.id = 'pcorner'; b.type = 'button'; b.setAttribute('aria-label', t('profilerow'));
-    b.style.cssText = 'position:fixed;top:38px;right:10px;z-index:900;width:auto;max-width:200px;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:row-reverse;align-items:center;gap:8px;color:var(--text)';
+    b.style.cssText = 'position:fixed;top:38px;right:10px;z-index:900;width:auto;max-width:200px;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-direction:row-reverse;align-items:center;gap:8px;color:var(--ink)';
     b.textContent = '';
     var c = document.createElement('span');
     c.style.cssText = 'width:44px;height:44px;flex:none;border-radius:50%;overflow:hidden;border:2px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25)';
@@ -3792,7 +3811,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         var f = fi.files && fi.files[0]; if (!f) return;
         photoShrink(f, function(d){ if (!d) return; FB.setMyPhoto(ctx.user.uid, d, !!ctx.member).then(function(){ ctx.myPhoto = d; render(); }); });
       });
-      var cam = el('button', {type:'button', 'aria-label':t('ph_change'), style:'position:absolute;right:-6px;bottom:0;width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--surface);color:var(--text)', onclick:function(){ fi.click(); }});
+      var cam = el('button', {type:'button', 'aria-label':t('ph_change'), style:'position:absolute;right:-6px;bottom:0;width:38px;height:38px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--surface);color:var(--ink)', onclick:function(){ fi.click(); }});
       cam.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
       holder.appendChild(cam); holder.appendChild(fi);
     }
@@ -3804,7 +3823,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
 
   function delAcctPanel(){
     var box = el('div', {class:'sheet panel', style:'padding:12px 14px'});
-    box.appendChild(el('p', {style:'margin:0 0 10px;color:var(--danger,#e03131)', text:t('delwarn')}));
+    box.appendChild(el('p', {style:'margin:0 0 10px;color:var(--bad,#e03131)', text:t('delwarn')}));
     var pw = el('input', {class:'qty', type:'password', autocomplete:'current-password', placeholder:t('delpw'), style:'width:100%;text-align:left;margin:0 0 8px'});
     var msg = el('p', {class:'hint', text:''});
     box.appendChild(pw);
@@ -3817,6 +3836,28 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     }}));
     box.appendChild(msg);
     return box;
+  }
+
+  function introSeen(){ try { return localStorage.getItem('pngOnb1') === '1'; } catch(e){ return true; } }
+  function showIntro(){
+    if (document.getElementById('onb')) return;
+    var slides = [
+      {i:'\u{1F363}', h:t('on1h'), p:ctx.staff ? t('on1s') : t('on1p')},
+      {i:'\u{1F9FE}', h:t('on2h'), p:t('on2p')},
+      {i:'\u{1F4CA}', h:t('on3h'), p:t('on3p')}
+    ], n = 0;
+    var ov = el('div', {id:'onb', style:'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9998;background:var(--bg,#111827);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center'});
+    var ic = el('div', {style:'font-size:72px;line-height:1;margin-bottom:18px'}), hh = el('h2', {style:'margin:0 0 10px;font-size:24px'}), pp = el('p', {style:'margin:0 0 26px;font-size:17px;line-height:1.5;max-width:420px'}), dots = el('div', {style:'display:flex;gap:8px;margin-bottom:22px'});
+    var nb = el('button', {type:'button', class:'primary', style:'min-width:160px;min-height:48px;font-size:17px'}), sk = el('button', {type:'button', class:'linkbtn', text:t('onskip'), style:'margin-top:10px'});
+    function done(){ try { localStorage.setItem('pngOnb1', '1'); } catch(e){} if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    function paint(){
+      ic.textContent = slides[n].i; hh.textContent = slides[n].h; pp.textContent = slides[n].p; nb.textContent = n === slides.length - 1 ? t('onstart') : t('onnext');
+      dots.textContent = ''; slides.forEach(function(s, k){ dots.appendChild(el('span', {style:'width:10px;height:10px;border-radius:50%;background:' + (k === n ? 'var(--accent,#ffd43b)' : 'var(--line,#4b5563)')})); });
+    }
+    nb.addEventListener('click', function(){ if (n < slides.length - 1){ n++; paint(); } else done(); });
+    sk.addEventListener('click', done);
+    ov.appendChild(ic); ov.appendChild(hh); ov.appendChild(pp); ov.appendChild(dots); ov.appendChild(nb); ov.appendChild(sk);
+    paint(); document.body.appendChild(ov);
   }
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
@@ -3911,6 +3952,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       kids.push(srow('ul', t('restore'), doRestore));
     }
     flagRow('help', t('helpq'), 'showHelp', helpPanel);
+    if (!openFlag) kids.push(srow('doc', t('introrow'), function(){ try { localStorage.removeItem('pngOnb1'); } catch(e){} showIntro(); }));
     if (!openFlag) kids.push(srow('doc', t('privacyrow'), function(){ window.open('privacy.html', '_blank'); }));
     if (!ctx.staff) flagRow('trash', t('delacct'), 'showDel', delAcctPanel);
     if (!openFlag) kids.push(srow('out', t('signout'), function(){ doSignOut(); }, true));
