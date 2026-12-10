@@ -3899,7 +3899,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       FB.setBalDone(id, want, nm).catch(function(){ ctx.balR = null; });
     } catch(e){}
   }
-  function balMark(){ try { localStorage.setItem('pngBalAt' + lsSuffix(), balDay()); } catch(e){} balPush(balDay()); }
+  function balMark(){ if (!Object.keys(BAL).length) return; try { localStorage.setItem('pngBalAt' + lsSuffix(), balDay()); } catch(e){} balPush(balDay()); }
   (function(){ var Y = {tdnone:['ယနေ့ စစ်ရန်မလို','आज जाँच गर्नुपर्दैन','今天无需检查']}; Object.keys(Y).forEach(function(k){ T[k] = {en:'Not needed today', my:Y[k][0], ne:Y[k][1], zh:Y[k][2]}; }); })();
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
