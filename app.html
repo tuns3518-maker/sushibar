@@ -590,6 +590,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vnone:{en:'No vouchers yet. Tap Copy & Save on an order to save one.',my:'ဘောင်ချာ မရှိသေးပါ။ Order မှာ Copy & Save နှိပ်ရင် သိမ်းပါမယ်။'},
     vrefresh:{en:'Refresh',my:'ပြန်ယူ'},
     vsaved:{en:'Saved.',my:'သိမ်းပြီး။'},
+    qfull:{en:'The server is busy today (daily free limit reached). Please try again tomorrow. Your saved data is safe.',my:'ယနေ့ server အသုံးပြုမှု ကန့်သတ်ချက် ပြည့်သွားပါပြီ။ မနက်ဖြန် ပြန်စမ်းပါ။ သိမ်းထားတဲ့ data တွေ ဘာမှမဖြစ်ပါ။',ne:'आज सर्भर व्यस्त छ (दैनिक निःशुल्क सीमा पुग्यो)। भोलि फेरि प्रयास गर्नुहोस्। तपाईंको सेभ गरिएको डेटा सुरक्षित छ।',zh:'今天服务器使用已达免费上限，请明天再试。你已保存的数据是安全的。'},
     tdtitle:{en:'To do today',my:'ယနေ့လုပ်စရာ'},
     tdord:{en:'Order today',my:'ယနေ့ Order'},
     tddel:{en:'Delivery today',my:'ယနေ့ပို့မည့်'},
@@ -900,7 +901,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       ctx.editing = false; ctx.status = t('saved'); render();
     }, function(e){
       undo();
-      ctx.status = (e && e.code === 'permission-denied') ? 'You do not have permission to save.' : 'Could not save. Check your connection and try again.';
+      ctx.status = (e && e.code === 'permission-denied') ? 'You do not have permission to save.' : (e && e.code === 'resource-exhausted') ? t('qfull') : 'Could not save. Check your connection and try again.';
       ctx.err = true; render();
     });
   }
@@ -3105,7 +3106,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       ctx.vList = null; ctx.status = itFmt(t('vsaved3'), groups.map(function(g){ return g.sup || t('nosupplier'); }).join(', '), '', ''); ctx.err = false; render();
     }, function(e){
       try { localStorage.setItem('pngPendV', JSON.stringify(p)); } catch(x){}
-      ctx.status = (e && e.code === 'permission-denied') ? t('vrules') : t('vfail'); ctx.err = true; render();
+      ctx.status = (e && e.code === 'permission-denied') ? t('vrules') : (e && e.code === 'resource-exhausted') ? t('qfull') : t('vfail'); ctx.err = true; render();
     });
   }
   setInterval(vchFlush, 10000);
@@ -3132,7 +3133,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     ctx.vList = null;
     ctx.status = itFmt(t('vpending'), groups.map(function(g){ return g.sup || t('nosupplier'); }).join(', '), '', ''); ctx.err = false; render();
     Promise.all(ps).catch(function(e){
-      ctx.status = (e && e.code === 'permission-denied') ? t('vrules') : t('vfail'); ctx.err = true; render();
+      ctx.status = (e && e.code === 'permission-denied') ? t('vrules') : (e && e.code === 'resource-exhausted') ? t('qfull') : t('vfail'); ctx.err = true; render();
     });
   }
 
@@ -3352,7 +3353,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       keep.sort(function(a, b){ return (b.created || 0) - (a.created || 0); });
       ctx.vList = keep; ctx.vFor = id; ctx.vLoading = false; ctx.vErr = ''; render();
     }, function(e){
-      ctx.vLoading = false; ctx.vFor = id; ctx.vList = []; ctx.vErr = (e && e.code === 'permission-denied') ? t('vrules') : t('vfail'); render();
+      ctx.vLoading = false; ctx.vFor = id; ctx.vList = []; ctx.vErr = (e && e.code === 'permission-denied') ? t('vrules') : (e && e.code === 'resource-exhausted') ? t('qfull') : t('vfail'); render();
     });
   }
   function vrows(v){ return Object.keys(v.items || {}).map(function(k){ var x = v.items[k]; x._k = k; return x; }).sort(function(a, b){ return (a.i || 0) - (b.i || 0); }); }
@@ -3506,7 +3507,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     function upd(){ var s = vstat(v); sum.textContent = itFmt(t('vsum'), s.n, s.total, ''); }
     upd(); kids.push(sum);
     function patch(fields, cb){
-      FB.updateVoucher(id, v.id, fields).then(function(){ st.textContent = t('vsaved'); if (cb) cb(); }, function(e){ st.textContent = (e && e.code === 'permission-denied') ? t('vrules') : t('vfail'); });
+      FB.updateVoucher(id, v.id, fields).then(function(){ st.textContent = t('vsaved'); if (cb) cb(); }, function(e){ st.textContent = (e && e.code === 'permission-denied') ? t('vrules') : (e && e.code === 'resource-exhausted') ? t('qfull') : t('vfail'); });
     }
     var inputs = {}, added = [], lastSup = null, box = null;
     rows.forEach(function(x){
@@ -3604,7 +3605,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
             var mx = 0; Object.keys(v.items || {}).forEach(function(k){ mx = Math.max(mx, parseInt(String(k).replace(/\D/g, ''), 10) || 0, (v.items[k] && v.items[k].i) || 0); });
             mx++; var it = {i:mx, s:(v.sup || (asel && asel.value) || supsIn2[0] || ''), n:nm, q:q, g:q, ok:false};
             var f = {n:Object.keys(v.items || {}).length + 1}; f['items.i' + mx] = it;
-            FB.updateVoucher(id, v.id, f).then(function(){ v.items['i' + mx] = it; v.n = f.n; ctx.vAdd = null; ctx.vList = null; render(); }, function(e){ amsg.textContent = (e && e.code === 'permission-denied') ? t('vrules') : t('vfail'); });
+            FB.updateVoucher(id, v.id, f).then(function(){ v.items['i' + mx] = it; v.n = f.n; ctx.vAdd = null; ctx.vList = null; render(); }, function(e){ amsg.textContent = (e && e.code === 'permission-denied') ? t('vrules') : (e && e.code === 'resource-exhausted') ? t('qfull') : t('vfail'); });
           }}),
           el('button', {type:'button', text:t('cancel'), onclick:function(){ ctx.vAdd = null; render(); }})), amsg));
       } else {
