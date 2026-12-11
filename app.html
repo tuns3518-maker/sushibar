@@ -991,10 +991,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     } else {
       var shownNC = function(){ return noCodes(shown()); };
       pre = el('pre', {class:'txt', id:'sheet-text', text:ctx.isOwner ? shown() : shownNC()});
-      var copy = el('button', {type:'button', class:'primary', text:t('copy'), onclick:function(){ copyFrom(shownNC(), pre, copy); if (/^balance/.test(path)) balMark(); }});
+      var copy = el('button', {type:'button', class:'primary', text:t('copy'), onclick:function(){ copyFrom(shownNC(), pre, copy); if (/^balance/.test(path)) balMark(path); }});
       var onlyEdit = /^(minmax|sch)/.test(path);
       var btns = el('div', {class:'btns'});
-      if (!onlyEdit){ btns.appendChild(copy); if (path !== 'order' && path !== 'itemsorder') btns.appendChild(shareOnly(shownNC, 'shareb', /^balance/.test(path) ? function(){ balMark(); } : null)); }
+      if (!onlyEdit){ btns.appendChild(copy); if (path !== 'order' && path !== 'itemsorder') btns.appendChild(shareOnly(shownNC, 'shareb', /^balance/.test(path) ? function(){ balMark(path); } : null)); }
       if (ctx.canEdit && ['order', 'standby', 'itemsbal'].indexOf(path) < 0) btns.appendChild(el('button', {type:'button', text:t('edit'), onclick:function(){ ctx.editing = true; ctx.status = ''; render(); }}));
       bar.appendChild(el('span', {class:'note', text: ctx.canEdit ? t('savedall') : ''}));
       if (!(path !== 'order' && btns.childNodes.length && tbAct.apply(null, [].slice.call(btns.childNodes)))) bar.appendChild(btns);
@@ -3899,7 +3899,8 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       FB.setBalDone(id, want, nm).catch(function(){ ctx.balR = null; });
     } catch(e){}
   }
-  function balMark(){ try { localStorage.setItem('pngBalAt' + lsSuffix(), balDay()); } catch(e){} balPush(balDay()); }
+  function balHas(){ try { return Object.keys(BAL).some(function(k){ var v = BAL[k]; return v != null && String(v).trim() !== ''; }); } catch(e){ return false; } }
+  function balMark(path){ var dd = String(path || '').replace(/^balance/, ''); if (dd && dayOff('balance', dd)) return; if (!balHas()) return; try { localStorage.setItem('pngBalAt' + lsSuffix(), balDay()); } catch(e){} balPush(balDay()); }
   (function(){ var Y = {tdnone:['ယနေ့ စစ်ရန်မလို','आज जाँच गर्नुपर्दैन','今天无需检查']}; Object.keys(Y).forEach(function(k){ T[k] = {en:'Not needed today', my:Y[k][0], ne:Y[k][1], zh:Y[k][2]}; }); })();
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
