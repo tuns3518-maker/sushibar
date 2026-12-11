@@ -3795,7 +3795,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     });
     if (ctx.ready && ctx.user && !introSeen()) showIntro();
     var old = document.getElementById('pcorner');
-    var r0 = route(), home = !ctx.showSettings && ['', 'outlets', 'ordering', 'outletinfo', 'vouchers', 'itemlist', 'checking'].indexOf(r0.sec) >= 0;
+    var r0 = route(), home = !ctx.showSettings && !r0.key && ['', 'outlets', 'ordering', 'outletinfo', 'vouchers', 'itemlist', 'checking'].indexOf(r0.sec) >= 0;
     if (!ctx.ready || !ctx.user || !home){ if (old) old.parentNode.removeChild(old); return; }
     var nm = ctx.staff ? (ctx.myName || R.outlets[0] || '') : (ctx.myName || ctx.user.email || '');
     var b = old || document.createElement('button');
