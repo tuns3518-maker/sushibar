@@ -55,6 +55,7 @@ a{color:inherit;text-decoration:none}
 .srow{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:8px 16px;margin:0 0 8px;border-radius:999px;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-size:16px;font-weight:500;text-align:left;cursor:pointer}
 .srow .sico{display:inline-flex;color:var(--muted);flex:none}
 .srow .slabel{flex:1;min-width:0}
+.vtool button{width:auto;font-size:13px;padding:4px 8px;min-height:34px;flex:1 1 0;min-width:0;white-space:nowrap}
 .srow{background:none!important;border:0!important;border-radius:0!important;padding:10px 4px!important;min-height:44px;box-shadow:none!important}
 .howplain{margin:0 0 6px}
 .howplain .linkbtn.how{background:none!important;border:0!important;box-shadow:none!important;padding:6px 4px!important}
@@ -3405,7 +3406,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     return a;
   }
   function vdaySel(){
-    var sl = el('select', {'aria-label':t('vdayall'), style:'min-height:40px;padding:6px 10px;border-radius:10px;font-size:15px'});
+    var sl = el('select', {'aria-label':t('vdayall'), style:'min-height:34px;padding:4px 6px;border-radius:10px;font-size:13px;width:auto;min-width:0;flex:1 1 0'});
     sl.appendChild(el('option', {value:'', text:t('vdayall')}));
     for (var n = 0; n <= 7; n++) sl.appendChild(el('option', {value:String(n), text:n === 0 ? t('vday0') : (n === 1 ? t('vday1') : itFmt(t('vdayn'), n, '', ''))}));
     sl.value = (ctx.vday == null ? '' : String(ctx.vday));
@@ -3448,14 +3449,14 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vchLoad();
     if (r.sec === 'vouchers'){
       kids.push(el('h2', {text:t('vouchers')}));
-      kids.push(el('div', {style:'margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vForce = true; ctx.vList = null; render(); }}), vdaySel(), (function(){ var unN = (ctx.vList || []).filter(function(x){ return !x.confirmed && !(x.showAt && Date.now() < x.showAt); }).length; return el('button', {type:'button', class:'vunrec', text:t('vunrecs') + ' (' + unN + ')', style:(ctx.vunrec ? 'background:#ffd43b;color:#1a1a1a;border:2px solid #e0a800;font-weight:700' : ''), onclick:function(){ ctx.vunrec = !ctx.vunrec; render(); }}); })()));
+      kids.push(el('div', {class:'vtool', style:'margin:0 0 10px;display:flex;gap:6px;flex-wrap:nowrap;align-items:center'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vForce = true; ctx.vList = null; render(); }}), vdaySel(), (function(){ var unN = (ctx.vList || []).filter(function(x){ return !x.confirmed && !(x.showAt && Date.now() < x.showAt); }).length; return el('button', {type:'button', class:'vunrec', text:t('vunrecs') + ' (' + unN + ')', style:'font-size:13px;padding:4px 8px;min-height:34px;white-space:nowrap;flex:1 1 0;min-width:0;' + (ctx.vunrec ? 'background:#ffd43b;color:#1a1a1a;border:2px solid #e0a800;font-weight:700' : ''), onclick:function(){ ctx.vunrec = !ctx.vunrec; render(); }}); })()));
       if (ctx.vSel) kids.push(vselBar());
       if (!ctx.vList){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
       if (ctx.vErr) kids.push(el('p', {class:'hint', style:'color:var(--bad)', text:ctx.vErr}));
       if (!ctx.vList.length && !ctx.vErr) kids.push(el('p', {class:'hint', text:t('vnone')}));
       var vl = el('div', {});
       var vs = el('input', {type:'search', id:'vsearch', class:'qty', autocomplete:'off', placeholder:t('vsearch'), style:'width:100%;text-align:left;margin:0 0 10px'});
-      vs.value = ctx.vq || '';
+      vs.value = ''; ctx.vq = '';
       function fillList(){
         ctx.vq = vs.value; vl.replaceChildren(); ctx.vVis = [];
         var toks = vs.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
@@ -3482,7 +3483,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
       var nextShow = 0; ctx.vList.forEach(function(v){ if (v.showAt && Date.now() < v.showAt && (!nextShow || v.showAt < nextShow)) nextShow = v.showAt; });
       if (nextShow){ clearTimeout(window._vsh); window._vsh = setTimeout(function(){ if (/^#vouchers/.test(location.hash)) render(); }, nextShow - Date.now() + 500); }
       vs.addEventListener('input', fillList);
-      if (ctx.vList.length) kids.push(vs);
       var chips = el('div', {style:'display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;padding-bottom:4px'});
       (function(){ var cs = curSups().slice(), si = -1; cs.forEach(function(c, i){ if (c.k === (ctx.vsup || '')) si = i; }); return [{k:'', name:t('vall')}].concat(cs); })().forEach(function(c){
         var on = (ctx.vsup || '') === c.k;
