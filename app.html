@@ -3151,7 +3151,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function schFmt(pr){ return pr.pairs.map(function(x){ return SCHD.en[x.o] + ' order - ' + SCHD.en[x.d] + ' delivery'; }).concat(pr.rest).join('\n'); }
   function schKey(sup){ var k = supKey(sup); return Object.keys(S.schedule || {}).filter(function(x){ return supKey(x) === k; })[0]; }
   function isoAdd(iso, n){ var m = String(iso || '').match(/^(\d{4})-(\d\d)-(\d\d)$/); if (!m) return ''; var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n)); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
-  function vHm(ts){ var d = new Date(ts); function z(n){ return (n < 10 ? '0' : '') + n; } return z(d.getHours()) + ':' + z(d.getMinutes()); }
+  function vHm(ts){ var d = new Date(ts), h = d.getHours(), m = d.getMinutes(); return ((h % 12) || 12) + ':' + (m < 10 ? '0' : '') + m + ' ' + (h < 12 ? 'AM' : 'PM'); }
   function vDm(ts){ var d = new Date(ts); function z(n){ return (n < 10 ? '0' : '') + n; } return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear(); }
   function vdmy(iso){ var m = String(iso || '').match(/^(\d{4})-(\d\d)-(\d\d)$/); return m ? (m[3] + '/' + m[2] + '/' + m[1]) : String(iso || ''); }
   function vchDel(sup, iso){
@@ -3206,7 +3206,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     if (r1.ord.length) line(t('schtomorrow') + ' \u00B7 ' + t('schorder'), r1.ord.join(', '));
     if (r1.del.length) line(t('schtomorrow') + ' \u00B7 ' + t('schdel'), r1.del.join(', '));
     var open = (ctx.vList || []).filter(function(v){ return !v.confirmed; }).length;
-    if (ctx.vList) line(t('tdopen'), String(open), open > 0);
+    if (ctx.vList) rows.push(el('p', {style:P + ';cursor:pointer;text-decoration:underline' + (open > 0 ? ';color:var(--bad)' : ''), onclick:function(){ ctx.vunrec = true; ctx.vsup = ''; ctx.vday = null; go('#vouchers'); }}, el('b', {text:t('tdopen') + ': '}), String(open) + ' \u203A'));
     var done = false, by = '', todayName = DAYS[(new Date().getDay() + 6) % 7];
     try { done = localStorage.getItem('pngBalAt' + lsSuffix()) === balDay(); } catch(e){}
     balPull(); if (ctx.balR && ctx.balR.date === balDay()){ done = true; by = ctx.balR.by || ''; }
@@ -3448,7 +3448,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vchLoad();
     if (r.sec === 'vouchers'){
       kids.push(el('h2', {text:t('vouchers')}));
-      kids.push(el('div', {style:'margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vForce = true; ctx.vList = null; render(); }}), vdaySel()));
+      kids.push(el('div', {style:'margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vForce = true; ctx.vList = null; render(); }}), vdaySel(), (function(){ var unN = (ctx.vList || []).filter(function(x){ return !x.confirmed && !(x.showAt && Date.now() < x.showAt); }).length; return el('button', {type:'button', class:'vunrec', text:t('vunrecs') + ' (' + unN + ')', style:(ctx.vunrec ? 'background:#ffd43b;color:#1a1a1a;border:2px solid #e0a800;font-weight:700' : ''), onclick:function(){ ctx.vunrec = !ctx.vunrec; render(); }}); })()));
       if (ctx.vSel) kids.push(vselBar());
       if (!ctx.vList){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
       if (ctx.vErr) kids.push(el('p', {class:'hint', style:'color:var(--bad)', text:ctx.vErr}));
@@ -3462,6 +3462,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
         ctx.vList.forEach(function(v){
           if (v.showAt && Date.now() < v.showAt) return;
           var hay = vsearchText(v);
+          if (ctx.vunrec && v.confirmed) return;
           if (ctx.vsup && !vHasSup(v, ctx.vsup)) return;
           if (ctx.vday != null && vOrd(v) !== isoAdd(isoToday(), -ctx.vday)) return;
           if (!toks.every(function(q){ return hay.indexOf(q) >= 0; })) return;
@@ -3903,6 +3904,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
   function balHas(){ try { return Object.keys(BAL).some(function(k){ var v = BAL[k]; return v != null && String(v).trim() !== ''; }); } catch(e){ return false; } }
   function balMark(path){ var dd = String(path || '').replace(/^balance/, ''); if (dd && dayOff('balance', dd)) return; if (!balHas()) return; try { localStorage.setItem('pngBalAt' + lsSuffix(), balDay()); localStorage.setItem('pngBalTm' + lsSuffix(), vHm(Date.now())); } catch(e){} balPush(balDay()); }
   (function(){ var Y = {tdnone:['ယနေ့ စစ်ရန်မလို','आज जाँच गर्नुपर्दैन','今天无需检查']}; Object.keys(Y).forEach(function(k){ T[k] = {en:'Not needed today', my:Y[k][0], ne:Y[k][1], zh:Y[k][2]}; }); })();
+
+  (function(){ T.vunrec = {en:'Unreceived vouchers', my:'လက်ခံရရှိခြင်းမရှိသေးသော ဘောင်ချာများ', ne:'प्राप्त नभएका भाउचर', zh:'未收货凭证'}; })();
+
+  (function(){ T.vunrecs = {en:'Not received', my:'မလက်ခံရသေး', ne:'प्राप्त भएको छैन', zh:'未收货'}; })();
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
     if (key === 'settings'){ ctx.showSettings = true; render(); try { window.scrollTo(0, 0); } catch(e){} return; }
