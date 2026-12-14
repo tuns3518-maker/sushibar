@@ -3441,14 +3441,16 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     a.addEventListener('click', function(ev){ ev.preventDefault(); ctx.vSel[v.id] = !ctx.vSel[v.id]; render(); });
     return a;
   }
-  function vdaySel(){
-    var sl = el('select', {'aria-label':t('vdayall'), style:'min-height:34px;padding:4px 6px;border-radius:10px;font-size:13px;width:auto;min-width:0;flex:1 1 0'});
-    sl.appendChild(el('option', {value:'', text:t('vdayall')}));
-    for (var n = 0; n <= 7; n++) sl.appendChild(el('option', {value:String(n), text:n === 0 ? t('vday0') : (n === 1 ? t('vday1') : itFmt(t('vdayn'), n, '', ''))}));
-    sl.value = (ctx.vday == null ? '' : String(ctx.vday));
-    sl.addEventListener('change', function(){ ctx.vday = sl.value === '' ? null : +sl.value; render(); });
+  function vdaySel(kind){
+    var key = kind === 'r' ? 'vrday' : 'vday', lab = kind === 'r' ? 'Received Date' : 'Order Date';
+    var sl = el('select', {'aria-label':lab, style:'min-height:34px;padding:4px 6px;border-radius:10px;font-size:13px;width:auto;min-width:0;flex:1 1 0'});
+    sl.appendChild(el('option', {value:'', text:lab}));
+    for (var n = 0; n <= 30; n++){ var iso = isoAdd(isoToday(), -n); sl.appendChild(el('option', {value:String(n), text:iso.slice(8, 10) + '/' + iso.slice(5, 7) + (n === 0 ? ' · ' + t('vday0') : (n === 1 ? ' · ' + t('vday1') : ''))})); }
+    sl.value = (ctx[key] == null ? '' : String(ctx[key]));
+    sl.addEventListener('change', function(){ ctx[key] = sl.value === '' ? null : +sl.value; render(); });
     return sl;
   }
+  function vRecvIso(v){ if (!v.confirmed || !v.confirmedAt) return ''; var d = new Date(v.confirmedAt); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function vselIds(){ return Object.keys(ctx.vSel || {}).filter(function(k){ return ctx.vSel[k]; }); }
   function vselBar(){
     var n = vselIds().length, box = el('div', {class:'sheet panel', style:'padding:10px 14px;margin:0 0 10px'});
@@ -3485,7 +3487,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     vchLoad();
     if (r.sec === 'vouchers'){
       kids.push(el('h2', {text:t('vouchers')}));
-      kids.push(el('div', {class:'vtool', style:'margin:0 0 10px;display:flex;gap:6px;flex-wrap:nowrap;align-items:center'}, el('button', {type:'button', text:t('vrefresh'), onclick:function(){ ctx.vForce = true; ctx.vList = null; render(); }}), vdaySel(), (function(){ var unN = (ctx.vList || []).filter(function(x){ return !x.confirmed && !(x.showAt && Date.now() < x.showAt); }).length; return el('button', {type:'button', class:'vunrec', text:t('vunrecs') + ' (' + unN + ')', style:'font-size:13px;padding:4px 8px;min-height:34px;white-space:nowrap;flex:1 1 0;min-width:0;' + (ctx.vunrec ? 'background:#ffd43b;color:#1a1a1a;border:2px solid #e0a800;font-weight:700' : ''), onclick:function(){ ctx.vunrec = !ctx.vunrec; render(); }}); })()));
+      kids.push(el('div', {class:'vtool', style:'margin:0 0 10px;display:flex;gap:6px;flex-wrap:nowrap;align-items:center'}, el('button', {type:'button', text:'\u21BB', title:t('vrefresh'), 'aria-label':t('vrefresh'), style:'font-size:16px;padding:4px 10px;min-height:34px;flex:0 0 auto', onclick:function(){ ctx.vForce = true; ctx.vList = null; render(); }}), vdaySel('o'), vdaySel('r'), (function(){ var unN = (ctx.vList || []).filter(function(x){ return !x.confirmed && !(x.showAt && Date.now() < x.showAt); }).length; return el('button', {type:'button', class:'vunrec', text:t('vunrecs') + ' (' + unN + ')', style:'font-size:13px;padding:4px 8px;min-height:34px;white-space:nowrap;flex:1 1 0;min-width:0;' + (ctx.vunrec ? 'background:#ffd43b;color:#1a1a1a;border:2px solid #e0a800;font-weight:700' : ''), onclick:function(){ ctx.vunrec = !ctx.vunrec; render(); }}); })()));
       if (ctx.vSel) kids.push(vselBar());
       if (!ctx.vList){ kids.push(el('p', {class:'hint', text:t('loading')})); return; }
       if (ctx.vErr) kids.push(el('p', {class:'hint', style:'color:var(--bad)', text:ctx.vErr}));
@@ -3502,6 +3504,7 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
           if (ctx.vunrec && v.confirmed) return;
           if (ctx.vsup && !vHasSup(v, ctx.vsup)) return;
           if (ctx.vday != null && vOrd(v) !== isoAdd(isoToday(), -ctx.vday)) return;
+          if (ctx.vrday != null && vRecvIso(v) !== isoAdd(isoToday(), -ctx.vrday)) return;
           if (!toks.every(function(q){ return hay.indexOf(q) >= 0; })) return;
           n++; ctx.vVis.push(v.id);
           var s2 = vstat(v), done = s2.total && s2.n === s2.total;
