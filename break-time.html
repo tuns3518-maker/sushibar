@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="my"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Break Time</title>
+<style>
+:root{--bg:#f3f1ec;--fg:#1d2a2a;--card:#fffdf8;--ac:#0f766e;--ln:#d9d4c7;--mu:#6d7774;--fs:14px}
+[data-t=dark]{--bg:#121a1a;--fg:#e6efed;--card:#1a2424;--ac:#4fd1c0;--ln:#2e3d3b;--mu:#8fa09c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:var(--fs)/1.6 "Padauk","Noto Sans Myanmar","Myanmar Text",system-ui,sans-serif;padding-bottom:76px}
+button,input,select{font:inherit;color:inherit}
+main{padding:14px;max-width:1000px;margin:auto}
+h2{font-size:1.25em;margin:0 0 10px}
+.b{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--ac);color:var(--bg);padding:8px 14px;border-radius:8px;cursor:pointer}
+.b.g{background:none;color:var(--fg)}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.tb .sp{flex:1;text-align:center;min-width:120px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln)}
+nav button{flex:1;border:0;background:none;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mu);cursor:pointer}
+nav button.on{color:var(--ac);font-weight:700}
+.sc{overflow-x:auto;border:1px solid var(--ln);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;min-width:100%}
+th,td{border:1px solid var(--ln);min-width:250px;vertical-align:top;padding:0}
+th{padding:6px 8px;text-align:center;background:var(--bg)}
+td{text-align:left}
+.p{padding:4px 8px}
+.sh{text-align:left;font-weight:700}.sh span{position:sticky;left:8px}
+.r2{display:grid;grid-template-columns:1fr 1fr}
+.r2>span{padding:3px 8px;border-bottom:1px solid var(--ln)}
+.r2>span+span{border-left:1px solid var(--ln)}
+.r1{padding:3px 8px;text-align:center;border-top:1px solid var(--ln)}
+.tap{cursor:pointer}
+.tap:hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+tr.w td{color:var(--mu);font-size:.92em}
+hr{border:0;border-top:1px solid var(--ln);margin:4px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips .b{background:var(--card);color:var(--fg);border:1px solid var(--ln)}
+.chips .b.on{background:var(--ac);color:var(--bg)}
+.mi{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:14px 4px;text-align:left;cursor:pointer;font-size:1.1em}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.row span{flex:1}
+.ck{display:inline-flex;align-items:center;gap:4px;margin:2px 12px 2px 0}
+input[type=text],input[type=password],input[type=time],select{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:7px 9px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.ov{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:14px;z-index:9}
+.pn{background:var(--card);border-radius:12px;padding:16px;width:min(440px,100%);max-height:85vh;overflow:auto}
+.mu{color:var(--mu)}
+#ts{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;display:none;z-index:10}
+.pt{display:none}
+#gate{position:fixed;inset:0;background:var(--bg);z-index:50;align-items:center;justify-content:center;padding:16px}.gp{width:min(380px,100%);background:var(--card);border-radius:12px;padding:20px;max-height:90vh;overflow:auto}.gp a{color:var(--ac);margin-right:12px}
+@media print{nav,.tb,.chips,.noprint,#ts{display:none!important}body{background:#fff;color:#000;padding:0}.pt{display:block}.sc{overflow:visible;border:0}th,td{color:#000}}
+</style></head><body>
+<main id="m"></main>
+<input type="file" id="bf" accept=".json,application/json" hidden><nav id="nv"></nav><div id="ts"></div><div id="gate" style="display:flex"><div class="gp"><p class="mu">Loading...</p></div></div>
+<script>
+const P={home:'<path d="M3 11l9-8 9 8v10H3z"/>',edit:'<path d="M12 20h9M16.5 3.5l4 4L8 20l-5 1 1-5z"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',save:'<path d="M5 3h12l4 4v14H3V3zM7 3v6h8V3M7 21v-7h10v7"/>',check:'<path d="M4 12l5 5L20 6"/>',share:'<path d="M12 3v12M7 8l5-5 5 5M5 14v7h14v-7"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',layers:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',file:'<path d="M14 3H6v18h12V7zM14 3v4h4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',ul:'<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>'};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const T={my:{home:'ပင်မ',edit:'ပြင်ရန်',more:'နောက်ထပ်',save:'သိမ်းမည်',conf:'အတည်ပြု',time:'အနားချိန်',staff:'ဝန်ထမ်း',sec:'အပိုင်း',acct:'အကောင့်',signed:'ဝင်ထားသော Email',owner:'ပိုင်ရှင်',emails:'ဝင်ခွင့်ရှိသော Email များ',chg:'Email ပြောင်းမည်',pw:'စကားဝှက်',logout:'Log out',delacct:'အကောင့်ဖျက်မည်',lang:'ဘာသာစကား',theme:'အလင်း / အမှောင်',size:'စာလုံးအရွယ်',workr:'အလုပ်လုပ်သူ',brk:'အနားယူ',pdf:'PDF Share',txt:'စာသား Share',none:'—',noconf:'အတည်ပြုထားသော ဇယား မရှိသေးပါ',add:'ထည့်ရန်',name:'အမည်',need:'ရက် ၇ ရက်လုံးတွင် အချက်အလက် ထည့်ပါ',nostaff:'ဝန်ထမ်း အရင်ထည့်ပါ (နောက်ထပ် > ဝန်ထမ်း)',nosec:'အပိုင်းမရှိ',del:'ဖျက်မလား?',offd:'Offday',fullh:'Full — တစ်ရက်လုံးနားမည်',hdh:'Halfday',restl:'အလုပ်နား',workl:'အလုပ်ဆင်း',offt:'Offday ရက်',d1:'တစ်ရက်',d15:'တစ်ရက်ခွဲ',half:'Half',full:'Full',total:'စုစုပေါင်း',copied:'ကူးယူပြီးပါပြီ',making:'PDF ပြုလုပ်နေသည်...',pick:'ရက်တစ်ရက်ရွေးပါ',bk:'ဒေတာသိမ်းမည်',rs:'ဒေတာယူမည်',rsok:'ဒေတာယူပြီးပါပြီ',rsbad:'ဖိုင်မမှန်ပါ',rsq:'ယခုဒေတာအားလုံးကို အစားထိုးမလား?',memo:'မှတ်စု (Halfday)',memoh:'Halfday ဖြစ်သူအတွက်သာ အနားချိန်ရွေးစာရင်း အပေါ်ဆုံးမှာ ပေါ်ပါမယ်',by:'ပြင်သူ',lockd:'အတည်ပြုပြီးပါပြီ — ပြင်ရန် Home မှာ Edit နှိပ်ပါ',whoq:'သင့်အမည် ရိုက်ထည့်ပါ (အချက်အလက်ထည့်သူ မှတ်ရန်)',me:'အသုံးပြုသူအမည်',langv:'မြန်မာ',d:['တနင်္ဂနွေ','တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ']},
+en:{home:'Home',edit:'Edit',more:'More',save:'Save',conf:'Confirm',time:'Break time',staff:'Staff',sec:'Section',acct:'Account',signed:'Signed in as',owner:'owner',emails:'Emails with access',chg:'Change email',pw:'Password',logout:'Log out',delacct:'Delete account',lang:'Language',theme:'Light / Dark',size:'Text size',workr:'Working',brk:'On break',pdf:'PDF Share',txt:'Text Share',none:'—',noconf:'No confirmed schedule yet',add:'Add',name:'Name',need:'Fill in all 7 days first',nostaff:'Add staff first (More > Staff)',nosec:'No section',del:'Delete?',offd:'Offday',fullh:'Full — off the whole day',hdh:'Halfday',restl:'Off',workl:'Work',offt:'Offday days',d1:'1 day',d15:'1.5 days',half:'Half',full:'Full',total:'Total',copied:'Copied',making:'Making PDF...',pick:'Pick one day',bk:'Save data',rs:'Load data',rsok:'Data loaded',rsbad:'Invalid file',rsq:'Replace all current data?',memo:'Note (Halfday)',memoh:'Shown at the top of the break list, for Halfday staff only',by:'Edited by',lockd:'Confirmed — tap Edit on Home to change',whoq:'Enter your name (to record who edits)',me:'My name',langv:'English',d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']}};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>new Date(s+'T12:00:00');
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const mon=d=>{d=new Date(d);d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+let S;try{S=JSON.parse(localStorage.getItem('bt1'))}catch(e){}
+const defS=()=>({staff:[],times:[{id:1,f:'13:00',to:'15:00'},{id:2,f:'15:00',to:'17:00'}],weeks:{},lang:'my',theme:'light',fs:70,wk:mon(new Date()),hw:'',hd:[],me:''});
+S=S||defS();
+const norm=()=>{S.hd=S.hd||[];S.secs=S.secs||[];S.weeks=S.weeks||{};S.me=S.me||'';S.staff.forEach(p=>{if(!p.sids)p.sids=p.sid?[String(p.sid)]:[]});S.lang=S.lang||'my';S.theme=S.theme||'light';S.fs=S.fs||70;S.wk=S.wk||mon(new Date())};
+norm();
+const sv=()=>{try{localStorage.setItem('bt1',JSON.stringify(S))}catch(e){}if(window.cloudPush)window.cloudPush()};
+const t=k=>T[S.lang][k];
+const $=s=>document.querySelector(s);
+let v='home',sub=null,hedit=0,se=null,asked=0,pdfF,tt;
+const W=ws=>{const w=S.weeks[ws]||(S.weeks[ws]={});w.s=w.s||{};w.h=w.h||{};w.q=w.q||{};return w};
+const cws=()=>v=='home'?S.hw:S.wk;
+const who=()=>{if(!S.me&&!asked){asked=1;const n=prompt(t('whoq'));if(n&&n.trim()){S.me=n.trim();sv()}}return S.me};
+const touch=ws=>{const w=W(ws);w.by=who();w.at=Date.now()};
+const byL=w=>w.by?`<div class="mu" style="margin-top:8px">${t('by')}: ${w.by} · ${new Date(w.at).toLocaleString()}</div>`:'';
+const esc=z=>String(z).replace(/"/g,'&quot;');
+const hs=(p,id)=>(p.sids||[]).some(x=>x==id),nos=p=>!S.secs.some(q=>hs(p,q.id));
+const dsec=(p,d,w)=>{const c=((w.q||{})[d]||{})[p.id];if(c&&hs(p,c))return String(c);const f=(p.sids||[]).find(z=>S.secs.some(q=>q.id==z));return f?String(f):'none'};
+const hp=(w,d,p)=>S.hd.find(z=>z.id==(w.h[d]||{})[p.id]);
+const hlab=(w,d,p)=>{const h=hp(w,d,p);return h?`${t('half')} · ${t('restl')} ${rg({f:h.of,to:h.ot})} · ${t('workl')} ${rg({f:h.wf,to:h.wt})}`:t('half')};
+const full=(w,d,p)=>(w.s[d]||{})[p.id]=='off',half=(w,d,p)=>!!(w.h[d]||{})[p.id];
+const sh=x=>{let[h,m]=x.split(':').map(Number);return (h%12||12)+(m?':'+pad(m):'')};
+const rg=x=>{const a=+x.f.split(':')[0]<12,b=+x.to.split(':')[0]<12;return sh(x.f)+(a==b?'':(a?' AM':' PM'))+'–'+sh(x.to)+(b?' AM':' PM')};
+const ST=()=>[...S.times].sort((a,b)=>a.f.localeCompare(b.f));
+const dn=d=>t('d')[pd(d).getDay()];
+const rng=ws=>ws.slice(5)+' → '+add(ws,6).slice(5);
+const btn=(a,i,l,x='',dv='')=>`<button class="b ${x}" data-a="${a}" ${dv?`data-v="${dv}"`:''}>${ic(i,18)}<span>${l}</span></button>`;
+const nm_=p=>p.name+(p.__h?` (${t('half')})`:'');
+const ent=(w,d,l)=>{const m=w.s[d]||{};return l.map(p=>{const q=m[p.id];if(!q||q=='off')return null;if(q=='memo')return half(w,d,p)?{p,lab:hlab(w,d,p)}:null;const x=S.times.find(z=>z.id==q);return x?{p,x,lab:rg(x)}:null}).filter(Boolean)};
+function cell(es){
+ const by={};es.filter(e=>e.x).forEach(e=>(by[e.x.id]=by[e.x.id]||[]).push(e));
+ const ts=Object.keys(by).map(id=>S.times.find(z=>z.id==id)).sort((a,b)=>a.f.localeCompare(b.f));
+ let bs=-1,bp=null;
+ ts.forEach(a=>{if(by[a.id].length>bs){bs=by[a.id].length;bp=[a]}ts.forEach(b=>{if(b!==a&&b.f>=a.to){const c=by[a.id].length+by[b.id].length;if(c>bs){bs=c;bp=[a,b]}}})});
+ const L=bp?by[bp[0].id]:[],R=bp&&bp[1]?by[bp[1].id]:[];
+ const O=es.filter(e=>!e.x||!bp.includes(e.x)).sort((a,b)=>(a.x?a.x.f:'').localeCompare(b.x?b.x.f:'')||a.p.name.localeCompare(b.p.name));
+ const lb=e=>e?`${e.p.name} (${e.lab})`:'';
+ let h='';for(let i=0;i<Math.max(L.length,R.length);i++)h+=`<div class="r2"><span>${lb(L[i])}</span><span>${lb(R[i])}</span></div>`;
+ return h+O.map(e=>`<div class="r1">${lb(e)}</div>`).join('');
+}
+function grid(ws,ia){
+ const w=W(ws),days=[...Array(7)].map((_,i)=>add(ws,i));
+ const ta=(d,x='')=>ia?` class="tap" data-d="${d}"${x}`:'';
+ let h=`<div class="sc" id="sc"><table><thead><tr>${days.map(d=>`<th${ta(d)}>${dn(d)}<br>${d.slice(5)}</th>`).join('')}</tr></thead><tbody>`;
+ const gs=S.secs.map(q=>[q.name,q.id]);
+ if(S.staff.some(nos))gs.push([S.secs.length?t('nosec'):'','none']);
+ gs.forEach(([n,sid])=>{
+  if(n)h+=`<tr><th class="sh" colspan="7"><span>${n}</span></th></tr>`;
+  h+='<tr>'+days.map(d=>{const c=cell(ent(w,d,S.staff.filter(p=>dsec(p,d,w)==String(sid))));return `<td${ta(d,` data-s="${sid}"`)}>${c||(ia?'<div class="p mu">+</div>':'<div class="p">&nbsp;</div>')}</td>`}).join('')+'</tr>';
+ });
+ h+=`<tr><th class="sh" colspan="7"><span>${t('offd')}</span></th></tr><tr>`+days.map(d=>{const n=S.staff.filter(p=>full(w,d,p)||half(w,d,p)).map(p=>full(w,d,p)?p.name:`${p.name} (${hlab(w,d,p)})`);return `<td${ta(d,' data-o="1"')}><div class="p">${n.join('<br>')||(ia?'<span class="mu">+</span>':'&nbsp;')}</div></td>`}).join('')+'</tr>';
+ h+=`<tr><th class="sh" colspan="7"><span>${t('total')} (${S.staff.length})</span></th></tr><tr class="w">`+days.map(d=>{const m=w.s[d]||{};return `<td><div class="p">`+ST().map(x=>{
+  const pr=S.staff.filter(p=>{if(full(w,d,p))return false;if(half(w,d,p)){const q=hp(w,d,p);return !q||(q.wf<=x.f&&q.wt>=x.to)}return true});
+  const b=pr.filter(p=>{const y=S.times.find(z=>z.id==m[p.id]);return y&&y.f<x.to&&y.to>x.f}).length;
+  return `<b>${rg(x)}</b><br>${t('workr')}: ${pr.length-b}<br>${t('brk')}: ${b}`}).join('<hr>')+'</div></td>'}).join('')+'</tr>';
+ return h+'</tbody></table></div>';
+}
+function home(){
+ const c=Object.keys(S.weeks).filter(k=>S.weeks[k].conf).sort().reverse();
+ if(!c.length)return `<h2>${t('home')}</h2><p class="mu">${t('noconf')}</p>`;
+ if(!c.includes(S.hw))S.hw=c[0];
+ return `<div class="chips">${c.map(k=>`<button class="b ${k==S.hw?'on':''}" data-a="hw" data-v="${k}">${rng(k)}</button>`).join('')}</div>
+ <h2 class="pt">Break Time ${rng(S.hw)}</h2>${grid(S.hw,hedit)}${byL(W(S.hw))}
+ <div class="tb" style="margin-top:12px">${btn('hedit',hedit?'save':'edit',hedit?t('save'):t('edit'))}${btn('pdf','share',t('pdf'))}${btn('txt','file',t('txt'))}</div>`;
+}
+function editv(){
+ const w=W(S.wk);
+ return `<div class="tb">${btn('prev','left','','g')}<div class="sp"><b>${rng(S.wk)}</b></div>${btn('next','right','','g')}</div>
+ ${w.conf?`<p class="mu">${t('lockd')}</p>`:`<div class="tb">${btn('bconf','check',t('conf'))}</div>`}${grid(S.wk,!w.conf)}${byL(w)}`;
+}
+function morev(){
+ const mi=(a,i,l,x='')=>`<button class="mi" data-a="${a}" ${x}>${ic(i,22)}<span>${l}</span></button>`;
+ return `<h2>${t('more')}</h2>${mi('sub','layers',t('sec'),'data-v="sec"')}${mi('sub','users',t('staff'),'data-v="staff"')}${mi('sub','clock',t('time'),'data-v="time"')}${mi('lang','globe',t('lang')+' · '+t('langv'))}${mi('theme','sun',t('theme'))}
+ <div class="mi" style="cursor:default">${ic('type',22)}<span>${t('size')}</span></div>
+ <div style="padding:0 4px"><input type="range" id="fs" min="20" max="100" value="${S.fs}"><div class="mu" id="fv">${S.fs}%</div></div>
+ ${mi('sub','user',t('acct'),'data-v="acct"')}${mi('bk','dl',t('bk'))}${mi('rs','ul',t('rs'))}`;
+}
+const chk=(p,a)=>S.secs.map(q=>`<label class="ck"><input type="checkbox" value="${q.id}" ${a}${p&&hs(p,q.id)?' checked':''}>${q.name}</label>`).join('')||`<span class="mu">${t('nosec')}</span>`;
+const offO=c=>`<option value="1" ${+c!=1.5?'selected':''}>${t('d1')}</option><option value="1.5" ${+c==1.5?'selected':''}>${t('d15')}</option>`;
+function staffv(){
+ return `<div class="tb">${btn('back','left','','g')}<b>${t('staff')}</b></div>
+ <div class="tb"><input type="text" id="nm" placeholder="${t('name')}"></div>
+ <div id="ns" style="margin-bottom:10px">${chk(null,'')}</div>
+ <div class="tb"><span class="mu">${t('offt')}</span><select id="no">${offO(1)}</select>${btn('sadd','save',t('save'))}</div>
+ ${S.staff.map(p=>p.id==se?`<div class="row"><input type="text" id="en" value="${esc(p.name)}" style="flex:1">${btn('sdone','save',t('save'))}${btn('sdel','trash','','g',p.id)}<div style="width:100%">${chk(p,`data-ssid="${p.id}"`)}</div><div style="width:100%"><span class="mu">${t('offt')}</span> <select data-soff="${p.id}">${offO(p.off)}</select></div></div>`:`<div class="row"><span>${p.name}</span>${btn('sedit','edit',t('edit'),'g',p.id)}</div>`).join('')}`;
+}
+function secv(){
+ return `<div class="tb">${btn('back','left','','g')}<b>${t('sec')}</b></div>
+ <div class="tb"><input type="text" id="nm" placeholder="${t('name')}">${btn('secadd','save',t('save'))}</div>
+ ${S.secs.map(q=>q.id==se?`<div class="row"><input type="text" id="en" value="${esc(q.name)}" style="flex:1">${btn('secdone','save',t('save'))}${btn('secdel','trash','','g',q.id)}</div>`:`<div class="row"><span>${q.name}</span>${btn('secedit','edit',t('edit'),'g',q.id)}</div>`).join('')}`;
+}
+const tsel=(id,k,val,L='t')=>{const[h,m]=val.split(':').map(Number),tg=`${L}:${id}|${k}`,o=(a,b)=>a.map(x=>`<option ${x==b?'selected':''}>${x}</option>`).join('');return `<select data-tg="${tg}">${o([...Array(12)].map((_,i)=>i+1),h%12||12)}</select><select data-tg="${tg}">${o([...Array(12)].map((_,i)=>pad(i*5)),pad(m))}</select><select data-tg="${tg}">${o(['AM','PM'],h<12?'AM':'PM')}</select>`};
+function timev(){
+ return `<div class="tb">${btn('back','left','','g')}<b>${t('time')}</b></div>
+ ${ST().map(x=>`<div class="row">${tsel(x.id,'f',x.f)}<span style="flex:0">–</span>${tsel(x.id,'to',x.to)}<span></span>${btn('tdel','trash','','g',x.id)}</div>`).join('')}
+ <div class="tb" style="margin-top:12px">${btn('tadd','plus',t('add'))}</div>
+ <div style="margin-top:22px"><b>${t('offd')}</b><div class="mu">${t('fullh')}</div></div>
+ <div style="margin-top:10px"><b>${t('hdh')}</b></div>
+ ${S.hd.map(h=>`<div class="row"><span style="flex:0">${t('restl')}</span>${tsel(h.id,'of',h.of,'h')}<span style="flex:0">–</span>${tsel(h.id,'ot',h.ot,'h')}<span style="flex:0;width:100%"></span><span style="flex:0">${t('workl')}</span>${tsel(h.id,'wf',h.wf,'h')}<span style="flex:0">–</span>${tsel(h.id,'wt',h.wt,'h')}${btn('hdel','trash','','g',h.id)}</div>`).join('')}
+ <div class="tb" style="margin-top:12px">${btn('hadd','plus',t('add'))}</div>`;
+}
+function acctv(){
+ const f=window.FB||{};
+ return `<div class="tb">${btn('back','left','','g')}<b>${t('acct')}</b></div>
+ <div class="mu">${t('signed')}: <b>${f.email||'—'}</b>${f.owner?' ('+t('owner')+')':''}</div>
+ <div style="margin-top:16px"><b>${t('emails')}</b></div>
+ ${(f.emails||[]).map(e=>`<div class="row"><span>${e}</span>${f.owner&&e!=f.email?btn('fb','trash','','g','rm:'+esc(e)):''}</div>`).join('')}
+ ${f.owner?`<div class="tb" style="margin-top:8px"><input type="text" id="aAdd" placeholder="Email" style="flex:1">${btn('fb','plus',t('add'),'','add')}</div>`:''}
+ <div style="margin-top:16px"><b>${t('chg')}</b></div>
+ <div class="tb"><input type="text" id="aNew" placeholder="new@email.com" style="flex:1"></div>
+ <div class="tb"><input type="password" id="aPw" placeholder="${t('pw')}" style="flex:1">${btn('fb','save',t('chg'),'','chg')}</div>
+ <div class="tb" style="margin-top:18px">${btn('fb','left',t('logout'),'g','out')}${btn('fb','trash',t('delacct'),'g','del')}</div>`;
+}
+function R(){
+ const o=$('#sc'),x=o?o.scrollLeft:0;
+ document.documentElement.dataset.t=S.theme;
+ document.documentElement.style.setProperty('--fs',(20*S.fs/100)+'px');
+ $('#m').innerHTML=v=='home'?home():v=='edit'?editv():sub=='staff'?staffv():sub=='sec'?secv():sub=='time'?timev():sub=='acct'?acctv():morev();
+ $('#nv').innerHTML=[['home','home'],['edit','edit'],['more','more']].map(([k,i])=>`<button class="${v==k?'on':''}" data-a="nav" data-v="${k}">${ic(i,24)}<span>${t(k)}</span></button>`).join('');
+ const n=$('#sc');if(n)n.scrollLeft=x;
+}
+function toast(m,ms=2400){const e=$('#ts');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',ms)}
+function ov(html,d){const o=document.createElement('div');o.className='ov';o.id='ov';if(d)o.dataset.date=d;o.innerHTML=`<div class="pn">${html}</div>`;document.body.appendChild(o)}
+function openDay(d,sid){
+ const w=W(cws()),m=w.s[d]||{},ss=sid==null?null:String(sid),ok=p=>m[p.id]!='off';
+ const gp=ss==null?[...S.secs.map(q=>[q.name,S.staff.filter(p=>ok(p)&&dsec(p,d,w)==String(q.id)),q.id]),[t('nosec'),S.staff.filter(p=>ok(p)&&dsec(p,d,w)=='none'),'none']].filter(g=>g[1].length)
+  :[[ss=='none'?t('nosec'):(S.secs.find(q=>q.id==ss)||{}).name,S.staff.filter(p=>ok(p)&&(ss=='none'?nos(p):hs(p,ss))&&(!m[p.id]||dsec(p,d,w)==ss)),ss]];
+ const N=gp.reduce((a,g)=>a+g[1].length,0);
+ const row=(p,id)=>`<div class="row"><span>${p.name}</span><select data-sid="${p.id}" data-gs="${id}"><option value="">${t('workr')}</option>${half(w,d,p)?`<option value="memo" ${m[p.id]=='memo'?'selected':''}>${hlab(w,d,p)}</option>`:''}${ST().map(x=>`<option value="${x.id}" ${m[p.id]==x.id?'selected':''}>${t('brk')} ${rg(x)}</option>`).join('')}</select></div>`;
+ ov(`<div class="tb"><b class="sp" style="text-align:left">${dn(d)} ${d.slice(5)}${ss!=null?' · '+gp[0][0]:''}</b>${btn('close','x','','g')}</div>`+(N?gp.map(([n,l,id])=>(ss==null?`<div class="mu" style="margin-top:8px">${n}</div>`:'')+l.map(p=>row(p,id)).join('')).join(''):`<p class="mu">${t('nostaff')}</p>`),d);
+}
+const ho=cur=>(S.hd.length?S.hd.map(h=>`<option value="half:${h.id}" ${cur=='half:'+h.id?'selected':''}>${t('half')} · ${t('restl')} ${rg({f:h.of,to:h.ot})} · ${t('workl')} ${rg({f:h.wf,to:h.wt})}</option>`).join(''):'')+(cur=='half:0'||!S.hd.length?`<option value="half:0" ${cur=='half:0'?'selected':''}>${t('half')}</option>`:'');
+function openOff(d){
+ const ws=cws(),w=W(ws),ds=[...Array(7)].map((_,i)=>add(ws,i));
+ const rows=S.staff.map(p=>{
+  const hv=(w.h[d]||{})[p.id],cur=full(w,d,p)?'full':half(w,d,p)?'half:'+(S.hd.some(z=>z.id==hv)?hv:0):'';
+  const cf=!ds.some(x=>x!=d&&full(w,x,p)),ch=+p.off==1.5&&!ds.some(x=>x!=d&&half(w,x,p));
+  if(!cf&&!ch&&!cur)return '';
+  return `<div class="row"><span>${p.name}</span><select data-off="${p.id}"><option value="">${t('none')}</option>${cf?`<option value="full" ${cur=='full'?'selected':''}>${t('full')}</option>`:''}${ch||cur.startsWith('half')?ho(cur):''}</select></div>`}).join('');
+ ov(`<div class="tb"><b class="sp" style="text-align:left">${t('offd')} · ${dn(d)} ${d.slice(5)}</b>${btn('close','x','','g')}</div>`+(S.staff.length?rows:`<p class="mu">${t('nostaff')}</p>`),d);
+}
+function dayText(ws,d){
+ const w=W(ws),o=[`Break Time · ${dn(d)} ${d.slice(5)}`],gs=S.secs.map(q=>[q.name,q.id]);
+ if(S.staff.some(nos))gs.push([S.secs.length?t('nosec'):'','none']);
+ gs.forEach(([n,sid])=>{const es=ent(w,d,S.staff.filter(p=>dsec(p,d,w)==String(sid))).sort((a,b)=>(a.x?a.x.f:'').localeCompare(b.x?b.x.f:'')||a.p.name.localeCompare(b.p.name));
+  if(es.length)o.push('',...(n?[n]:[]),...es.map(e=>`${e.p.name} (${e.lab})`))});
+ const off=S.staff.filter(p=>full(w,d,p)||half(w,d,p)).map(p=>full(w,d,p)?p.name:`${p.name} (${hlab(w,d,p)})`);
+ if(off.length)o.push('',t('offd'),...off);
+ return o.join('\n');
+}
+async function shT(txt){
+ try{if(!navigator.share)throw 0;await navigator.share({text:txt})}
+ catch(e){if(e&&e.name=='AbortError')return;try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(_){prompt('',txt)}}
+}
+function pickDay(){
+ ov(`<div class="tb"><b class="sp" style="text-align:left">${t('pick')}</b>${btn('close','x','','g')}</div>`+[...Array(7)].map((_,i)=>{const d=add(S.hw,i);return `<div class="row">${btn('tday','file',`${dn(d)} ${d.slice(5)}`,'g',d)}</div>`}).join(''));
+}
+const ld=u=>new Promise((r,j)=>{const e=document.createElement('script');e.src=u;e.onload=r;e.onerror=j;document.head.appendChild(e)});
+async function mkPdf(){
+ toast(t('making'),120000);
+ const B='https://cdn.jsdelivr.net/npm/';
+ await ld(B+'html2canvas@1.4.1/dist/html2canvas.min.js');await ld(B+'jspdf@2.5.1/dist/jspdf.umd.min.js');
+ const w=document.createElement('div');
+ w.style.cssText='position:fixed;left:-99999px;top:0;width:max-content;padding:16px;background:#fff;color:#000;--bg:#f3f3f3;--fg:#000;--card:#fff;--ln:#999;--mu:#555;--fs:14px;font:14px/1.6 "Padauk","Noto Sans Myanmar","Myanmar Text",system-ui,sans-serif';
+ w.innerHTML=`<h2>Break Time · ${rng(S.hw)}</h2>`+grid(S.hw,0).replace('id="sc"','').replace('class="sc"','class="sc" style="overflow:visible"');
+ document.body.appendChild(w);
+ const cv=await html2canvas(w,{scale:2,backgroundColor:'#fff'});w.remove();
+ const pw=cv.width/2,ph=cv.height/2,pdf=new jspdf.jsPDF({orientation:pw>ph?'l':'p',unit:'px',format:[pw,ph],hotfixes:['px_scaling']});
+ pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,pw,ph);
+ return new File([pdf.output('blob')],`break-time-${S.hw}.pdf`,{type:'application/pdf'});
+}
+async function pdfShare(){
+ if(!S.hw)return;
+ try{pdfF=await mkPdf();toast('',1);
+  const can=navigator.canShare&&navigator.canShare({files:[pdfF]});
+  if(can){try{await navigator.share({files:[pdfF],title:'Break Time'});return}catch(e){if(e.name=='AbortError')return}}
+  ov(`<div class="tb">${can?btn('pshare','share',t('pdf')):''}${btn('pdl','file','PDF')}<span class="sp"></span>${btn('close','x','','g')}</div>`);
+ }catch(e){console.error(e);toast('',1);window.print()}
+}
+async function loadData(el){
+ const f=el.files[0];el.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());
+  if(!o||!Array.isArray(o.staff)||!Array.isArray(o.times))throw 0;
+  if(!confirm(t('rsq')))return;
+  S=o;norm();sv();R();toast(t('rsok'));
+ }catch(e){toast(t('rsbad'))}
+}
+const wipe=(x,f)=>Object.values(S.weeks).forEach(k=>['s','h','q'].forEach(g=>Object.values(k[g]||{}).forEach(m=>f(m,x))));
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a],[data-d]');if(!el)return;
+ if(el.dataset.d){const ia=v=='home'?hedit:(v=='edit'&&!W(S.wk).conf);if(ia)el.dataset.o?openOff(el.dataset.d):openDay(el.dataset.d,el.dataset.s);return}
+ const a=el.dataset.a,x=el.dataset.v;
+ if(['nav','sub','back'].includes(a))se=null;
+ if(a=='close'){$('#ov').remove();R();return}
+ if(a=='nav'){v=x;sub=null;hedit=0;if(x=='edit')who()}
+ else if(a=='prev')S.wk=add(S.wk,-7);
+ else if(a=='next')S.wk=add(S.wk,7);
+ else if(a=='bconf'){const w=W(S.wk);
+  if([...Array(7)].some((_,i)=>{const d=add(S.wk,i);return !Object.keys(w.s[d]||{}).length&&!Object.keys(w.h[d]||{}).length})){toast(t('need'));return}
+  w.conf=1;touch(S.wk);S.hw=S.wk;v='home';hedit=0}
+ else if(a=='hedit')hedit=hedit?0:1;
+ else if(a=='hw'){S.hw=x;hedit=0}
+ else if(a=='pdf'){pdfShare();return}
+ else if(a=='txt'){pickDay();return}
+ else if(a=='tday'){$('#ov').remove();shT(dayText(S.hw,x));return}
+ else if(a=='pshare'){navigator.share({files:[pdfF],title:'Break Time'}).catch(()=>{});return}
+ else if(a=='pdl'){const u=URL.createObjectURL(pdfF),k=document.createElement('a');k.href=u;k.download=pdfF.name;k.click();return}
+ else if(a=='sub')sub=x;
+ else if(a=='back')sub=null;
+ else if(a=='lang')S.lang=S.lang=='my'?'en':'my';
+ else if(a=='theme')S.theme=S.theme=='dark'?'light':'dark';
+ else if(a=='fb'){if(window.FB&&FB.act)FB.act(x);return}
+ else if(a=='me'){const n=prompt(t('whoq'),S.me);if(n&&n.trim())S.me=n.trim()}
+ else if(a=='bk'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),k=document.createElement('a');k.href=u;k.download='break-time-backup-'+iso(new Date())+'.json';k.click();return}
+ else if(a=='rs'){$('#bf').click();return}
+ else if(a=='sadd'){const n=$('#nm').value.trim();if(!n)return;S.staff.push({id:Date.now(),name:n,sids:[...document.querySelectorAll('#ns input:checked')].map(z=>z.value),off:+$('#no').value})}
+ else if(a=='secadd'){const n=$('#nm').value.trim();if(!n)return;S.secs.push({id:Date.now(),name:n})}
+ else if(a=='sedit'||a=='secedit')se=x;
+ else if(a=='sdone'){const n=$('#en').value.trim();if(n)S.staff.find(z=>z.id==se).name=n;se=null}
+ else if(a=='secdone'){const n=$('#en').value.trim();if(n)S.secs.find(z=>z.id==se).name=n;se=null}
+ else if(a=='sdel'){if(!confirm(t('del')))return;se=null;S.staff=S.staff.filter(z=>z.id!=x);wipe(x,(m,i)=>delete m[i])}
+ else if(a=='secdel'){if(!confirm(t('del')))return;se=null;S.secs=S.secs.filter(z=>z.id!=x);S.staff.forEach(p=>{p.sids=(p.sids||[]).filter(z=>z!=x)})}
+ else if(a=='hadd')S.hd.push({id:Date.now(),of:'10:00',ot:'15:00',wf:'15:00',wt:'22:00'});
+ else if(a=='hdel'){if(!confirm(t('del')))return;S.hd=S.hd.filter(z=>z.id!=x);Object.values(S.weeks).forEach(k=>Object.values(k.h||{}).forEach(m=>{for(const q in m)if(m[q]==x)m[q]=1}))}
+ else if(a=='tadd')S.times.push({id:Date.now(),f:'13:00',to:'15:00'});
+ else if(a=='tdel'){if(!confirm(t('del')))return;S.times=S.times.filter(z=>z.id!=x);Object.values(S.weeks).forEach(k=>Object.values(k.s||{}).forEach(m=>{for(const q in m)if(m[q]==x)delete m[q]}))}
+ sv();R();
+});
+document.addEventListener('change',e=>{
+ const el=e.target,d=el.dataset;
+ if(el.id=='bf'){loadData(el);return}
+ const ws=cws();
+ if(d.sid){const ds=$('#ov').dataset.date,w=W(ws);w.s[ds]=w.s[ds]||{};w.q[ds]=w.q[ds]||{};
+  if(el.value){w.s[ds][d.sid]=el.value;w.q[ds][d.sid]=d.gs}else{delete w.s[ds][d.sid];delete w.q[ds][d.sid]}
+  touch(ws);sv()}
+ else if(d.off){const ds=$('#ov').dataset.date,w=W(ws);w.s[ds]=w.s[ds]||{};w.h[ds]=w.h[ds]||{};const id=d.off;
+  if(el.value=='full'){w.s[ds][id]='off';delete w.h[ds][id]}
+  else if(el.value.startsWith('half')){if(w.s[ds][id]=='off')delete w.s[ds][id];w.h[ds][id]=+el.value.split(':')[1]||1}
+  else{if(w.s[ds][id]=='off')delete w.s[ds][id];delete w.h[ds][id]}
+  const p=S.staff.find(z=>z.id==id);
+  if(p&&+p.off==1.5&&el.value){
+   const nd=add(ds,1),nk=mon(pd(nd)),nw=W(nk),want=el.value=='full'?'half':'full',dd=[...Array(7)].map((_,i)=>add(nk,i));
+   const has=dd.some(x=>want=='full'?(nw.s[x]||{})[id]=='off':!!(nw.h[x]||{})[id]),busy=(nw.s[nd]||{})[id]=='off'||(nw.h[nd]||{})[id];
+   if(!has&&!busy){nw.s[nd]=nw.s[nd]||{};nw.h[nd]=nw.h[nd]||{};if(want=='full')nw.s[nd][id]='off';else nw.h[nd][id]=(S.hd[0]||{id:1}).id;touch(nk)}}
+  touch(ws);sv()}
+ else if(d.soff){S.staff.find(z=>z.id==d.soff).off=+el.value;sv()}
+ else if(d.ssid){const p=S.staff.find(z=>z.id==d.ssid);p.sids=(p.sids||[]).filter(z=>z!=el.value);if(el.checked)p.sids.push(el.value);sv()}
+ else if(d.tg){const g=[...document.querySelectorAll(`[data-tg="${d.tg}"]`)].map(z=>z.value);let h=+g[0]%12;if(g[2]=='PM')h+=12;const[li,k]=d.tg.split('|'),[L,id]=li.split(':');(L=='t'?S.times:S.hd).find(z=>z.id==id)[k]=pad(h)+':'+g[1];sv()}
+ else if(el.id=='fs')sv();
+});
+document.addEventListener('input',e=>{
+ if(e.target.id=='fs'){S.fs=+e.target.value;$('#fv').textContent=S.fs+'%';document.documentElement.style.setProperty('--fs',(20*S.fs/100)+'px')}
+});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+R();
+</script>
+<script>
+(async()=>{
+const cfg={apiKey:"AIzaSyARKz6sEPDfFx84ipoZeOVWzfPEyAueT9Q",authDomain:"break-time-9bc40.firebaseapp.com",projectId:"break-time-9bc40",storageBucket:"break-time-9bc40.firebasestorage.app",messagingSenderId:"552656506089",appId:"1:552656506089:web:14d78a5bd940bdd373b478"};
+const G={my:{load:'ချိတ်ဆက်နေသည်...',retry:'ပြန်ကြိုးစားမည်',local:'Login မလိုဘဲ ဒီအတိုင်းသုံးမည် (စမ်းသပ်ရန်)',vt:'Email အတည်ပြုပါ',vm:'အတည်ပြုရန် link ကို ဒီ Email သို့ ပို့ထားပါတယ်။ Email ထဲက link ကို နှိပ်ပြီးမှ အောက်ကခလုပ်ကို နှိပ်ပါ:',vd:'အတည်ပြုပြီးပါပြီ',rs:'ပြန်ပို့မည်',lo:'Log out',pw:'စကားဝှက် (အနည်းဆုံး ၆ လုံး)',su:'အကောင့်ဖွင့်မည်',li:'Login ဝင်မည်',fg:'စကားဝှက်မေ့နေလား?',hv:'အကောင့်ရှိပြီးသား — Login',nw:'အကောင့်အသစ်ဖွင့်မည်',rsent:'စကားဝှက်ပြန်ယူရန် link ကို Email သို့ ပို့ပြီးပါပြီ (Spam ကိုလည်း ကြည့်ပါ)',nv:'Email ကို မအတည်ပြုရသေးပါ',sent:'ပို့ပြီးပါပြီ',bad:'Email မမှန်ပါ',done:'ပြီးပါပြီ',chgm:'Email အသစ်သို့ အတည်ပြုရန် link ပို့ပြီးပါပြီ။ link နှိပ်ပြီးနောက် Email အသစ်နဲ့ ပြန် Login ဝင်ပါ',lc:'Log out လုပ်မလား?',dco:'ပိုင်ရှင်အကောင့်ကို ဖျက်ရင် ဒေတာအားလုံး ပျက်ပြီး တခြား Email တွေလည်း မဝင်နိုင်တော့ပါ။ ဖျက်မလား?',dcm:'ဒီအကောင့်ကို ဖျက်မလား? (ဒေတာကိုတော့ ပိုင်ရှင်ဆီမှာ ဆက်ရှိမည်)',needpw:'စကားဝှက် ထည့်ပါ',e1:'Email သို့မဟုတ် စကားဝှက် မှားနေပါတယ်',e2:'Email ပုံစံ မမှန်ပါ',e3:'ဒီ Email နဲ့ အကောင့်ရှိပြီးသားပါ',e4:'စကားဝှက်က အနည်းဆုံး ၆ လုံး လိုပါတယ်',e5:'ကြိုးစားမှု များလွန်းပါတယ်၊ ခဏစောင့်ပါ',e6:'အင်တာနက် ချိတ်ဆက်မှု မရပါ',e7:'ဒီအတိုင်း (file) ဖွင့်ရင် Login မရပါ၊ https link နဲ့ ဖွင့်ပါ',e8:'စကားဝှက်ပြန်ထည့်ပါ',e9:'ဝင်ခွင့် မရှိပါ (Firestore rules ကို စစ်ပါ)',noem:'Email ထည့်ပါ'},
+en:{load:'Connecting...',retry:'Retry',local:'Use without login (testing)',vt:'Verify your email',vm:'A verification link was sent to this email. Tap the link in the email, then press the button below:',vd:'I have verified',rs:'Resend',lo:'Log out',pw:'Password (min 6)',su:'Sign up',li:'Log in',fg:'Forgot password?',hv:'Have an account? Log in',nw:'Create an account',rsent:'A password reset link was sent to your email (check Spam too)',nv:'Email not verified yet',sent:'Sent',bad:'Invalid email',done:'Done',chgm:'A verification link was sent to the new email. After verifying, log in with the new email',lc:'Log out?',dco:'Deleting the owner account deletes all data and removes access for other emails. Delete?',dcm:'Delete this account? (Data stays with the owner)',needpw:'Enter your password',e1:'Wrong email or password',e2:'Invalid email',e3:'An account with this email already exists',e4:'Password needs at least 6 characters',e5:'Too many attempts, wait a moment',e6:'No internet connection',e7:'Login does not work when opened as a file; open the https link',e8:'Enter your password again',e9:'No access (check Firestore rules)',noem:'Enter an email'}};
+const g=k=>G[S.lang][k];
+const gate=document.getElementById('gate'),FB={};window.FB=FB;
+const SH=['staff','secs','times','hd','weeks'];
+let mode='load',msg='',ok=0,busy=0,auth,api={},db,wsRef,unsub,lastSent='',pt,user=null,pe='',pp='';
+const E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const errMsg=e=>({'auth/invalid-credential':g('e1'),'auth/wrong-password':g('e1'),'auth/user-not-found':g('e1'),'auth/invalid-email':g('e2'),'auth/email-already-in-use':g('e3'),'auth/weak-password':g('e4'),'auth/too-many-requests':g('e5'),'auth/network-request-failed':g('e6'),'auth/operation-not-supported-in-this-environment':g('e7'),'auth/requires-recent-login':g('e8'),'permission-denied':g('e9')}[e&&e.code]||(e&&(e.code||e.message))||'error');
+function draw(){
+ const a=document.getElementById('gE'),b=document.getElementById('gP');if(a)pe=a.value;if(b)pp=b.value;
+ if(mode=='app'){gate.style.display='none';return}
+ gate.style.display='flex';let h='';
+ if(mode=='load')h=`<p class="mu">${g('load')}</p>`;
+ else if(mode=='err')h=`<p>${E(msg)}</p><div class="tb"><button class="b" data-g="retry">${g('retry')}</button>${location.protocol=='file:'?`<button class="b g" data-g="local">${g('local')}</button>`:''}</div>`;
+ else if(mode=='verify')h=`<h2>${g('vt')}</h2><p>${g('vm')} <b>${E(user.email)}</b></p>${msg?`<p class="mu">${E(msg)}</p>`:''}<div class="tb"><button class="b" data-g="verified">${g('vd')}</button><button class="b g" data-g="resend">${g('rs')}</button><button class="b g" data-g="out">${g('lo')}</button></div>`;
+ else h=`<h2>Break Time</h2><input type="text" id="gE" placeholder="Email" autocomplete="username" value="${E(pe)}" style="width:100%;margin-bottom:8px"><input type="password" id="gP" placeholder="${g('pw')}" autocomplete="${mode=='signup'?'new-password':'current-password'}" value="${E(pp)}" style="width:100%;margin-bottom:8px">${msg?`<p style="color:${ok?'var(--ac)':'#c0392b'}">${E(msg)}</p>`:''}<div class="tb"><button class="b" data-g="${mode=='signup'?'signup':'login'}">${mode=='signup'?g('su'):g('li')}</button></div><div class="tb">${mode=='login'?`<a href="#" data-g="forgot">${g('fg')}</a>`:''}<a href="#" data-g="${mode=='signup'?'tologin':'tosignup'}">${mode=='signup'?g('hv'):g('nw')}</a><a href="#" data-g="lang">${S.lang=='my'?'English':'မြန်မာ'}</a></div>`;
+ gate.innerHTML=`<div class="gp">${h}</div>`;
+}
+const set=(m,o=0)=>{msg=m;ok=o};
+const shared=()=>{const o={};SH.forEach(k=>o[k]=S[k]);return o};
+function leave(){
+ if(unsub){unsub();unsub=null}wsRef=null;lastSent='';
+ if(FB.in){FB.in=0;FB.email=null;FB.emails=[];FB.owner=false;const keep={lang:S.lang,theme:S.theme,fs:S.fs};S=Object.assign(defS(),keep);norm();try{localStorage.setItem('bt1',JSON.stringify(S))}catch(e){}v='home';sub=null;hedit=0;R()}
+}
+FB.push=window.cloudPush=()=>{
+ if(!wsRef)return;clearTimeout(pt);
+ pt=setTimeout(async()=>{const d=JSON.stringify(shared());if(d===lastSent)return;lastSent=d;
+  try{await api.updateDoc(wsRef,{data:d,updatedAt:api.serverTimestamp(),updatedBy:user.email})}catch(e){console.error(e);lastSent='';toast(errMsg(e),4000)}},700);
+};
+async function enter(u){
+ await u.getIdToken(true);
+ const em=u.email.toLowerCase(),C=api.collection(db,'workspaces');
+ let r=await api.getDocs(api.query(C,api.where('uids','array-contains',u.uid))),d=r.docs[0];
+ if(!d){r=await api.getDocs(api.query(C,api.where('emails','array-contains',em)));d=r.docs[0];
+  if(d)await api.updateDoc(d.ref,{uids:api.arrayUnion(u.uid),['members.'+u.uid]:em})}
+ if(d){wsRef=d.ref;const x=d.data();
+  if(x.ownerUid==u.uid&&!(x.emails||[]).includes(em)){const old=(x.members||{})[u.uid];await api.updateDoc(wsRef,{emails:api.arrayUnion(em),['members.'+u.uid]:em});if(old&&old!=em)await api.updateDoc(wsRef,{emails:api.arrayRemove(old)})}
+  else if((x.members||{})[u.uid]!=em)await api.updateDoc(wsRef,{['members.'+u.uid]:em}).catch(()=>{})}
+ else{wsRef=api.doc(C);lastSent=JSON.stringify(shared());
+  await api.setDoc(wsRef,{ownerUid:u.uid,emails:[em],uids:[u.uid],members:{[u.uid]:em},data:lastSent,updatedAt:api.serverTimestamp(),updatedBy:em})}
+ FB.in=1;FB.email=em;S.me=em;
+ unsub=api.onSnapshot(wsRef,snap=>{
+  if(!snap.exists()){if(!FB.deleting){toast(g('e9'),4000);api.signOut(auth)}return}
+  const x=snap.data();FB.cur=x;FB.emails=x.emails||[];FB.owner=x.ownerUid==u.uid;
+  if(!snap.metadata.hasPendingWrites&&typeof x.data=='string'&&x.data!==lastSent){
+   try{const o=JSON.parse(x.data);SH.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});norm();lastSent=x.data;localStorage.setItem('bt1',JSON.stringify(S))}catch(e){console.error(e)}}
+  const ae=document.activeElement;if(!(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&!document.getElementById('gate').contains(ae)&&document.getElementById('m').contains(ae)))R();
+ },err=>{console.error(err);if(err.code=='permission-denied'){toast(g('e9'),4000);api.signOut(auth)}});
+ mode='app';draw();R();
+}
+FB.act=async x=>{
+ const val=id=>((document.getElementById(id)||{}).value||'').trim();
+ try{
+  if(x=='add'){const e=val('aAdd').toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e)){toast(g('bad'));return}await api.updateDoc(wsRef,{emails:api.arrayUnion(e)});toast(g('done'))}
+  else if(x.startsWith('rm:')){const e=x.slice(3),m=(FB.cur&&FB.cur.members)||{},rm=Object.keys(m).filter(k=>m[k]==e),u={emails:api.arrayRemove(e)};
+   if(rm.length){u.uids=((FB.cur&&FB.cur.uids)||[]).filter(k=>!rm.includes(k));rm.forEach(k=>u['members.'+k]=api.deleteField())}
+   await api.updateDoc(wsRef,u);toast(g('done'))}
+  else if(x=='chg'){const ne=val('aNew').toLowerCase(),pw=(document.getElementById('aPw')||{}).value||'';if(!/^\S+@\S+\.\S+$/.test(ne)){toast(g('bad'));return}if(!pw){toast(g('needpw'));return}
+   await api.reauthenticateWithCredential(user,api.EmailAuthProvider.credential(user.email,pw));await api.verifyBeforeUpdateEmail(user,ne);toast(g('chgm'),7000)}
+  else if(x=='out'){if(confirm(g('lc')))await api.signOut(auth)}
+  else if(x=='del'){const pw=(document.getElementById('aPw')||{}).value||'';if(!pw){toast(g('needpw'));return}if(!confirm(g(FB.owner?'dco':'dcm')))return;
+   await api.reauthenticateWithCredential(user,api.EmailAuthProvider.credential(user.email,pw));FB.deleting=1;
+   if(FB.owner)await api.deleteDoc(wsRef);else await api.updateDoc(wsRef,{uids:api.arrayRemove(user.uid),['members.'+user.uid]:api.deleteField()});
+   const uu=user;if(unsub){unsub();unsub=null}wsRef=null;await api.deleteUser(uu);FB.deleting=0}
+ }catch(e){FB.deleting=0;console.error(e);toast(errMsg(e),5000)}
+};
+gate.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-g]');if(!el)return;e.preventDefault();
+ const a=el.dataset.g,em=((document.getElementById('gE')||{}).value||'').trim(),pw=(document.getElementById('gP')||{}).value||'';
+ if(a=='tosignup'||a=='tologin'){mode=a=='tosignup'?'signup':'login';set('');draw();return}
+ if(a=='lang'){S.lang=S.lang=='my'?'en':'my';sv();draw();return}
+ if(a=='retry'){location.reload();return}
+ if(a=='local'){mode='app';draw();return}
+ if(busy)return;busy=1;
+ try{
+  if(a=='login'){await api.signInWithEmailAndPassword(auth,em,pw)}
+  else if(a=='signup'){const c=await api.createUserWithEmailAndPassword(auth,em,pw);try{await api.sendEmailVerification(c.user)}catch(_){}}
+  else if(a=='forgot'){if(!em){set(g('noem'));draw()}else{await api.sendPasswordResetEmail(auth,em);set(g('rsent'),1);draw()}}
+  else if(a=='verified'){await auth.currentUser.reload();if(auth.currentUser.emailVerified){mode='load';draw();await enter(auth.currentUser)}else{set(g('nv'));draw()}}
+  else if(a=='resend'){await api.sendEmailVerification(auth.currentUser);set(g('sent'),1);draw()}
+  else if(a=='out'){await api.signOut(auth)}
+ }catch(err){console.error(err);set(errMsg(err));if(mode=='load'){mode='err'}draw()}
+ busy=0;
+});
+draw();
+const to=setTimeout(()=>{if(mode=='load'){mode='err';set(g('e6'));draw()}},20000);
+try{
+ const B='https://www.gstatic.com/firebasejs/10.12.2/';
+ const [A,Au,Fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+ Object.assign(api,Au,Fs);
+ const app=A.initializeApp(cfg);auth=Au.getAuth(app);db=Fs.getFirestore(app);
+ Au.onAuthStateChanged(auth,async u=>{
+  user=u;clearTimeout(to);
+  if(!u){leave();mode='login';set('');draw();return}
+  if(!u.emailVerified){mode='verify';set('');draw();return}
+  mode='load';draw();
+  try{await enter(u)}catch(e){console.error(e);mode='err';set(errMsg(e));draw()}
+ });
+}catch(e){console.error(e);clearTimeout(to);mode='err';set(g('e6'));draw()}
+})();
+</script>
+</body></html>
