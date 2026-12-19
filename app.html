@@ -2095,17 +2095,16 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     try { localStorage.removeItem('pngCache'); } catch(e){}
     try { if (window.FB && FB.dropVoucherCache) FB.dropVoucherCache(); } catch(e){}
     var p = window.FB ? FB.signOut() : Promise.resolve();
-    p.then(function(){ ctx.user = null; ctx.isOwner = false; ctx.plat = false; ctx.staff = false; ctx.editing = false; ctx.status = ''; ctx.showSettings = ctx.showAdd = ctx.showStaff = ctx.showPw = ctx.showLang = ctx.showMB = false; render(); }, function(){});
+    p.then(function(){ ctx.user = null; ctx.isOwner = false; ctx.plat = false; ctx.staff = false; ctx.editing = false; ctx.status = ''; ctx.showAcct = false; ctx.showSettings = ctx.showAdd = ctx.showStaff = ctx.showPw = ctx.showLang = ctx.showMB = false; render(); }, function(){});
   }
   function loginPage(kids){
     kids.push(el('h1', {text:t('title')}));
     var box = el('div', {class:'sheet panel'});
-    box.appendChild(el('h2', {style:'margin:0;padding:14px 14px 0', text: ctx.authMode === 'staff' ? t('tabstaff') : t('tableader')}));
-    box.appendChild(el('p', {class:'hint', text: ctx.authMode === 'staff' ? t('stafftip') : t('leadertip')}));
-    var idInp = el('input', {class:'qty', type: ctx.authMode === 'staff' ? 'text' : 'email', autocomplete: ctx.authMode === 'staff' ? 'username' : 'email', id:'au-id', autocapitalize:'none', autocorrect:'off', spellcheck:'false', style:'width:100%;text-align:left'});
-    var pwInp = el('input', {class:'qty', type:'password', autocomplete:'current-password', id:'au-pw', style:'width:100%;text-align:left'});
-    box.appendChild(el('label', {class:'frow multi', 'for':'au-id'}, el('span', {class:'n', style:'font-size:12px;color:var(--muted)', text: ctx.authMode === 'staff' ? t('name') : t('email')}), el('span', {class:'f'}, idInp)));
-    box.appendChild(el('label', {class:'frow multi', 'for':'au-pw'}, el('span', {class:'n', style:'font-size:12px;color:var(--muted)', text:t('pw')}), el('span', {class:'f'}, pwInp)));
+    box.appendChild(el('div', {style:'height:12px'}));
+    var idInp = el('input', {class:'qty', type: ctx.authMode === 'staff' ? 'text' : 'email', autocomplete: ctx.authMode === 'staff' ? 'username' : 'email', id:'au-id', autocapitalize:'none', autocorrect:'off', spellcheck:'false', placeholder: ctx.authMode === 'staff' ? t('name') : t('email'), 'aria-label': ctx.authMode === 'staff' ? t('name') : t('email'), style:'width:100%;text-align:left'});
+    var pwInp = el('input', {class:'qty', type:'password', autocomplete:'current-password', id:'au-pw', placeholder:t('pw'), 'aria-label':t('pw'), style:'width:100%;text-align:left'});
+    box.appendChild(el('div', {style:'padding:0 14px 10px'}, idInp));
+    box.appendChild(el('div', {style:'padding:0 14px 10px'}, pwInp));
     var msg = el('p', {class:'hint', id:'au-msg', text:ctx.authMsg});
     function run(kind){
       var idv = idInp.value.trim(), pw = pwInp.value;
@@ -2130,7 +2129,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     box.appendChild(row);
     if (ctx.authMode === 'leader'){
       box.appendChild(el('button', {type:'button', class:'linkbtn', style:'padding:4px 14px;min-height:40px', text:t('forgot') + '?', onclick:function(){ run('reset'); }}));
-      box.appendChild(el('p', {class:'hint', style:'padding:0 14px', text:t('forgothint')}));
     }
     box.appendChild(msg);
     kids.push(box);
@@ -4002,9 +4000,10 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     T.remove = {en:'Remove', my:'ဖယ်ရန်', ne:'हटाउनुहोस्', zh:'移除'};
     T.add = {en:'Add', my:'ထည့်ရန်', ne:'थप्नुहोस्', zh:'添加'};
   })();
+  T.acctrow = {en:'Account', my:'အကောင့်', ne:'खाता', zh:'账户'};
   function tabGo(key){
     if (!ctx.user){ ctx.afterLogin = key; ctx.authMsg = t('signinfirst'); render(); try { window.scrollTo(0, 0); } catch(e){} return; }
-    if (key === 'settings'){ ctx.showSettings = true; render(); try { window.scrollTo(0, 0); } catch(e){} return; }
+    if (key === 'settings'){ ctx.showSettings = true; ctx.showAcct = false; render(); try { window.scrollTo(0, 0); } catch(e){} return; }
     ctx.showSettings = false; ctx.itemEdit = false; ctx.addFor = null; ctx.vGate = null; ctx.vEdit = null;
     if (key === 'outlets' && CUR.name){ go('#outletinfo'); return; }
     if (key === 'outlets' && solo()){ go('#outletinfo'); return; }
@@ -4041,30 +4040,36 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     return el('button', {type:'button', class:'srow' + (danger ? ' danger' : ''), onclick:onclick}, ic, el('span', {class:'slabel', text:label}));
   }
   function settingsPage(kids){
-    kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showEmail','showLeaders','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else { ctx.showSettings = false; } render(); }}))));
-    kids.push(el('h1', {text:t('settings')}));
-    if (!['showAdd','showStaff','showTransfer','showPw','showEmail','showLeaders','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; }).length) kids.push(profileHead());
-    if (ctx.isOwner && !ctx.staff && !['showAdd','showStaff','showTransfer','showPw','showEmail','showLeaders','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; }).length) kids.push(howBox('settings'));
+    kids.push(topbarOf(el('nav', {class:'crumbs'}, el('a', {href:'#', text:'\u2190 ' + t('setback'), onclick:function(ev){ ev.preventDefault(); var of = ['showAdd','showStaff','showTransfer','showPw','showEmail','showLeaders','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; }); if (of.length){ of.forEach(function(f){ ctx[f] = false; }); } else if (ctx.showAcct){ ctx.showAcct = false; } else { ctx.showSettings = false; } render(); }}))));
+    kids.push(el('h1', {text: ctx.showAcct ? t('acctrow') : t('settings')}));
+    if (!ctx.showAcct && !['showAdd','showStaff','showTransfer','showPw','showEmail','showLeaders','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; }).length) kids.push(profileHead());
+    if (!ctx.showAcct && ctx.isOwner && !ctx.staff && !['showAdd','showStaff','showTransfer','showPw','showEmail','showLeaders','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; }).length) kids.push(howBox('settings'));
     var openFlag = ['showAdd','showStaff','showTransfer','showPw','showEmail','showLeaders','showLang','showHelp','showTheme','showVpw','showMonthly','showProfile','showDel'].filter(function(f){ return ctx[f]; })[0] || '';
     function flagRow(icon, label, flag, panelFn){
       if (openFlag && openFlag !== flag) return;
       kids.push(srow(icon, label, function(){ ctx[flag] = !ctx[flag]; if (ctx[flag]){ try { history.pushState({sf:1}, ''); } catch(e){} } render(); }));
       if (ctx[flag]){ var p = panelFn(); var w = el('div', {class:'spanel'}); w.appendChild(p); kids.push(w); }
     }
-    flagRow('profile', t('profilerow'), 'showProfile', profilePanel);
-    if (CUR.name) flagRow('chart', t('monthlyrow'), 'showMonthly', monthlyPanel);
-    if (ctx.isOwner){
-      if (R.outlets.length){
-        flagRow('staff', t('staffacc'), 'showStaff', staffMembersPanel);
-        flagRow('transfer', t('leadertransfer'), 'showTransfer', function(){ return staffAccessPanel('transfer'); });
+    var ACF = ['showProfile','showStaff','showTransfer','showLeaders','showEmail','showPw','showVpw','showDel'];
+    var inAcct = !!ctx.showAcct || ACF.indexOf(openFlag) >= 0;
+    if (!inAcct) kids.push(srow('profile', t('acctrow'), function(){ ctx.showAcct = true; try { history.pushState({sf:1}, ''); } catch(e){} render(); }));
+    if (inAcct){
+      flagRow('profile', t('profilerow'), 'showProfile', profilePanel);
+      if (ctx.isOwner){
+        if (R.outlets.length){
+          flagRow('staff', t('staffacc'), 'showStaff', staffMembersPanel);
+          flagRow('transfer', t('leadertransfer'), 'showTransfer', function(){ return staffAccessPanel('transfer'); });
+        }
+        flagRow('mail', t('addemail'), 'showLeaders', addLeaderBlock);
+        flagRow('mail', t('chemail'), 'showEmail', changeEmailBlock);
+        flagRow('key', t('chpw'), 'showPw', changePwBlock);
+        if (CUR.name) flagRow('key', t('vpwrow'), 'showVpw', vpwPanel);
       }
-      flagRow('mail', t('chemail'), 'showEmail', changeEmailBlock);
-      flagRow('mail', t('addemail'), 'showLeaders', addLeaderBlock);
-      flagRow('key', t('chpw'), 'showPw','showEmail','showLeaders', changePwBlock);
-      if (CUR.name) flagRow('key', t('vpwrow'), 'showVpw', vpwPanel);
+      if (!ctx.staff) flagRow('trash', t('delacct'), 'showDel', delAcctPanel);
+      if (!openFlag) kids.push(srow('out', t('signout'), function(){ doSignOut(); }, true));
+      return;
     }
-    if (!openFlag){
-    }
+    if (CUR.name) flagRow('chart', t('monthlyrow'), 'showMonthly', monthlyPanel);
     flagRow('moon', t('themelbl'), 'showTheme', function(){
       var curTh = document.documentElement.getAttribute('data-theme') || (effDark() ? 'dark' : 'light');
       var THS = [['light', t('lightmode'), '#ffffff'], ['dark', t('darkmode'), '#19202a'], ['sand', 'Sand', '#f6efe3'], ['sage', 'Sage', '#e9f1ea'], ['sky', 'Sky', '#e6f1fa'], ['rose', 'Rose', '#fbebee'], ['lavender', 'Lavender', '#efeafa']];
@@ -4099,8 +4104,6 @@ input.qty.low{border-color:var(--bad);color:var(--bad)}
     flagRow('help', t('helpq'), 'showHelp', helpPanel);
     if (!openFlag) kids.push(srow('doc', t('introrow'), function(){ try { localStorage.removeItem('pngOnb1'); } catch(e){} showIntro(); }));
     if (!openFlag) kids.push(srow('doc', t('privacyrow'), function(){ window.open('privacy.html', '_blank'); }));
-    if (!ctx.staff) flagRow('trash', t('delacct'), 'showDel', delAcctPanel);
-    if (!openFlag) kids.push(srow('out', t('signout'), function(){ doSignOut(); }, true));
   }
   function outletPage(kids){
     if (ctx.isOwner && !R.outlets.length && !ctx.autoSet){ ctx.autoSet = true; ctx.showAdd = true; }
