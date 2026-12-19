@@ -166,6 +166,18 @@ function timev(){
  ${S.hd.map(h=>te=='h:'+h.id?`<div class="row"><span style="flex:0">${t('restl')}</span>${tsel(h.id,'of',h.of,'h')}<span style="flex:0">–</span>${tsel(h.id,'ot',h.ot,'h')}<span style="flex:0;width:100%"></span><span style="flex:0">${t('workl')}</span>${tsel(h.id,'wf',h.wf,'h')}<span style="flex:0">–</span>${tsel(h.id,'wt',h.wt,'h')}${btn('tdone','save',t('save'))}${btn('hdel','trash','','g',h.id)}</div>`:`<div class="row"><span>${hl(h)}</span>${btn('tedit','edit',t('edit'),'g','h:'+h.id)}</div>`).join('')}
  <div class="tb" style="margin-top:12px">${btn('hadd','plus',t('add'))}</div>`;
 }
+function acctv(){
+ const f=window.FB||{};
+ return `<div class="tb">${btn('back','left','','g')}<b>${t('acct')}</b></div>
+ <div class="mu">${t('signed')}: <b>${f.email||'—'}</b>${f.owner?' ('+t('owner')+')':''}</div>
+ <div style="margin-top:16px"><b>${t('emails')}</b></div>
+ ${(f.emails||[]).map(e=>`<div class="row"><span>${e}</span>${f.owner&&e!=f.email?btn('fb','trash','','g','rm:'+esc(e)):''}</div>`).join('')}
+ ${f.owner?`<div class="tb" style="margin-top:8px"><input type="text" id="aAdd" placeholder="Email" style="flex:1">${btn('fb','plus',t('add'),'','add')}</div>`:''}
+ <div style="margin-top:16px"><b>${t('chg')}</b></div>
+ <div class="tb"><input type="text" id="aNew" placeholder="new@email.com" style="flex:1"></div>
+ <div class="tb"><input type="password" id="aPw" placeholder="${t('pw')}" style="flex:1">${btn('fb','save',t('chg'),'','chg')}</div>
+ <div class="tb" style="margin-top:18px">${btn('fb','left',t('logout'),'g','out')}${btn('fb','trash',t('delacct'),'g','del')}</div>`;
+}
 function R(){
  const o=$('#sc'),x=o?o.scrollLeft:0;
  document.documentElement.dataset.t=S.theme;
