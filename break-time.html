@@ -55,8 +55,8 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 <script>
 const P={home:'<path d="M3 11l9-8 9 8v10H3z"/>',edit:'<path d="M12 20h9M16.5 3.5l4 4L8 20l-5 1 1-5z"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',save:'<path d="M5 3h12l4 4v14H3V3zM7 3v6h8V3M7 21v-7h10v7"/>',check:'<path d="M4 12l5 5L20 6"/>',share:'<path d="M12 3v12M7 8l5-5 5 5M5 14v7h14v-7"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',layers:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',file:'<path d="M14 3H6v18h12V7zM14 3v4h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',ul:'<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>'};
 const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
-const T={my:{home:'ပင်မ',edit:'ပြင်ရန်',more:'နောက်ထပ်',save:'သိမ်းမည်',conf:'အတည်ပြု',time:'အနားချိန်',staff:'ဝန်ထမ်း',sec:'အပိုင်း',acct:'အကောင့်',ownonly:'Email ထည့်ခြင်း၊ ဖျက်ခြင်းကို ပိုင်ရှင်သာ လုပ်နိုင်ပါတယ်',maxn:'အများဆုံး ၁၀ ယောက်ပြည့်ပါပြီ၊ ဖျက်မှ ထပ်ထည့်နိုင်မည်',morn:'မနက်ပိုင်း',rm:'ဖျက်မည်',night:'ညပိုင်း',signed:'ဝင်ထားသော Email',owner:'ပိုင်ရှင်',emails:'ဝင်ခွင့်ရှိသော Email များ',chg:'Email ပြောင်းမည်',pw:'စကားဝှက်',logout:'Log out',delacct:'အကောင့်ဖျက်မည်',lang:'ဘာသာစကား',theme:'အလင်း / အမှောင်',size:'စာလုံးအရွယ်',workr:'အလုပ်လုပ်သူ',brk:'အနားယူ',pdf:'PDF Share',txt:'စာသား Share',none:'—',noconf:'အတည်ပြုထားသော ဇယား မရှိသေးပါ',add:'ထည့်ရန်',name:'အမည်',need:'ရက် ၇ ရက်လုံးတွင် အချက်အလက် ထည့်ပါ',nostaff:'ဝန်ထမ်း အရင်ထည့်ပါ (နောက်ထပ် > ဝန်ထမ်း)',nosec:'အပိုင်းမရှိ',del:'ဖျက်မလား?',offd:'Offday',fullh:'Full — တစ်ရက်လုံးနားမည်',hdh:'Halfday',restl:'အလုပ်နား',workl:'အလုပ်ဆင်း',offt:'Offday ရက်',d1:'တစ်ရက်',d15:'တစ်ရက်ခွဲ',half:'Half',full:'Full',total:'စုစုပေါင်း',copied:'ကူးယူပြီးပါပြီ',making:'PDF ပြုလုပ်နေသည်...',pick:'ရက်တစ်ရက်ရွေးပါ',bk:'ဒေတာသိမ်းမည်',rs:'ဒေတာယူမည်',rsok:'ဒေတာယူပြီးပါပြီ',rsbad:'ဖိုင်မမှန်ပါ',rsq:'ယခုဒေတာအားလုံးကို အစားထိုးမလား?',memo:'မှတ်စု (Halfday)',memoh:'Halfday ဖြစ်သူအတွက်သာ အနားချိန်ရွေးစာရင်း အပေါ်ဆုံးမှာ ပေါ်ပါမယ်',by:'ပြင်သူ',lockd:'အတည်ပြုပြီးပါပြီ — ပြင်ရန် Home မှာ Edit နှိပ်ပါ',whoq:'သင့်အမည် ရိုက်ထည့်ပါ (အချက်အလက်ထည့်သူ မှတ်ရန်)',me:'အသုံးပြုသူအမည်',langv:'မြန်မာ',d:['တနင်္ဂနွေ','တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ']},
-en:{home:'Home',edit:'Edit',more:'More',save:'Save',conf:'Confirm',time:'Break time',staff:'Staff',sec:'Section',acct:'Account',ownonly:'Only the owner can add or remove emails',maxn:'Limit of 10 reached; remove one to add another',morn:'Morning',rm:'Delete',night:'Night',signed:'Signed in as',owner:'owner',emails:'Emails with access',chg:'Change email',pw:'Password',logout:'Log out',delacct:'Delete account',lang:'Language',theme:'Light / Dark',size:'Text size',workr:'Working',brk:'On break',pdf:'PDF Share',txt:'Text Share',none:'—',noconf:'No confirmed schedule yet',add:'Add',name:'Name',need:'Fill in all 7 days first',nostaff:'Add staff first (More > Staff)',nosec:'No section',del:'Delete?',offd:'Offday',fullh:'Full — off the whole day',hdh:'Halfday',restl:'Off',workl:'Work',offt:'Offday days',d1:'1 day',d15:'1.5 days',half:'Half',full:'Full',total:'Total',copied:'Copied',making:'Making PDF...',pick:'Pick one day',bk:'Save data',rs:'Load data',rsok:'Data loaded',rsbad:'Invalid file',rsq:'Replace all current data?',memo:'Note (Halfday)',memoh:'Shown at the top of the break list, for Halfday staff only',by:'Edited by',lockd:'Confirmed — tap Edit on Home to change',whoq:'Enter your name (to record who edits)',me:'My name',langv:'English',d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']}};
+const T={my:{home:'ပင်မ',edit:'ပြင်ရန်',more:'နောက်ထပ်',save:'သိမ်းမည်',conf:'အတည်ပြု',time:'အနားချိန်',staff:'ဝန်ထမ်း',sec:'အပိုင်း',acct:'အကောင့်',newb:'အသစ်ကစမယ်',newq:'အသစ်ကစမလား? ယခုထည့်ထားတာတွေ ပျက်သွားပါမယ်',repl:'ဒီရက်သတ္တပတ်ကို အတည်ပြုပြီးသား ရှိပါတယ်။ အစားထိုးမလား?',ownonly:'Email ထည့်ခြင်း၊ ဖျက်ခြင်းကို ပိုင်ရှင်သာ လုပ်နိုင်ပါတယ်',maxn:'အများဆုံး ၁၀ ယောက်ပြည့်ပါပြီ၊ ဖျက်မှ ထပ်ထည့်နိုင်မည်',morn:'မနက်ပိုင်း',rm:'ဖျက်မည်',night:'ညပိုင်း',signed:'ဝင်ထားသော Email',owner:'ပိုင်ရှင်',emails:'ဝင်ခွင့်ရှိသော Email များ',chg:'Email ပြောင်းမည်',pw:'စကားဝှက်',logout:'Log out',delacct:'အကောင့်ဖျက်မည်',lang:'ဘာသာစကား',theme:'အလင်း / အမှောင်',size:'စာလုံးအရွယ်',workr:'အလုပ်လုပ်သူ',brk:'အနားယူ',pdf:'PDF Share',txt:'စာသား Share',none:'—',noconf:'အတည်ပြုထားသော ဇယား မရှိသေးပါ',add:'ထည့်ရန်',name:'အမည်',need:'ရက် ၇ ရက်လုံးတွင် အချက်အလက် ထည့်ပါ',nostaff:'ဝန်ထမ်း အရင်ထည့်ပါ (နောက်ထပ် > ဝန်ထမ်း)',nosec:'အပိုင်းမရှိ',del:'ဖျက်မလား?',offd:'Offday',fullh:'Full — တစ်ရက်လုံးနားမည်',hdh:'Halfday',restl:'အလုပ်နား',workl:'အလုပ်ဆင်း',offt:'Offday ရက်',d1:'တစ်ရက်',d15:'တစ်ရက်ခွဲ',half:'Half',full:'Full',total:'စုစုပေါင်း',copied:'ကူးယူပြီးပါပြီ',making:'PDF ပြုလုပ်နေသည်...',pick:'ရက်တစ်ရက်ရွေးပါ',bk:'ဒေတာသိမ်းမည်',rs:'ဒေတာယူမည်',rsok:'ဒေတာယူပြီးပါပြီ',rsbad:'ဖိုင်မမှန်ပါ',rsq:'ယခုဒေတာအားလုံးကို အစားထိုးမလား?',memo:'မှတ်စု (Halfday)',memoh:'Halfday ဖြစ်သူအတွက်သာ အနားချိန်ရွေးစာရင်း အပေါ်ဆုံးမှာ ပေါ်ပါမယ်',by:'ပြင်သူ',lockd:'အတည်ပြုပြီးပါပြီ — ပြင်ရန် Home မှာ Edit နှိပ်ပါ',whoq:'သင့်အမည် ရိုက်ထည့်ပါ (အချက်အလက်ထည့်သူ မှတ်ရန်)',me:'အသုံးပြုသူအမည်',langv:'မြန်မာ',d:['တနင်္ဂနွေ','တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ']},
+en:{home:'Home',edit:'Edit',more:'More',save:'Save',conf:'Confirm',time:'Break time',staff:'Staff',sec:'Section',acct:'Account',newb:'Start new',newq:'Start new? What you entered will be cleared',repl:'This week is already confirmed. Replace it?',ownonly:'Only the owner can add or remove emails',maxn:'Limit of 10 reached; remove one to add another',morn:'Morning',rm:'Delete',night:'Night',signed:'Signed in as',owner:'owner',emails:'Emails with access',chg:'Change email',pw:'Password',logout:'Log out',delacct:'Delete account',lang:'Language',theme:'Light / Dark',size:'Text size',workr:'Working',brk:'On break',pdf:'PDF Share',txt:'Text Share',none:'—',noconf:'No confirmed schedule yet',add:'Add',name:'Name',need:'Fill in all 7 days first',nostaff:'Add staff first (More > Staff)',nosec:'No section',del:'Delete?',offd:'Offday',fullh:'Full — off the whole day',hdh:'Halfday',restl:'Off',workl:'Work',offt:'Offday days',d1:'1 day',d15:'1.5 days',half:'Half',full:'Full',total:'Total',copied:'Copied',making:'Making PDF...',pick:'Pick one day',bk:'Save data',rs:'Load data',rsok:'Data loaded',rsbad:'Invalid file',rsq:'Replace all current data?',memo:'Note (Halfday)',memoh:'Shown at the top of the break list, for Halfday staff only',by:'Edited by',lockd:'Confirmed — tap Edit on Home to change',whoq:'Enter your name (to record who edits)',me:'My name',langv:'English',d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']}};
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>new Date(s+'T12:00:00');
@@ -65,13 +65,15 @@ const mon=d=>{d=new Date(d);d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)
 let S;try{S=JSON.parse(localStorage.getItem('bt1'))}catch(e){}
 const defS=()=>({staff:[],times:[{id:1,f:'13:00',to:'15:00'},{id:2,f:'15:00',to:'17:00'}],weeks:{},lang:'my',theme:'light',fs:70,wk:mon(new Date()),hw:'',hd:[],me:''});
 S=S||defS();
-const norm=()=>{S.hd=S.hd||[];S.secs=S.secs||[];S.weeks=S.weeks||{};S.me=S.me||'';S.staff.forEach(p=>{if(!p.sids)p.sids=p.sid?[String(p.sid)]:[]});S.lang=S.lang||'my';S.theme=S.theme||'light';S.fs=S.fs||70;S.wk=S.wk||mon(new Date())};
+const norm=()=>{S.hd=S.hd||[];S.secs=S.secs||[];S.weeks=S.weeks||{};S.drafts=S.drafts||{};Object.keys(S.weeks).forEach(k=>{if(!S.weeks[k].conf){S.drafts[k]=S.drafts[k]||S.weeks[k];delete S.weeks[k]}});S.me=S.me||'';S.staff.forEach(p=>{if(!p.sids)p.sids=p.sid?[String(p.sid)]:[]});S.lang=S.lang||'my';S.theme=S.theme||'light';S.fs=S.fs||70;S.wk=S.wk||mon(new Date())};
 norm();
-const sv=()=>{try{localStorage.setItem('bt1',JSON.stringify(S))}catch(e){}if(window.cloudPush)window.cloudPush()};
+const sv=()=>{const has=o=>Object.values(o||{}).some(m=>Object.keys(m).length);Object.keys(S.drafts).forEach(k=>{const w=S.drafts[k];if(!has(w.s)&&!has(w.h)&&!w.by)delete S.drafts[k]});try{localStorage.setItem('bt1',JSON.stringify(S))}catch(e){}if(window.cloudPush)window.cloudPush()};
 const t=k=>T[S.lang][k];
 const $=s=>document.querySelector(s);
 let v='home',sub=null,hedit=0,hview=0,adding=0,te=null,se=null,asked=0,pdfF,tt;
-const W=ws=>{const w=S.weeks[ws]||(S.weeks[ws]={});w.s=w.s||{};w.h=w.h||{};w.q=w.q||{};return w};
+const allW=()=>[...allW(),...Object.values(S.drafts)];
+const W=ws=>{const o=v=='edit'?S.drafts:S.weeks,w=o[ws]||(o[ws]={});w.s=w.s||{};w.h=w.h||{};w.q=w.q||{};return w};
+function moveDraft(nw){const o=S.wk;if(nw==o)return;const d=S.drafts[o];if(d){const nd=Object.assign({},d,{s:{},h:{},q:{}});for(let i=0;i<7;i++){const a=add(o,i),b=add(nw,i);['s','h','q'].forEach(f=>{if(d[f]&&d[f][a])nd[f][b]=d[f][a]})}delete S.drafts[o];S.drafts[nw]=nd}S.wk=nw}
 const cws=()=>v=='home'?S.hw:S.wk;
 const who=()=>{if(!S.me&&!asked){asked=1;const n=prompt(t('whoq'));if(n&&n.trim()){S.me=n.trim();sv()}}return S.me};
 const touch=ws=>{const w=W(ws);w.by=who();w.at=Date.now()};
@@ -134,7 +136,7 @@ function home(){
 function editv(){
  const w=W(S.wk);
  return `<div class="tb">${btn('prev','left','','g')}<div class="sp">${btn('cal','cal',`${dn(S.wk)} ${fd(S.wk)} → ${fd(add(S.wk,6))}`,'g')}</div>${btn('next','right','','g')}</div>
- ${w.conf?`<p class="mu">${t('lockd')}</p>`:`<div class="tb">${btn('bconf','check',t('conf'))}</div>`}${grid(S.wk,!w.conf)}${byL(w)}`;
+ <div class="tb">${btn('bconf','check',t('conf'))}${btn('anew','plus',t('newb'),'g')}</div>${grid(S.wk,true)}${byL(w)}`;
 }
 function morev(){
  const mi=(a,i,l,x='')=>`<button class="mi" data-a="${a}" ${x}>${ic(i,22)}<span>${l}</span></button>`;
@@ -254,7 +256,7 @@ async function loadData(el){
   S=o;norm();sv();R();toast(t('rsok'));
  }catch(e){toast(t('rsbad'))}
 }
-const wipe=(x,f)=>Object.values(S.weeks).forEach(k=>['s','h','q'].forEach(g=>Object.values(k[g]||{}).forEach(m=>f(m,x))));
+const wipe=(x,f)=>allW().forEach(k=>['s','h','q'].forEach(g=>Object.values(k[g]||{}).forEach(m=>f(m,x))));
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a],[data-d]');if(!el)return;
  if(el.dataset.d){const ia=v=='home'?hedit:(v=='edit'&&!W(S.wk).conf);if(ia)el.dataset.o?openOff(el.dataset.d):openDay(el.dataset.d,el.dataset.s);return}
@@ -262,11 +264,13 @@ document.addEventListener('click',e=>{
  if(['nav','sub','back'].includes(a)){se=null;adding=0;te=null}
  if(a=='close'){$('#ov').remove();R();return}
  if(a=='nav'){v=x;sub=null;hedit=0;hview=0;if(x=='edit')who()}
- else if(a=='prev')S.wk=add(S.wk,-7);
- else if(a=='next')S.wk=add(S.wk,7);
+ else if(a=='prev')moveDraft(add(S.wk,-7));
+ else if(a=='next')moveDraft(add(S.wk,7));
  else if(a=='bconf'){const w=W(S.wk);
   if([...Array(7)].some((_,i)=>{const d=add(S.wk,i);return !Object.keys(w.s[d]||{}).length&&!Object.keys(w.h[d]||{}).length})){toast(t('need'));return}
-  w.conf=1;touch(S.wk);S.hw=S.wk;v='home';hedit=0;hview=0}
+  if(S.weeks[S.wk]&&S.weeks[S.wk].conf&&!confirm(t('repl')))return;
+  const nw=JSON.parse(JSON.stringify(w));nw.conf=1;nw.by=who();nw.at=Date.now();S.weeks[S.wk]=nw;delete S.drafts[S.wk];S.hw=S.wk;v='home';hedit=0;hview=0}
+ else if(a=='anew'){if(!confirm(t('newq')))return;delete S.drafts[S.wk]}
  else if(a=='hedit')hedit=hedit?0:1;
  else if(a=='hw'){S.hw=x;hedit=0;hview=1}
  else if(a=='hback'){hview=0;hedit=0}
@@ -297,15 +301,15 @@ document.addEventListener('click',e=>{
  else if(a=='sdel'){if(!confirm(t('del')))return;se=null;S.staff=S.staff.filter(z=>z.id!=x);wipe(x,(m,i)=>delete m[i])}
  else if(a=='secdel'){if(!confirm(t('del')))return;se=null;S.secs=S.secs.filter(z=>z.id!=x);S.staff.forEach(p=>{p.sids=(p.sids||[]).filter(z=>z!=x)})}
  else if(a=='hadd'){const id=Date.now();S.hd.push({id,of:'10:00',ot:'15:00',wf:'15:00',wt:'22:00'});te='h:'+id}
- else if(a=='hdel'){if(!confirm(t('del')))return;te=null;S.hd=S.hd.filter(z=>z.id!=x);Object.values(S.weeks).forEach(k=>Object.values(k.h||{}).forEach(m=>{for(const q in m)if(m[q]==x)m[q]=1}))}
+ else if(a=='hdel'){if(!confirm(t('del')))return;te=null;S.hd=S.hd.filter(z=>z.id!=x);allW().forEach(k=>Object.values(k.h||{}).forEach(m=>{for(const q in m)if(m[q]==x)m[q]=1}))}
  else if(a=='tadd'){const id=Date.now();S.times.push({id,f:'13:00',to:'15:00'});te='t:'+id}
- else if(a=='tdel'){if(!confirm(t('del')))return;te=null;S.times=S.times.filter(z=>z.id!=x);Object.values(S.weeks).forEach(k=>Object.values(k.s||{}).forEach(m=>{for(const q in m)if(m[q]==x)delete m[q]}))}
+ else if(a=='tdel'){if(!confirm(t('del')))return;te=null;S.times=S.times.filter(z=>z.id!=x);allW().forEach(k=>Object.values(k.s||{}).forEach(m=>{for(const q in m)if(m[q]==x)delete m[q]}))}
  sv();R();
 });
 document.addEventListener('change',e=>{
  const el=e.target,d=el.dataset;
  if(el.id=='bf'){loadData(el);return}
- if(el.id=='dp'){if(el.value){S.wk=mon(pd(el.value));sv();R()}return}
+ if(el.id=='dp'){if(el.value){moveDraft(mon(pd(el.value)));sv();R()}return}
  const ws=cws();
  if(d.sid){const ds=$('#ov').dataset.date,w=W(ws);w.s[ds]=w.s[ds]||{};w.q[ds]=w.q[ds]||{};
   if(el.value){let val=el.value;if(val.startsWith('h:')){w.h[ds]=w.h[ds]||{};w.h[ds][d.sid]=+val.slice(2);val='memo'}w.s[ds][d.sid]=val;w.q[ds][d.sid]=d.gs}else{delete w.s[ds][d.sid];delete w.q[ds][d.sid]}
@@ -315,7 +319,7 @@ document.addEventListener('change',e=>{
   else if(el.value.startsWith('half')){if(w.s[ds][id]=='off')delete w.s[ds][id];w.h[ds][id]=+el.value.split(':')[1]||1}
   else{if(w.s[ds][id]=='off')delete w.s[ds][id];delete w.h[ds][id]}
   const p=S.staff.find(z=>z.id==id);
-  if(p&&+p.off==1.5&&el.value){
+  if(p&&+p.off==1.5&&el.value&&(v!='edit'||mon(pd(add(ds,1)))==ws)){
    const nd=add(ds,1),nk=mon(pd(nd)),nw=W(nk),want=el.value=='full'?'half':'full',dd=[...Array(7)].map((_,i)=>add(nk,i));
    const has=dd.some(x=>want=='full'?(nw.s[x]||{})[id]=='off':!!(nw.h[x]||{})[id]),busy=(nw.s[nd]||{})[id]=='off'||(nw.h[nd]||{})[id];
    if(!has&&!busy){nw.s[nd]=nw.s[nd]||{};nw.h[nd]=nw.h[nd]||{};if(want=='full')nw.s[nd][id]='off';else nw.h[nd][id]=(S.hd[0]||{id:1}).id;touch(nk)}}
@@ -343,7 +347,7 @@ const G={my:{load:'ချိတ်ဆက်နေသည်...',retry:'ပြန�
 en:{load:'Connecting...',retry:'Retry',local:'Use without login (testing)',vt:'Verify your email',vm:'A verification link was sent to this email. Tap the link in the email, then press the button below:',vd:'I have verified',rs:'Resend',lo:'Log out',pw:'Password (min 6)',su:'Sign up',li:'Log in',fg:'Forgot password?',hv:'Have an account? Log in',nw:'Create an account',rsent:'A password reset link was sent to your email (check Spam too)',nv:'Email not verified yet',sent:'Sent',bad:'Invalid email',done:'Done',chgm:'A verification link was sent to the new email. After verifying, log in with the new email',lc:'Log out?',dco:'Deleting the owner account deletes all data and removes access for other emails. Delete?',dcm:'Delete this account? (Data stays with the owner)',needpw:'Enter your password',e1:'Wrong email or password',e2:'Invalid email',e3:'An account with this email already exists',e4:'Password needs at least 6 characters',e5:'Too many attempts, wait a moment',e6:'No internet connection',e7:'Login does not work when opened as a file; open the https link',e8:'Enter your password again',e9:'No access (check Firestore rules)',noem:'Enter an email',max:'Maximum 10 people',delq:'Remove this email?'}};
 const g=k=>G[S.lang][k];
 const gate=document.getElementById('gate'),FB={};window.FB=FB;
-const SH=['staff','secs','times','hd','weeks'];
+const SH=['staff','secs','times','hd','weeks','drafts'];
 let mode='load',msg='',ok=0,busy=0,auth,api={},db,wsRef,unsub,lastSent='',pt,user=null,pe='',pp='';
 const E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const errMsg=e=>({'auth/invalid-credential':g('e1'),'auth/wrong-password':g('e1'),'auth/user-not-found':g('e1'),'auth/invalid-email':g('e2'),'auth/email-already-in-use':g('e3'),'auth/weak-password':g('e4'),'auth/too-many-requests':g('e5'),'auth/network-request-failed':g('e6'),'auth/operation-not-supported-in-this-environment':g('e7'),'auth/requires-recent-login':g('e8'),'permission-denied':g('e9')}[e&&e.code]||(e&&(e.code||e.message))||'error');
