@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="my"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Break Time</title>
 <style>
 :root{--bg:#f3f1ec;--fg:#1d2a2a;--card:#fffdf8;--ac:#0f766e;--ln:#d9d4c7;--mu:#6d7774;--fs:14px}
@@ -18,7 +18,7 @@ h2{font-size:1.25em;margin:0 0 10px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln)}
 nav button{flex:1;border:0;background:none;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mu);cursor:pointer}
 nav button.on{color:var(--ac);font-weight:700}
-.sc{overflow-x:auto;border:1px solid var(--ln);border-radius:8px;background:var(--card)}
+.sc{touch-action:pan-x pan-y;overflow-x:auto;border:1px solid var(--ln);border-radius:8px;background:var(--card)}
 table{border-collapse:collapse;min-width:100%}
 th,td{border:1px solid var(--ln);min-width:250px;vertical-align:top;padding:0}
 th{padding:6px 8px;text-align:center;background:var(--bg)}
@@ -51,12 +51,12 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 @media print{nav,.tb,.chips,.noprint,#ts{display:none!important}body{background:#fff;color:#000;padding:0}.pt{display:block}.sc{overflow:visible;border:0}th,td{color:#000}}
 </style></head><body>
 <main id="m"></main>
-<input type="file" id="bf" accept=".json,application/json" hidden><nav id="nv"></nav><div id="ts"></div><div id="gate" style="display:flex"><div class="gp"><p class="mu">Loading...</p></div></div>
+<input type="file" id="bf" accept=".json,application/json" hidden><nav id="nv"></nav><input type="date" id="dp" style="position:fixed;left:50%;top:140px;opacity:0;width:1px;height:1px;pointer-events:none"><div id="ts"></div><div id="gate" style="display:flex"><div class="gp"><p class="mu">Loading...</p></div></div>
 <script>
-const P={home:'<path d="M3 11l9-8 9 8v10H3z"/>',edit:'<path d="M12 20h9M16.5 3.5l4 4L8 20l-5 1 1-5z"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',save:'<path d="M5 3h12l4 4v14H3V3zM7 3v6h8V3M7 21v-7h10v7"/>',check:'<path d="M4 12l5 5L20 6"/>',share:'<path d="M12 3v12M7 8l5-5 5 5M5 14v7h14v-7"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',layers:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',file:'<path d="M14 3H6v18h12V7zM14 3v4h4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',ul:'<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>'};
+const P={home:'<path d="M3 11l9-8 9 8v10H3z"/>',edit:'<path d="M12 20h9M16.5 3.5l4 4L8 20l-5 1 1-5z"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',save:'<path d="M5 3h12l4 4v14H3V3zM7 3v6h8V3M7 21v-7h10v7"/>',check:'<path d="M4 12l5 5L20 6"/>',share:'<path d="M12 3v12M7 8l5-5 5 5M5 14v7h14v-7"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>',layers:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',file:'<path d="M14 3H6v18h12V7zM14 3v4h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',ul:'<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>'};
 const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
-const T={my:{home:'ပင်မ',edit:'ပြင်ရန်',more:'နောက်ထပ်',save:'သိမ်းမည်',conf:'အတည်ပြု',time:'အနားချိန်',staff:'ဝန်ထမ်း',sec:'အပိုင်း',acct:'အကောင့်',signed:'ဝင်ထားသော Email',owner:'ပိုင်ရှင်',emails:'ဝင်ခွင့်ရှိသော Email များ',chg:'Email ပြောင်းမည်',pw:'စကားဝှက်',logout:'Log out',delacct:'အကောင့်ဖျက်မည်',lang:'ဘာသာစကား',theme:'အလင်း / အမှောင်',size:'စာလုံးအရွယ်',workr:'အလုပ်လုပ်သူ',brk:'အနားယူ',pdf:'PDF Share',txt:'စာသား Share',none:'—',noconf:'အတည်ပြုထားသော ဇယား မရှိသေးပါ',add:'ထည့်ရန်',name:'အမည်',need:'ရက် ၇ ရက်လုံးတွင် အချက်အလက် ထည့်ပါ',nostaff:'ဝန်ထမ်း အရင်ထည့်ပါ (နောက်ထပ် > ဝန်ထမ်း)',nosec:'အပိုင်းမရှိ',del:'ဖျက်မလား?',offd:'Offday',fullh:'Full — တစ်ရက်လုံးနားမည်',hdh:'Halfday',restl:'အလုပ်နား',workl:'အလုပ်ဆင်း',offt:'Offday ရက်',d1:'တစ်ရက်',d15:'တစ်ရက်ခွဲ',half:'Half',full:'Full',total:'စုစုပေါင်း',copied:'ကူးယူပြီးပါပြီ',making:'PDF ပြုလုပ်နေသည်...',pick:'ရက်တစ်ရက်ရွေးပါ',bk:'ဒေတာသိမ်းမည်',rs:'ဒေတာယူမည်',rsok:'ဒေတာယူပြီးပါပြီ',rsbad:'ဖိုင်မမှန်ပါ',rsq:'ယခုဒေတာအားလုံးကို အစားထိုးမလား?',memo:'မှတ်စု (Halfday)',memoh:'Halfday ဖြစ်သူအတွက်သာ အနားချိန်ရွေးစာရင်း အပေါ်ဆုံးမှာ ပေါ်ပါမယ်',by:'ပြင်သူ',lockd:'အတည်ပြုပြီးပါပြီ — ပြင်ရန် Home မှာ Edit နှိပ်ပါ',whoq:'သင့်အမည် ရိုက်ထည့်ပါ (အချက်အလက်ထည့်သူ မှတ်ရန်)',me:'အသုံးပြုသူအမည်',langv:'မြန်မာ',d:['တနင်္ဂနွေ','တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ']},
-en:{home:'Home',edit:'Edit',more:'More',save:'Save',conf:'Confirm',time:'Break time',staff:'Staff',sec:'Section',acct:'Account',signed:'Signed in as',owner:'owner',emails:'Emails with access',chg:'Change email',pw:'Password',logout:'Log out',delacct:'Delete account',lang:'Language',theme:'Light / Dark',size:'Text size',workr:'Working',brk:'On break',pdf:'PDF Share',txt:'Text Share',none:'—',noconf:'No confirmed schedule yet',add:'Add',name:'Name',need:'Fill in all 7 days first',nostaff:'Add staff first (More > Staff)',nosec:'No section',del:'Delete?',offd:'Offday',fullh:'Full — off the whole day',hdh:'Halfday',restl:'Off',workl:'Work',offt:'Offday days',d1:'1 day',d15:'1.5 days',half:'Half',full:'Full',total:'Total',copied:'Copied',making:'Making PDF...',pick:'Pick one day',bk:'Save data',rs:'Load data',rsok:'Data loaded',rsbad:'Invalid file',rsq:'Replace all current data?',memo:'Note (Halfday)',memoh:'Shown at the top of the break list, for Halfday staff only',by:'Edited by',lockd:'Confirmed — tap Edit on Home to change',whoq:'Enter your name (to record who edits)',me:'My name',langv:'English',d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']}};
+const T={my:{home:'ပင်မ',edit:'ပြင်ရန်',more:'နောက်ထပ်',save:'သိမ်းမည်',conf:'အတည်ပြု',time:'အနားချိန်',staff:'ဝန်ထမ်း',sec:'အပိုင်း',acct:'အကောင့်',morn:'မနက်ပိုင်း',rm:'ဖျက်မည်',night:'ညပိုင်း',signed:'ဝင်ထားသော Email',owner:'ပိုင်ရှင်',emails:'ဝင်ခွင့်ရှိသော Email များ',chg:'Email ပြောင်းမည်',pw:'စကားဝှက်',logout:'Log out',delacct:'အကောင့်ဖျက်မည်',lang:'ဘာသာစကား',theme:'အလင်း / အမှောင်',size:'စာလုံးအရွယ်',workr:'အလုပ်လုပ်သူ',brk:'အနားယူ',pdf:'PDF Share',txt:'စာသား Share',none:'—',noconf:'အတည်ပြုထားသော ဇယား မရှိသေးပါ',add:'ထည့်ရန်',name:'အမည်',need:'ရက် ၇ ရက်လုံးတွင် အချက်အလက် ထည့်ပါ',nostaff:'ဝန်ထမ်း အရင်ထည့်ပါ (နောက်ထပ် > ဝန်ထမ်း)',nosec:'အပိုင်းမရှိ',del:'ဖျက်မလား?',offd:'Offday',fullh:'Full — တစ်ရက်လုံးနားမည်',hdh:'Halfday',restl:'အလုပ်နား',workl:'အလုပ်ဆင်း',offt:'Offday ရက်',d1:'တစ်ရက်',d15:'တစ်ရက်ခွဲ',half:'Half',full:'Full',total:'စုစုပေါင်း',copied:'ကူးယူပြီးပါပြီ',making:'PDF ပြုလုပ်နေသည်...',pick:'ရက်တစ်ရက်ရွေးပါ',bk:'ဒေတာသိမ်းမည်',rs:'ဒေတာယူမည်',rsok:'ဒေတာယူပြီးပါပြီ',rsbad:'ဖိုင်မမှန်ပါ',rsq:'ယခုဒေတာအားလုံးကို အစားထိုးမလား?',memo:'မှတ်စု (Halfday)',memoh:'Halfday ဖြစ်သူအတွက်သာ အနားချိန်ရွေးစာရင်း အပေါ်ဆုံးမှာ ပေါ်ပါမယ်',by:'ပြင်သူ',lockd:'အတည်ပြုပြီးပါပြီ — ပြင်ရန် Home မှာ Edit နှိပ်ပါ',whoq:'သင့်အမည် ရိုက်ထည့်ပါ (အချက်အလက်ထည့်သူ မှတ်ရန်)',me:'အသုံးပြုသူအမည်',langv:'မြန်မာ',d:['တနင်္ဂနွေ','တနင်္လာ','အင်္ဂါ','ဗုဒ္ဓဟူး','ကြာသပတေး','သောကြာ','စနေ']},
+en:{home:'Home',edit:'Edit',more:'More',save:'Save',conf:'Confirm',time:'Break time',staff:'Staff',sec:'Section',acct:'Account',morn:'Morning',rm:'Delete',night:'Night',signed:'Signed in as',owner:'owner',emails:'Emails with access',chg:'Change email',pw:'Password',logout:'Log out',delacct:'Delete account',lang:'Language',theme:'Light / Dark',size:'Text size',workr:'Working',brk:'On break',pdf:'PDF Share',txt:'Text Share',none:'—',noconf:'No confirmed schedule yet',add:'Add',name:'Name',need:'Fill in all 7 days first',nostaff:'Add staff first (More > Staff)',nosec:'No section',del:'Delete?',offd:'Offday',fullh:'Full — off the whole day',hdh:'Halfday',restl:'Off',workl:'Work',offt:'Offday days',d1:'1 day',d15:'1.5 days',half:'Half',full:'Full',total:'Total',copied:'Copied',making:'Making PDF...',pick:'Pick one day',bk:'Save data',rs:'Load data',rsok:'Data loaded',rsbad:'Invalid file',rsq:'Replace all current data?',memo:'Note (Halfday)',memoh:'Shown at the top of the break list, for Halfday staff only',by:'Edited by',lockd:'Confirmed — tap Edit on Home to change',whoq:'Enter your name (to record who edits)',me:'My name',langv:'English',d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']}};
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>new Date(s+'T12:00:00');
@@ -70,7 +70,7 @@ norm();
 const sv=()=>{try{localStorage.setItem('bt1',JSON.stringify(S))}catch(e){}if(window.cloudPush)window.cloudPush()};
 const t=k=>T[S.lang][k];
 const $=s=>document.querySelector(s);
-let v='home',sub=null,hedit=0,se=null,asked=0,pdfF,tt;
+let v='home',sub=null,hedit=0,hview=0,adding=0,te=null,se=null,asked=0,pdfF,tt;
 const W=ws=>{const w=S.weeks[ws]||(S.weeks[ws]={});w.s=w.s||{};w.h=w.h||{};w.q=w.q||{};return w};
 const cws=()=>v=='home'?S.hw:S.wk;
 const who=()=>{if(!S.me&&!asked){asked=1;const n=prompt(t('whoq'));if(n&&n.trim()){S.me=n.trim();sv()}}return S.me};
@@ -104,7 +104,7 @@ function cell(es){
 function grid(ws,ia){
  const w=W(ws),days=[...Array(7)].map((_,i)=>add(ws,i));
  const ta=(d,x='')=>ia?` class="tap" data-d="${d}"${x}`:'';
- let h=`<div class="sc" id="sc"><table><thead><tr>${days.map(d=>`<th${ta(d)}>${dn(d)}<br>${d.slice(5)}</th>`).join('')}</tr></thead><tbody>`;
+ let h=`<div class="sc" id="sc"><table><thead><tr>${days.map(d=>`<th${ta(d)}>${dn(d)}<br>${d.slice(5)}<br><span class="mu" style="font-weight:400;font-size:.9em">${t('total')} ${S.staff.length} · ${t('offd')} ${S.staff.filter(p=>full(w,d,p)).length} · ${t('half')} ${S.staff.filter(p=>half(w,d,p)&&!full(w,d,p)).length}</span></th>`).join('')}</tr></thead><tbody>`;
  const gs=S.secs.map(q=>[q.name,q.id]);
  if(S.staff.some(nos))gs.push([S.secs.length?t('nosec'):'','none']);
  gs.forEach(([n,sid])=>{
@@ -112,23 +112,28 @@ function grid(ws,ia){
   h+='<tr>'+days.map(d=>{const c=cell(ent(w,d,S.staff.filter(p=>dsec(p,d,w)==String(sid))));return `<td${ta(d,` data-s="${sid}"`)}>${c||(ia?'<div class="p mu">+</div>':'<div class="p">&nbsp;</div>')}</td>`}).join('')+'</tr>';
  });
  h+=`<tr><th class="sh" colspan="7"><span>${t('offd')}</span></th></tr><tr>`+days.map(d=>{const n=S.staff.filter(p=>full(w,d,p)||half(w,d,p)).map(p=>full(w,d,p)?p.name:`${p.name} (${hlab(w,d,p)})`);return `<td${ta(d,' data-o="1"')}><div class="p">${n.join('<br>')||(ia?'<span class="mu">+</span>':'&nbsp;')}</div></td>`}).join('')+'</tr>';
- h+=`<tr><th class="sh" colspan="7"><span>${t('total')} (${S.staff.length})</span></th></tr><tr class="w">`+days.map(d=>{const m=w.s[d]||{};return `<td><div class="p">`+ST().map(x=>{
-  const pr=S.staff.filter(p=>{if(full(w,d,p))return false;if(half(w,d,p)){const q=hp(w,d,p);return !q||(q.wf<=x.f&&q.wt>=x.to)}return true});
-  const b=pr.filter(p=>{const y=S.times.find(z=>z.id==m[p.id]);return y&&y.f<x.to&&y.to>x.f}).length;
-  return `<b>${rg(x)}</b><br>${t('workr')}: ${pr.length-b}<br>${t('brk')}: ${b}`}).join('<hr>')+'</div></td>'}).join('')+'</tr>';
+ const lo=S.times.length?ST()[0].f:'13:00',hi=S.times.length?[...S.times].sort((a,b)=>b.to.localeCompare(a.to))[0].to:'19:00';
+ const hrs=[];if(S.times.length){const a=Math.min(...S.times.map(x=>+x.f.split(':')[0])),b=Math.max(...S.times.map(x=>{const[hh,mm]=x.to.split(':').map(Number);return hh+(mm>0?1:0)}));for(let q=a;q<b;q++)hrs.push({f:pad(q)+':00',to:pad(q+1)+':00'})}
+ const pres=(d,p,fn)=>{if(full(w,d,p))return false;if(!half(w,d,p))return true;const q=hp(w,d,p);return !q||fn(q)};
+ h+=`<tr><th class="sh" colspan="7"><span>${t('brk')}</span></th></tr><tr class="w">`+days.map(d=>{const m=w.s[d]||{};return `<td><div class="p">`+(ST().map(x=>`${rg(x)}: <b>${S.staff.filter(p=>m[p.id]==x.id&&!full(w,d,p)).length}</b>`).join('<br>')||'&nbsp;')+'</div></td>'}).join('')+'</tr>';
+ h+=`<tr><th class="sh" colspan="7"><span>${t('workr')}</span></th></tr><tr class="w">`+days.map(d=>{const m=w.s[d]||{},L=[[t('morn'),S.staff.filter(p=>pres(d,p,q=>q.wf<lo)).length]];
+  hrs.forEach(x=>{const pr=S.staff.filter(p=>pres(d,p,q=>q.wf<=x.f&&q.wt>=x.to)),b=pr.filter(p=>{const y=S.times.find(z=>z.id==m[p.id]);return y&&y.f<x.to&&y.to>x.f}).length;L.push([rg(x),pr.length-b])});
+  L.push([t('night'),S.staff.filter(p=>pres(d,p,q=>q.wt>hi)).length]);
+  return `<td><div class="p">`+L.map(([a,b])=>`${a}: <b>${b}</b>`).join('<br>')+'</div></td>'}).join('')+'</tr>';
  return h+'</tbody></table></div>';
 }
+const fd=d=>d.slice(8)+'/'+d.slice(5,7),wkl=ws=>fd(ws)+'-'+fd(add(ws,6));
 function home(){
  const c=Object.keys(S.weeks).filter(k=>S.weeks[k].conf).sort().reverse();
  if(!c.length)return `<h2>${t('home')}</h2><p class="mu">${t('noconf')}</p>`;
- if(!c.includes(S.hw))S.hw=c[0];
- return `<div class="chips">${c.map(k=>`<button class="b ${k==S.hw?'on':''}" data-a="hw" data-v="${k}">${rng(k)}</button>`).join('')}</div>
- <h2 class="pt">Break Time ${rng(S.hw)}</h2>${grid(S.hw,hedit)}${byL(W(S.hw))}
- <div class="tb" style="margin-top:12px">${btn('hedit',hedit?'save':'edit',hedit?t('save'):t('edit'))}${btn('pdf','share',t('pdf'))}${btn('txt','file',t('txt'))}</div>`;
+ if(!hview||!c.includes(S.hw))return `<h2>${t('home')}</h2>`+c.map(k=>`<button class="mi" data-a="hw" data-v="${k}">${ic('file',22)}<span>Break Time ${wkl(k)}</span></button>`).join('');
+ return `<div class="tb">${btn('hback','left','','g')}<b>Break Time ${wkl(S.hw)}</b></div>
+ <h2 class="pt">Break Time ${wkl(S.hw)}</h2>${grid(S.hw,hedit)}${byL(W(S.hw))}
+ <div class="tb" style="margin-top:12px">${btn('hedit',hedit?'save':'edit',hedit?t('save'):t('edit'))}${btn('pdf','share',t('pdf'))}${btn('txt','file',t('txt'))}${btn('hdelw','trash',t('rm'),'g')}</div>`;
 }
 function editv(){
  const w=W(S.wk);
- return `<div class="tb">${btn('prev','left','','g')}<div class="sp"><b>${rng(S.wk)}</b></div>${btn('next','right','','g')}</div>
+ return `<div class="tb">${btn('prev','left','','g')}<div class="sp">${btn('cal','cal',`${dn(S.wk)} ${fd(S.wk)} → ${fd(add(S.wk,6))}`,'g')}</div>${btn('next','right','','g')}</div>
  ${w.conf?`<p class="mu">${t('lockd')}</p>`:`<div class="tb">${btn('bconf','check',t('conf'))}</div>`}${grid(S.wk,!w.conf)}${byL(w)}`;
 }
 function morev(){
@@ -142,37 +147,24 @@ const chk=(p,a)=>S.secs.map(q=>`<label class="ck"><input type="checkbox" value="
 const offO=c=>`<option value="1" ${+c!=1.5?'selected':''}>${t('d1')}</option><option value="1.5" ${+c==1.5?'selected':''}>${t('d15')}</option>`;
 function staffv(){
  return `<div class="tb">${btn('back','left','','g')}<b>${t('staff')}</b></div>
- <div class="tb"><input type="text" id="nm" placeholder="${t('name')}"></div>
- <div id="ns" style="margin-bottom:10px">${chk(null,'')}</div>
- <div class="tb"><span class="mu">${t('offt')}</span><select id="no">${offO(1)}</select>${btn('sadd','save',t('save'))}</div>
+ ${adding?`<div style="margin-bottom:12px"><div class="tb"><input type="text" id="nm" placeholder="${t('name')}" style="flex:1"></div><div id="ns" style="margin-bottom:8px">${chk(null,'')}</div><div class="tb"><span class="mu">${t('offt')}</span><select id="no">${offO(1)}</select>${btn('sadd','save',t('save'))}${btn('addx','x','','g')}</div></div>`:`<div class="tb">${btn('addo','plus',t('add'))}</div>`}
  ${S.staff.map(p=>p.id==se?`<div class="row"><input type="text" id="en" value="${esc(p.name)}" style="flex:1">${btn('sdone','save',t('save'))}${btn('sdel','trash','','g',p.id)}<div style="width:100%">${chk(p,`data-ssid="${p.id}"`)}</div><div style="width:100%"><span class="mu">${t('offt')}</span> <select data-soff="${p.id}">${offO(p.off)}</select></div></div>`:`<div class="row"><span>${p.name}</span>${btn('sedit','edit',t('edit'),'g',p.id)}</div>`).join('')}`;
 }
 function secv(){
  return `<div class="tb">${btn('back','left','','g')}<b>${t('sec')}</b></div>
- <div class="tb"><input type="text" id="nm" placeholder="${t('name')}">${btn('secadd','save',t('save'))}</div>
+ ${adding?`<div class="tb" style="margin-bottom:12px"><input type="text" id="nm" placeholder="${t('name')}" style="flex:1">${btn('secadd','save',t('save'))}${btn('addx','x','','g')}</div>`:`<div class="tb">${btn('addo','plus',t('add'))}</div>`}
  ${S.secs.map(q=>q.id==se?`<div class="row"><input type="text" id="en" value="${esc(q.name)}" style="flex:1">${btn('secdone','save',t('save'))}${btn('secdel','trash','','g',q.id)}</div>`:`<div class="row"><span>${q.name}</span>${btn('secedit','edit',t('edit'),'g',q.id)}</div>`).join('')}`;
 }
 const tsel=(id,k,val,L='t')=>{const[h,m]=val.split(':').map(Number),tg=`${L}:${id}|${k}`,o=(a,b)=>a.map(x=>`<option ${x==b?'selected':''}>${x}</option>`).join('');return `<select data-tg="${tg}">${o([...Array(12)].map((_,i)=>i+1),h%12||12)}</select><select data-tg="${tg}">${o([...Array(12)].map((_,i)=>pad(i*5)),pad(m))}</select><select data-tg="${tg}">${o(['AM','PM'],h<12?'AM':'PM')}</select>`};
 function timev(){
+ const hl=h=>`${t('restl')} ${rg({f:h.of,to:h.ot})} · ${t('workl')} ${rg({f:h.wf,to:h.wt})}`;
  return `<div class="tb">${btn('back','left','','g')}<b>${t('time')}</b></div>
- ${ST().map(x=>`<div class="row">${tsel(x.id,'f',x.f)}<span style="flex:0">–</span>${tsel(x.id,'to',x.to)}<span></span>${btn('tdel','trash','','g',x.id)}</div>`).join('')}
+ ${ST().map(x=>te=='t:'+x.id?`<div class="row">${tsel(x.id,'f',x.f)}<span style="flex:0">–</span>${tsel(x.id,'to',x.to)}<span></span>${btn('tdone','save',t('save'))}${btn('tdel','trash','','g',x.id)}</div>`:`<div class="row"><span>${rg(x)}</span>${btn('tedit','edit',t('edit'),'g','t:'+x.id)}</div>`).join('')}
  <div class="tb" style="margin-top:12px">${btn('tadd','plus',t('add'))}</div>
  <div style="margin-top:22px"><b>${t('offd')}</b><div class="mu">${t('fullh')}</div></div>
  <div style="margin-top:10px"><b>${t('hdh')}</b></div>
- ${S.hd.map(h=>`<div class="row"><span style="flex:0">${t('restl')}</span>${tsel(h.id,'of',h.of,'h')}<span style="flex:0">–</span>${tsel(h.id,'ot',h.ot,'h')}<span style="flex:0;width:100%"></span><span style="flex:0">${t('workl')}</span>${tsel(h.id,'wf',h.wf,'h')}<span style="flex:0">–</span>${tsel(h.id,'wt',h.wt,'h')}${btn('hdel','trash','','g',h.id)}</div>`).join('')}
+ ${S.hd.map(h=>te=='h:'+h.id?`<div class="row"><span style="flex:0">${t('restl')}</span>${tsel(h.id,'of',h.of,'h')}<span style="flex:0">–</span>${tsel(h.id,'ot',h.ot,'h')}<span style="flex:0;width:100%"></span><span style="flex:0">${t('workl')}</span>${tsel(h.id,'wf',h.wf,'h')}<span style="flex:0">–</span>${tsel(h.id,'wt',h.wt,'h')}${btn('tdone','save',t('save'))}${btn('hdel','trash','','g',h.id)}</div>`:`<div class="row"><span>${hl(h)}</span>${btn('tedit','edit',t('edit'),'g','h:'+h.id)}</div>`).join('')}
  <div class="tb" style="margin-top:12px">${btn('hadd','plus',t('add'))}</div>`;
-}
-function acctv(){
- const f=window.FB||{};
- return `<div class="tb">${btn('back','left','','g')}<b>${t('acct')}</b></div>
- <div class="mu">${t('signed')}: <b>${f.email||'—'}</b>${f.owner?' ('+t('owner')+')':''}</div>
- <div style="margin-top:16px"><b>${t('emails')}</b></div>
- ${(f.emails||[]).map(e=>`<div class="row"><span>${e}</span>${f.owner&&e!=f.email?btn('fb','trash','','g','rm:'+esc(e)):''}</div>`).join('')}
- ${f.owner?`<div class="tb" style="margin-top:8px"><input type="text" id="aAdd" placeholder="Email" style="flex:1">${btn('fb','plus',t('add'),'','add')}</div>`:''}
- <div style="margin-top:16px"><b>${t('chg')}</b></div>
- <div class="tb"><input type="text" id="aNew" placeholder="new@email.com" style="flex:1"></div>
- <div class="tb"><input type="password" id="aPw" placeholder="${t('pw')}" style="flex:1">${btn('fb','save',t('chg'),'','chg')}</div>
- <div class="tb" style="margin-top:18px">${btn('fb','left',t('logout'),'g','out')}${btn('fb','trash',t('delacct'),'g','del')}</div>`;
 }
 function R(){
  const o=$('#sc'),x=o?o.scrollLeft:0;
@@ -180,16 +172,18 @@ function R(){
  document.documentElement.style.setProperty('--fs',(20*S.fs/100)+'px');
  $('#m').innerHTML=v=='home'?home():v=='edit'?editv():sub=='staff'?staffv():sub=='sec'?secv():sub=='time'?timev():sub=='acct'?acctv():morev();
  $('#nv').innerHTML=[['home','home'],['edit','edit'],['more','more']].map(([k,i])=>`<button class="${v==k?'on':''}" data-a="nav" data-v="${k}">${ic(i,24)}<span>${t(k)}</span></button>`).join('');
- const n=$('#sc');if(n)n.scrollLeft=x;
+ const n=$('#sc');if(n){n.scrollLeft=x;n.style.zoom=S.z||1}
+ if(adding&&$('#nm'))$('#nm').focus();
 }
 function toast(m,ms=2400){const e=$('#ts');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',ms)}
 function ov(html,d){const o=document.createElement('div');o.className='ov';o.id='ov';if(d)o.dataset.date=d;o.innerHTML=`<div class="pn">${html}</div>`;document.body.appendChild(o)}
+const hopts=(w,d,p,m)=>{const cur=hp(w,d,p),sel=m[p.id]=='memo',o=h=>`<option value="h:${h.id}" ${sel&&cur&&cur.id==h.id?'selected':''}>${t('half')} · ${t('restl')} ${rg({f:h.of,to:h.ot})} · ${t('workl')} ${rg({f:h.wf,to:h.wt})}</option>`;return S.hd.length?S.hd.map(o).join(''):`<option value="memo" ${sel?'selected':''}>${t('half')}</option>`};
 function openDay(d,sid){
  const w=W(cws()),m=w.s[d]||{},ss=sid==null?null:String(sid),ok=p=>m[p.id]!='off';
  const gp=ss==null?[...S.secs.map(q=>[q.name,S.staff.filter(p=>ok(p)&&dsec(p,d,w)==String(q.id)),q.id]),[t('nosec'),S.staff.filter(p=>ok(p)&&dsec(p,d,w)=='none'),'none']].filter(g=>g[1].length)
   :[[ss=='none'?t('nosec'):(S.secs.find(q=>q.id==ss)||{}).name,S.staff.filter(p=>ok(p)&&(ss=='none'?nos(p):hs(p,ss))&&(!m[p.id]||dsec(p,d,w)==ss)),ss]];
  const N=gp.reduce((a,g)=>a+g[1].length,0);
- const row=(p,id)=>`<div class="row"><span>${p.name}</span><select data-sid="${p.id}" data-gs="${id}"><option value="">${t('workr')}</option>${half(w,d,p)?`<option value="memo" ${m[p.id]=='memo'?'selected':''}>${hlab(w,d,p)}</option>`:''}${ST().map(x=>`<option value="${x.id}" ${m[p.id]==x.id?'selected':''}>${t('brk')} ${rg(x)}</option>`).join('')}</select></div>`;
+ const row=(p,id)=>`<div class="row"><span>${p.name}</span><select data-sid="${p.id}" data-gs="${id}"><option value="">${t('workr')}</option>${half(w,d,p)?hopts(w,d,p,m):''}${ST().map(x=>`<option value="${x.id}" ${m[p.id]==x.id?'selected':''}>${t('brk')} ${rg(x)}</option>`).join('')}</select></div>`;
  ov(`<div class="tb"><b class="sp" style="text-align:left">${dn(d)} ${d.slice(5)}${ss!=null?' · '+gp[0][0]:''}</b>${btn('close','x','','g')}</div>`+(N?gp.map(([n,l,id])=>(ss==null?`<div class="mu" style="margin-top:8px">${n}</div>`:'')+l.map(p=>row(p,id)).join('')).join(''):`<p class="mu">${t('nostaff')}</p>`),d);
 }
 const ho=cur=>(S.hd.length?S.hd.map(h=>`<option value="half:${h.id}" ${cur=='half:'+h.id?'selected':''}>${t('half')} · ${t('restl')} ${rg({f:h.of,to:h.ot})} · ${t('workl')} ${rg({f:h.wf,to:h.wt})}</option>`).join(''):'')+(cur=='half:0'||!S.hd.length?`<option value="half:0" ${cur=='half:0'?'selected':''}>${t('half')}</option>`:'');
@@ -225,7 +219,7 @@ async function mkPdf(){
  await ld(B+'html2canvas@1.4.1/dist/html2canvas.min.js');await ld(B+'jspdf@2.5.1/dist/jspdf.umd.min.js');
  const w=document.createElement('div');
  w.style.cssText='position:fixed;left:-99999px;top:0;width:max-content;padding:16px;background:#fff;color:#000;--bg:#f3f3f3;--fg:#000;--card:#fff;--ln:#999;--mu:#555;--fs:14px;font:14px/1.6 "Padauk","Noto Sans Myanmar","Myanmar Text",system-ui,sans-serif';
- w.innerHTML=`<h2>Break Time · ${rng(S.hw)}</h2>`+grid(S.hw,0).replace('id="sc"','').replace('class="sc"','class="sc" style="overflow:visible"');
+ w.innerHTML=`<h2>Break Time ${wkl(S.hw)}</h2>`+grid(S.hw,0).replace('id="sc"','').replace('class="sc"','class="sc" style="overflow:visible"');
  document.body.appendChild(w);
  const cv=await html2canvas(w,{scale:2,backgroundColor:'#fff'});w.remove();
  const pw=cv.width/2,ph=cv.height/2,pdf=new jspdf.jsPDF({orientation:pw>ph?'l':'p',unit:'px',format:[pw,ph],hotfixes:['px_scaling']});
@@ -253,16 +247,23 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a],[data-d]');if(!el)return;
  if(el.dataset.d){const ia=v=='home'?hedit:(v=='edit'&&!W(S.wk).conf);if(ia)el.dataset.o?openOff(el.dataset.d):openDay(el.dataset.d,el.dataset.s);return}
  const a=el.dataset.a,x=el.dataset.v;
- if(['nav','sub','back'].includes(a))se=null;
+ if(['nav','sub','back'].includes(a)){se=null;adding=0;te=null}
  if(a=='close'){$('#ov').remove();R();return}
- if(a=='nav'){v=x;sub=null;hedit=0;if(x=='edit')who()}
+ if(a=='nav'){v=x;sub=null;hedit=0;hview=0;if(x=='edit')who()}
  else if(a=='prev')S.wk=add(S.wk,-7);
  else if(a=='next')S.wk=add(S.wk,7);
  else if(a=='bconf'){const w=W(S.wk);
   if([...Array(7)].some((_,i)=>{const d=add(S.wk,i);return !Object.keys(w.s[d]||{}).length&&!Object.keys(w.h[d]||{}).length})){toast(t('need'));return}
-  w.conf=1;touch(S.wk);S.hw=S.wk;v='home';hedit=0}
+  w.conf=1;touch(S.wk);S.hw=S.wk;v='home';hedit=0;hview=0}
  else if(a=='hedit')hedit=hedit?0:1;
- else if(a=='hw'){S.hw=x;hedit=0}
+ else if(a=='hw'){S.hw=x;hedit=0;hview=1}
+ else if(a=='hback'){hview=0;hedit=0}
+ else if(a=='hdelw'){if(!confirm(t('del')))return;delete S.weeks[S.hw];hview=0;hedit=0}
+ else if(a=='cal'){const i=$('#dp');i.value=S.wk;try{i.showPicker()}catch(e){i.focus();i.click()}return}
+ else if(a=='addo')adding=1;
+ else if(a=='addx')adding=0;
+ else if(a=='tedit')te=x;
+ else if(a=='tdone')te=null;
  else if(a=='pdf'){pdfShare();return}
  else if(a=='txt'){pickDay();return}
  else if(a=='tday'){$('#ov').remove();shT(dayText(S.hw,x));return}
@@ -276,25 +277,26 @@ document.addEventListener('click',e=>{
  else if(a=='me'){const n=prompt(t('whoq'),S.me);if(n&&n.trim())S.me=n.trim()}
  else if(a=='bk'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),k=document.createElement('a');k.href=u;k.download='break-time-backup-'+iso(new Date())+'.json';k.click();return}
  else if(a=='rs'){$('#bf').click();return}
- else if(a=='sadd'){const n=$('#nm').value.trim();if(!n)return;S.staff.push({id:Date.now(),name:n,sids:[...document.querySelectorAll('#ns input:checked')].map(z=>z.value),off:+$('#no').value})}
- else if(a=='secadd'){const n=$('#nm').value.trim();if(!n)return;S.secs.push({id:Date.now(),name:n})}
+ else if(a=='sadd'){const n=$('#nm').value.trim();if(!n)return;S.staff.push({id:Date.now(),name:n,sids:[...document.querySelectorAll('#ns input:checked')].map(z=>z.value),off:+$('#no').value});adding=0}
+ else if(a=='secadd'){const n=$('#nm').value.trim();if(!n)return;S.secs.push({id:Date.now(),name:n});adding=0}
  else if(a=='sedit'||a=='secedit')se=x;
  else if(a=='sdone'){const n=$('#en').value.trim();if(n)S.staff.find(z=>z.id==se).name=n;se=null}
  else if(a=='secdone'){const n=$('#en').value.trim();if(n)S.secs.find(z=>z.id==se).name=n;se=null}
  else if(a=='sdel'){if(!confirm(t('del')))return;se=null;S.staff=S.staff.filter(z=>z.id!=x);wipe(x,(m,i)=>delete m[i])}
  else if(a=='secdel'){if(!confirm(t('del')))return;se=null;S.secs=S.secs.filter(z=>z.id!=x);S.staff.forEach(p=>{p.sids=(p.sids||[]).filter(z=>z!=x)})}
- else if(a=='hadd')S.hd.push({id:Date.now(),of:'10:00',ot:'15:00',wf:'15:00',wt:'22:00'});
- else if(a=='hdel'){if(!confirm(t('del')))return;S.hd=S.hd.filter(z=>z.id!=x);Object.values(S.weeks).forEach(k=>Object.values(k.h||{}).forEach(m=>{for(const q in m)if(m[q]==x)m[q]=1}))}
- else if(a=='tadd')S.times.push({id:Date.now(),f:'13:00',to:'15:00'});
- else if(a=='tdel'){if(!confirm(t('del')))return;S.times=S.times.filter(z=>z.id!=x);Object.values(S.weeks).forEach(k=>Object.values(k.s||{}).forEach(m=>{for(const q in m)if(m[q]==x)delete m[q]}))}
+ else if(a=='hadd'){const id=Date.now();S.hd.push({id,of:'10:00',ot:'15:00',wf:'15:00',wt:'22:00'});te='h:'+id}
+ else if(a=='hdel'){if(!confirm(t('del')))return;te=null;S.hd=S.hd.filter(z=>z.id!=x);Object.values(S.weeks).forEach(k=>Object.values(k.h||{}).forEach(m=>{for(const q in m)if(m[q]==x)m[q]=1}))}
+ else if(a=='tadd'){const id=Date.now();S.times.push({id,f:'13:00',to:'15:00'});te='t:'+id}
+ else if(a=='tdel'){if(!confirm(t('del')))return;te=null;S.times=S.times.filter(z=>z.id!=x);Object.values(S.weeks).forEach(k=>Object.values(k.s||{}).forEach(m=>{for(const q in m)if(m[q]==x)delete m[q]}))}
  sv();R();
 });
 document.addEventListener('change',e=>{
  const el=e.target,d=el.dataset;
  if(el.id=='bf'){loadData(el);return}
+ if(el.id=='dp'){if(el.value){S.wk=mon(pd(el.value));sv();R()}return}
  const ws=cws();
  if(d.sid){const ds=$('#ov').dataset.date,w=W(ws);w.s[ds]=w.s[ds]||{};w.q[ds]=w.q[ds]||{};
-  if(el.value){w.s[ds][d.sid]=el.value;w.q[ds][d.sid]=d.gs}else{delete w.s[ds][d.sid];delete w.q[ds][d.sid]}
+  if(el.value){let val=el.value;if(val.startsWith('h:')){w.h[ds]=w.h[ds]||{};w.h[ds][d.sid]=+val.slice(2);val='memo'}w.s[ds][d.sid]=val;w.q[ds][d.sid]=d.gs}else{delete w.s[ds][d.sid];delete w.q[ds][d.sid]}
   touch(ws);sv()}
  else if(d.off){const ds=$('#ov').dataset.date,w=W(ws);w.s[ds]=w.s[ds]||{};w.h[ds]=w.h[ds]||{};const id=d.off;
   if(el.value=='full'){w.s[ds][id]='off';delete w.h[ds][id]}
@@ -314,6 +316,11 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{
  if(e.target.id=='fs'){S.fs=+e.target.value;$('#fv').textContent=S.fs+'%';document.documentElement.style.setProperty('--fs',(20*S.fs/100)+'px')}
 });
+let zs=null;
+const dist=ts=>Math.hypot(ts[0].clientX-ts[1].clientX,ts[0].clientY-ts[1].clientY);
+document.addEventListener('touchstart',e=>{if(e.touches.length==2&&e.target.closest&&e.target.closest('.sc'))zs={d:dist(e.touches),z:S.z||1}},{passive:true});
+document.addEventListener('touchmove',e=>{if(!zs||e.touches.length!=2)return;e.preventDefault();S.z=Math.max(.4,Math.min(2.5,zs.z*dist(e.touches)/zs.d));const n=$('#sc');if(n)n.style.zoom=S.z},{passive:false});
+document.addEventListener('touchend',e=>{if(zs&&e.touches.length<2){zs=null;sv()}});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 R();
 </script>
